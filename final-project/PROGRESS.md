@@ -130,9 +130,16 @@
   - D 錯 n06：Writer 把編號寫成 `(ret_6m_0050)`，數字沒有填入，原本的檢查卻放行。已修正 checker (沒有大括號的編號判為不合格，會重寫或退回模板)，這是檢查程式的漏洞；報告裡的 D 結果維持修正前的原始紀錄
   - 這次用的 Groq 額度：兩個模型各約 1000 次請求中的數百次 (免費方案的每日上限)
 
+- [x] 後端部署到 Render (2026-11-29)：`https://etf-metropolis.onrender.com`，從 main 的 `final-project/` 用 Dockerfile 建置 (Dockerfile 改成讀 `PORT`)。Hugging Face 的 Docker Space 現在要 PRO，所以改用 Render，見 `docs/deploy.md` 第 3 節
+  - `/api/health` 顯示 `llm: groq`；問答由 LLM Planner 與 Writer 完成；CORS 只允許 `https://twl-benchen.github.io`
+  - 休眠後第一次連線約 33 秒，醒著時約 3 秒
+  - 城市網頁預設連這個後端 (`build_site_data.py` 的 `api_default`，可用環境變數 `ETFCITY_API_DEFAULT` 改)；連不上時先用離線版，背景等最多 90 秒，後端醒來後自動切換
+  - 測試：用 Playwright 轉送請求模擬 GitHub Pages 連線，城市顯示「已連線後端｜LLM Agent」並正常回答
+  - Writer prompt 再加上不要說「表現較佳」；配息工具的註解不再寫「未含息」(LLM 會誤用成「未含息的現金」)
+
 ## 待辦清單 (依序)
 1. ~~申請 Groq 金鑰，跑 `scripts/check_groq.py`，依結果調整 prompt~~ (2026-11-26 完成)
-2. **需要使用者**：建 HF Space 部署後端 (docs/deploy.md 第 3 節)，把網址填進城市設定。
+2. ~~部署後端~~ (2026-11-29 完成，Render)
 3. ~~跑 `python scripts/update_all.py`~~ (2026-11-21 完成，之後要更新資料再跑一次即可)
 4. 前十大持股與投信官網核對 (要能連到投信網站；配息資料與配息問答已完成)。
 5. ~~跑實驗一 A、B、C、D~~ (2026-11-26 完成，見上方；n15 維持原結果)

@@ -99,7 +99,7 @@ def get_return(etfs: list[str], period: str = "1y", s: DataStore | None = None) 
                       sources=[f"{s.price_source}"], data={"period": period, "period_name": PERIOD_NAME[period], "rows": rows, "diff": diff, "basis": RET_NOTE})
 
 
-DIV_NOTE = "配息是每單位拿到的現金；報酬計算仍是價格報酬，未含息"
+DIV_NOTE = "配息是每單位拿到的現金。另外，系統算的區間報酬只看價格，沒有把配息加回去"
 
 
 def get_dividends(etf: str, year: int | None = None, s: DataStore | None = None) -> ToolResult:

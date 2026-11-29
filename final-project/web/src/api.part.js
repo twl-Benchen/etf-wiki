@@ -1,5 +1,5 @@
 /* ================= 後端連線：連上時問答交給後端的 LLM Agent，畫面動作由這裡執行 ================= */
-let online = false, API = '', apiCtx = null, apiInfo = null;
+let online = false, API = '', apiCtx = null, apiInfo = null, waking = false, connSeq = 0;
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
 async function fetchJson(url, opt = {}, ms = 45000) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
@@ -11,15 +11,23 @@ async function fetchJson(url, opt = {}, ms = 45000) {
 }
 function setMode() {
   const sub = $('modeTxt');
-  if (sub) sub.textContent = online ? `已連線後端｜${apiInfo && apiInfo.llm === 'groq' ? 'LLM Agent' : '規則版 Agent (後端未設定金鑰)'}` : '離線示範｜瀏覽器內的規則版 Agent';
-  const st = $('apiState'); if (st) st.textContent = online ? `已連線：${API}` : API ? `連不上：${API}` : '未設定，使用離線示範模式';
+  if (sub) sub.textContent = online ? `已連線後端｜${apiInfo && apiInfo.llm === 'groq' ? 'LLM Agent' : '規則版 Agent (後端未設定金鑰)'}` : waking ? '後端喚醒中｜先用瀏覽器內的規則版 Agent' : '離線示範｜瀏覽器內的規則版 Agent';
+  const st = $('apiState'); if (st) st.textContent = online ? `已連線：${API}` : waking ? `喚醒中：${API} (免費主機休眠後要等大約半分鐘到一分鐘，醒來後會自動切換)` : API ? `連不上：${API}` : '未設定，使用離線示範模式';
   const pb = $('pfParse'); if (pb) pb.disabled = !online;
 }
 async function connectApi(url) {
-  API = (url || '').trim().replace(/\/+$/, ''); online = false; apiInfo = null;
+  const seq = ++connSeq;
+  API = (url || '').trim().replace(/\/+$/, ''); online = false; apiInfo = null; waking = false;
   if (API && !/^https?:\/\//.test(API)) API = 'https://' + API;
   if (API) {
     try { apiInfo = await fetchJson(API + '/api/health', {}, 6000); online = !!apiInfo.ok; } catch (e) { online = false; }
+    // 免費主機休眠時第一次連線很慢：先用離線版，背景再等一次，醒來後自動切換成後端
+    if (!online && seq === connSeq) {
+      waking = true; setMode();
+      try { apiInfo = await fetchJson(API + '/api/health', {}, 90000); if (seq === connSeq) online = !!apiInfo.ok; } catch (e) { if (seq === connSeq) online = false; }
+      if (seq !== connSeq) return online;
+      waking = false;
+    }
   }
   LS.set('etfcity.api', API); setMode(); return online;
 }
