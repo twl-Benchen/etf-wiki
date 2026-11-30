@@ -852,6 +852,10 @@ function buildStore(c) {
   if (r() < 0.75) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 3), -L.dep * (0.45 + r() * 0.3)); instPush(INST.tank, x, H + 1.1, z); }
   for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 2), -2 - r() * (L.dep - 4)); instPush(INST.ac, x, H + 0.35, z, c.rotY); }
   if (!c.filler) { const side = h0 % 2 ? -1 : 1, [x, z] = worldOf(c, side * Math.min(w / 2 - 1.1, 2.4), -L.arc + 0.8); shopkeepers.push({ x, z, ry: c.rotY, h: h0, n: c.name }); }
+  if (c.openL || c.openR) {   // 側面露出來的店：補一樓 (玻璃後面到店的後牆)
+    const gf = new THREE.Mesh(new THREE.BoxGeometry(w - 0.12, 3.6, L.dep - L.arc), new THREE.MeshLambertMaterial({ color: tint.clone().multiplyScalar(0.82) }));
+    gf.position.set(0, 1.8, -(L.arc + L.dep) / 2); gf.castShadow = true; gf.receiveShadow = true; g.add(gf);
+  }
   // 撞牆
   addColl(COLL, [worldOf(c, -w / 2, -L.arc + 0.05), worldOf(c, w / 2, -L.dep)]);
   addColl(COLLB, [worldOf(c, -w / 2, 0), worldOf(c, w / 2, -L.dep)]);
@@ -859,6 +863,17 @@ function buildStore(c) {
   for (const m of pick3) m.userData.store = c.filler ? null : c.name;
   if (c.filler) BF.push(rec); else B[c.name] = rec;
   return rec;
+}
+// 一樓只有正面玻璃，兩側靠鄰居擋住；旁邊沒有店 (廣場、路口) 的店要補上一樓的牆，不然從側面看會像懸空
+{
+  const P = LAY.P, gapOk = (a, b) => Math.abs(((a - b) % P + P + P / 2) % P - P / 2) < 0.6;
+  for (const row of ['outer', 'inner']) {
+    const rs = STORES.filter(c => c.row === row);
+    for (const c of rs) {
+      const a = c.s - c.w / 2, b = c.s + c.w / 2;
+      c.openL = !rs.some(o => o !== c && gapOk(o.s + o.w / 2, a)); c.openR = !rs.some(o => o !== c && gapOk(o.s - o.w / 2, b));
+    }
+  }
 }
 STORES.forEach(buildStore);
 const PICK = Object.values(B).flatMap(b => b.pick);
@@ -952,7 +967,8 @@ ETF_KEYS.forEach((k, i) => {
 { // 噴水池、樹、長椅
   const fx = -11.6, fz = PL.z1 - 9;
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.6, 28), MAT.curb); basin.position.set(fx, 0.3, fz); plazaG.add(basin);
-  const wat = new THREE.Mesh(new THREE.CircleGeometry(2.15, 28), new THREE.MeshLambertMaterial({ color: 0x5aa6d6, emissive: 0x1a4a6a, emissiveIntensity: 0.3 })); wat.rotation.x = -Math.PI / 2; wat.position.set(fx, 0.58, fz); plazaG.add(wat);
+  const wat = new THREE.Mesh(new THREE.CircleGeometry(2.15, 28), new THREE.MeshLambertMaterial({ color: 0x5aa6d6, emissive: 0x1a4a6a, emissiveIntensity: 0.3 })); wat.rotation.x = -Math.PI / 2; wat.position.set(fx, 0.62, fz); plazaG.add(wat);   // 水面要高過池子頂面 (0.6)，不然會被蓋住
+  const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.3, 1.4, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0xbfe3f7, emissive: 0x3a7aa6, emissiveIntensity: 0.25, transparent: true, opacity: 0.6, depthWrite: false })); jet.position.set(fx, 2.8, fz); plazaG.add(jet);
   const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 1.8, 10), MAT.curb); sp.position.set(fx, 1.2, fz); plazaG.add(sp);
   COLL.push({ x0: fx - 2.5, x1: fx + 2.5, z0: fz - 2.5, z1: fz + 2.5 });
   for (const [x, z] of [[11, PL.z0 + 9], [11, PL.z0 + 17], [-11.5, PL.z0 + 9], [12.5, PL.z1 - 5]]) instPush(INST.tree, x, 0, z, 0, [1.2, 1.2, 1.2]);
@@ -1744,7 +1760,7 @@ function setupCitybits(gl) {
   for (const v of CARS) {
     if (v.kind !== 'car') continue;
     const t = types[k++ % types.length];
-    if (!geoCache[t]) { const g = kitGeo(t, 1.5); if (!g) continue; const b = g.boundingBox; if (b.max.x - b.min.x > b.max.z - b.min.z) g.rotateY(Math.PI / 2); g.rotateY(Math.PI); g.computeBoundingBox(); const len = g.boundingBox.max.z - g.boundingBox.min.z, s = 4.2 / len; g.scale(s, s, s); geoCache[t] = g; }   // KayKit 的車頭朝 -z，轉過來
+    if (!geoCache[t]) { const g = kitGeo(t, 1.5); if (!g) continue; const b = g.boundingBox; if (b.max.x - b.min.x > b.max.z - b.min.z) g.rotateY(Math.PI / 2); g.computeBoundingBox(); const len = g.boundingBox.max.z - g.boundingBox.min.z, s = 4.2 / len; g.scale(s, s, s); geoCache[t] = g; }   // KayKit 的車頭本來就朝 +z (和行進方向相同)，不用轉
     const mesh = new THREE.Mesh(geoCache[t], mat); mesh.castShadow = true;
     v.g.children.forEach(o => { if (o.material !== v.g.userData.hl) o.visible = false; });
     v.g.add(mesh); v.g.userData.wheels = [];
