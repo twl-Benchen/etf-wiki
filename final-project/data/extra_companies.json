@@ -1,0 +1,6 @@
+{
+ "note": "不在市值前 100 大、也不在 ETF 前十大，但想放進城市的公司 (使用者指定)。update_companies.py 會把它們併進 companies.json。",
+ "companies": [
+  {"code": "2610", "name": "華航", "reason": "港區的航空公司 (使用者 2026-11-30 指定)"}
+ ]
+}

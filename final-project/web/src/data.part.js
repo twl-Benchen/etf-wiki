@@ -95,20 +95,20 @@ for (const p of LAY.out) placeStore(p.c, p.s0, p.s1, p.row);
 
 /* ---------------- 港區大道：從東北角 (x=R, z=-R) 往東延伸，北邊是港口 (海)，南邊是機場 ----------------
    u 是從轉角往東的距離；off 往北 (海的那一側) 為正 */
-const SPUR = { s: 2 * LAY.side, len: 230, airU: 150 };
+const SPUR = { s: 2 * LAY.side, len: 110 };
 function spurPt(u, off = 0) { return { x: RR + u, z: -RR - off, nx: 0, nz: -1, dx: 1, dz: 0, i: 4, u }; }
 function spurU(x, z) { const u = x - RR, off = -(z + RR); return u >= -L.road && u <= SPUR.len + L.road ? { u, off, d: Math.abs(off) } : null; }
 {
   const isAir = c => /航$|航空/.test(c.name);
   const ps = Object.values(CO).filter(c => c.d === SPUR_D).sort((a, b) => a.rank - b.rank);
-  let uN = 34;
+  let uN = 12, uS = 26;   // 北側 (海運) 從轉角一過就開始；南側 (航空) 讓開轉角外圈的店
   for (const c of ps) {
-    const w = TIER[c.tier].w + L.gap;
-    if (isAir(c)) { const u = SPUR.airU; placeStoreQ(c, spurPt(u), w - L.gap, 'spurS', -1, SPUR.s); c.u = u; c.air = true; }
-    else { const u = uN + w / 2; placeStoreQ(c, spurPt(u), w - L.gap, 'spurN', 1, SPUR.s); c.u = u; uN += w + 4; }
+    const w = TIER[c.tier].w;
+    if (isAir(c)) { const u = uS + w / 2; placeStoreQ(c, spurPt(u), w, 'spurS', -1, SPUR.s); c.u = u; c.air = true; uS += w + L.gap; }
+    else { const u = uN + w / 2; placeStoreQ(c, spurPt(u), w, 'spurN', 1, SPUR.s); c.u = u; uN += w + L.gap; }
     c.openL = c.openR = true;
   }
-  SPUR.shipU1 = uN;   // 海運公司排到這裡為止，後面是碼頭
+  SPUR.shipU1 = uN; SPUR.airU = uS;   // 海運公司、航空公司各排到這裡為止，後面接碼頭與航廈
 }
 // 店與店之間的空位補上一般小店 (不是公司，不能互動)
 const FILL_NAMES = ['早餐店', '飲料店', '機車行', '藥局', '文具店', '自助餐', '麵店', '水果行', '洗衣店', '眼鏡行', '書局', '花店', '五金行', '鞋店', '咖啡店', '便當店', '豆花', '鹹酥雞'];

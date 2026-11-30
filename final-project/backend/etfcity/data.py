@@ -105,13 +105,13 @@ class DataStore:
         return out
 
     def city_companies(self) -> list[str]:
-        """城市商店街裡的公司：市值前 100 大加上 ETF 前十大持股，依市值排行排序"""
+        """城市商店街裡的公司：市值前 100 大、ETF 前十大持股，加上使用者指定的公司 (extra，例如港區的華航)，依市值排行排序"""
         held = []
         for k in self.etfs:
             for t in self.holdings[k]["top10"]:
                 if t["name"] not in held:
                     held.append(t["name"])
-        names = [n for n in self.companies if n in held or self.companies[n].get("mcap_rank")]
+        names = [n for n in self.companies if n in held or self.companies[n].get("mcap_rank") or self.companies[n].get("extra")]
         return sorted(names, key=lambda n: self.companies[n].get("mcap_rank", 999))
 
     # ---------- 價格 ----------

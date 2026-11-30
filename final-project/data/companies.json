@@ -704,6 +704,12 @@
    "market": "TWSE",
    "mcap_rank": 100,
    "mcap_share": 0.0909
+  },
+  "華航": {
+   "code": "2610",
+   "industry": "航運業",
+   "market": "TWSE",
+   "extra": "港區的航空公司 (使用者 2026-11-30 指定)"
   }
  }
 }

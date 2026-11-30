@@ -395,8 +395,9 @@ function buildStore(c) {
   for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 2), -2 - r() * (L.dep - 4)); instPush(INST.ac, x, H + 0.35, z, c.rotY); }
   if (!c.filler) { const side = h0 % 2 ? -1 : 1, [x, z] = worldOf(c, side * Math.min(w / 2 - 1.1, 2.4), -L.arc + 0.8); shopkeepers.push({ x, z, ry: c.rotY, h: h0, n: c.name }); }
   if (c.openL || c.openR) {   // 側面露出來的店：補一樓 (玻璃後面到店的後牆)
-    const gf = new THREE.Mesh(new THREE.BoxGeometry(w - 0.12, 3.6, L.dep - L.arc), new THREE.MeshLambertMaterial({ color: tint.clone().multiplyScalar(0.82) }));
-    gf.position.set(0, 1.8, -(L.arc + L.dep) / 2); gf.castShadow = true; gf.receiveShadow = true; g.add(gf);
+    const gd = L.dep - L.arc - 0.15;   // 正面退到玻璃後面，不然兩個面疊在一起會閃爍
+    const gf = new THREE.Mesh(new THREE.BoxGeometry(w - 0.12, 3.58, gd), new THREE.MeshLambertMaterial({ color: tint.clone().multiplyScalar(0.82) }));
+    gf.position.set(0, 1.79, -L.dep + gd / 2); gf.castShadow = true; gf.receiveShadow = true; g.add(gf);
   }
   // 撞牆
   addColl(COLL, [worldOf(c, -w / 2, -L.arc + 0.05), worldOf(c, w / 2, -L.dep)]);
@@ -473,8 +474,8 @@ const PICK = Object.values(B).flatMap(b => b.pick);
   const bridge = new THREE.Mesh(new THREE.BoxGeometry(6, 8, 11), MAT.white); bridge.position.set(-30, 8, 0); ship.add(bridge);
   const cc = [0xc0392b, 0x2e7d4f, 0x2c5aa0, 0xd6a21e, 0x8e44ad, 0xe67e22];
   for (let i = 0; i < 18; i++) for (let j = 0; j < 3; j++) { const k = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.5, 3.6), new THREE.MeshLambertMaterial({ color: cc[(i * 3 + j * 5) % cc.length] })); k.position.set(-22 + i * 3.4, 5.8 + (j % 2) * 2.5, -4 + j * 4); ship.add(k); }
-  const sp = along(-(R + SPUR.shipU1 + 42), L.front + L.dep + 26, 0); ship.position.copy(sp);   // 貨櫃船停在港區大道北邊的碼頭 ship.rotation.y = Math.atan2(p.dx, p.dz) + Math.PI / 2; city.add(ship);
-  for (const a of [-(R + SPUR.shipU1 + 12), -(R + SPUR.shipU1 + 62)]) {
+  const sp = along(-(R + SPUR.shipU1 + 34), L.front + L.dep + 26, 0); ship.position.copy(sp);   // 貨櫃船停在港區大道北邊的碼頭 ship.rotation.y = Math.atan2(p.dx, p.dz) + Math.PI / 2; city.add(ship);
+  for (const a of [-(R + SPUR.shipU1 + 12), -(R + SPUR.shipU1 + 48)]) {
     const cr = new THREE.Group(), red = new THREE.MeshLambertMaterial({ color: 0xc8402c });
     for (const o of [-4, 4]) for (const s of [-5, 5]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.8, 26, 0.8), red); leg.position.set(s, 13, o); cr.add(leg); }
     const top = new THREE.Mesh(new THREE.BoxGeometry(12, 1.6, 34), red); top.position.set(0, 26, 10); cr.add(top);
@@ -503,7 +504,7 @@ const PORT = { trucks: [], plane: null };
   // 碼頭的貨櫃堆 (合成一個物件)
   const geos = [], col = new THREE.Color(), cc = [0xc0392b, 0x2c6fb7, 0xe0a526, 0x2e8b57, 0x8e44ad, 0xd35400, 0x7f8c8d], r = rng(5);
   for (let x = U(SPUR.shipU1 + 22); x < U(SPUR.len - 8); x += 3.6) {
-    if (Math.abs(x - U(SPUR.shipU1 + 62)) < 9) continue;   // 起重機的位置空出來
+    if (Math.abs(x - U(SPUR.shipU1 + 48)) < 9) continue;   // 起重機的位置空出來
     for (const zo of [L.front + L.dep + 3, L.front + L.dep + 6]) for (let k = 0, n = 1 + Math.floor(r() * 3); k < n; k++) {
       const geo = new THREE.BoxGeometry(3.2, 2.5, 2.6); geo.translate(x, 1.25 + k * 2.5, -R - zo); col.setHex(cc[Math.floor(r() * cc.length)]);
       const ca = new Float32Array(geo.attributes.position.count * 3).map((_, i) => [col.r, col.g, col.b][i % 3]); geo.setAttribute('color', new THREE.BufferAttribute(ca, 3)); geos.push(geo);
@@ -515,26 +516,26 @@ const PORT = { trucks: [], plane: null };
   PORT.run = { xa: xr0 + 14, xb: xr1 - 14, z: zr };
   const apron = new THREE.MeshLambertMaterial({ color: 0xb4b3ad }), grass = new THREE.MeshLambertMaterial({ color: 0x7c9a5c }), tarmac = new THREE.MeshLambertMaterial({ color: 0x3c3f44 });
   flatRect(U(L.shop + L.dep + 2), z0, U(SPUR.len + 60), -R + 104, 0.004, grass);
-  flatRect(U(SPUR.airU - 40), z0, U(SPUR.len + 30), -R + 58, 0.01, apron);
+  flatRect(U(SPUR.airU - 20), z0, U(SPUR.len + 30), -R + 58, 0.01, apron);
   flatRect(xr0, zr - 9, xr1, zr + 9, 0.014, tarmac);
-  for (const x of [U(SPUR.airU - 30), U(SPUR.len + 12)]) flatRect(x - 6, -R + 57, x + 6, zr - 8.9, 0.012, tarmac);   // 滑行道
+  for (const x of [U(SPUR.airU - 10), U(SPUR.len + 12)]) flatRect(x - 6, -R + 57, x + 6, zr - 8.9, 0.012, tarmac);   // 滑行道
   for (let x = xr0 + 30; x < xr1 - 30; x += 12) flatRect(x, zr - 0.25, x + 6, zr + 0.25, 0.018, MAT.white);   // 中線
   for (const xe of [xr0 + 3, xr1 - 9]) for (let k = -3; k <= 3; k++) flatRect(xe, zr + k * 2.2 - 0.6, xe + 6, zr + k * 2.2 + 0.6, 0.018, MAT.white);   // 跑道頭
   // 航廈 (面向港區大道) 與塔台
-  const tx0 = U(SPUR.airU + 6), tx1 = U(SPUR.airU + 62), tz0 = -R + L.front + 2, tz1 = -R + L.front + 22;
+  const tx0 = U(SPUR.airU + 1.5), tx1 = U(SPUR.airU + 41), tz0 = -R + L.front + 2, tz1 = -R + L.front + 22;
   const glassM = new THREE.MeshLambertMaterial({ color: 0x8fb6cf, emissive: 0x24445e, emissiveIntensity: 0.25 });
   const term = new THREE.Mesh(new THREE.BoxGeometry(tx1 - tx0, 11, tz1 - tz0), glassM); term.position.set((tx0 + tx1) / 2, 5.5, (tz0 + tz1) / 2); term.castShadow = term.receiveShadow = true; city.add(term);
   const roofM = new THREE.Mesh(new THREE.BoxGeometry(tx1 - tx0 + 3, 0.8, tz1 - tz0 + 4), MAT.white); roofM.position.set((tx0 + tx1) / 2, 11.4, (tz0 + tz1) / 2); city.add(roofM);
   { const cv = mkCanvas(512, 96), g = cv.getContext('2d'); g.fillStyle = '#1f4e8c'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#fff'; g.font = `900 56px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('機場航廈', 256, 50);
     const sgn = new THREE.Mesh(new THREE.PlaneGeometry(16, 3), new THREE.MeshBasicMaterial({ map: canvasTex(cv), toneMapped: false })); sgn.position.set((tx0 + tx1) / 2, 8.5, tz0 - 0.05); sgn.rotation.y = Math.PI; city.add(sgn); }
   COLL.push({ x0: tx0, x1: tx1, z0: tz0, z1: tz1 }); COLLB.push({ x0: tx0, x1: tx1, z0: tz0, z1: tz1 });
-  const tw = new THREE.Group(), twx = U(SPUR.airU + 80), twz = -R + 34;
+  const tw = new THREE.Group(), twx = U(SPUR.airU + 54), twz = -R + 34;
   { const sh = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.8, 26, 12), MAT.white); sh.position.y = 13; tw.add(sh);
     const cab = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 2.6, 4, 12), glassM); cab.position.y = 28; tw.add(cab);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 0.6, 12), MAT.dark); cap.position.y = 30.3; tw.add(cap); }
   tw.position.set(twx, 0, twz); tw.traverse(o => { if (o.isMesh) o.castShadow = true; }); city.add(tw);
   // 停在停機坪的飛機 (機頭朝航廈) 與會起降的飛機
-  for (const [x, c2] of [[U(SPUR.airU + 18), 0x2b5fa8], [U(SPUR.airU + 48), 0x2e8b57]]) { const pl = makePlane(0xf4f6f8, c2); pl.position.set(x, 0, -R + 44); pl.rotation.y = Math.PI / 2; city.add(pl); }
+  for (const [x, c2] of [[U(SPUR.airU + 10), 0x2b5fa8], [U(SPUR.airU + 36), 0x2e8b57]]) { const pl = makePlane(0xf4f6f8, c2); pl.position.set(x, 0, -R + 44); pl.rotation.y = Math.PI / 2; city.add(pl); }
   PORT.plane = makePlane(0xf4f6f8, 0xc0392b); PORT.plane.position.set(PORT.run.xa, 0, zr); city.add(PORT.plane);
   // 貨櫃車：在港區大道上來回
   for (let i = 0; i < 3; i++) {
@@ -545,14 +546,14 @@ const PORT = { trucks: [], plane: null };
     const box = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 9), new THREE.MeshLambertMaterial({ color: cc[(i * 2 + 1) % cc.length] })); box.position.set(0, 2.2, -1.6); g.add(box);
     for (const z of [3.6, -0.5, -4.6]) for (const x of [-1.05, 1.05]) { const w = new THREE.Mesh(wheelGeo(0.5, 0.35), MAT.dark); w.position.set(x, 0.5, z); g.add(w); }
     g.traverse(o => { if (o.isMesh) o.castShadow = true; }); city.add(g);
-    PORT.trucks.push({ g, u: 30 + i * 70, dir: i % 2 ? -1 : 1, v: 7, vmax: 8 });
+    PORT.trucks.push({ g, u: 20 + i * 30, dir: i % 2 ? -1 : 1, v: 7, vmax: 8 });
   }
 }
 // 飛機起降：每 80 秒一輪 (轉向 → 起飛往東 → 消失在遠方 → 從東邊進場降落 → 滑行到西端)
 function planeUpdate(T) {
   const P = PORT.plane, R_ = PORT.run; if (!P) return;
-  const xa = R_.xa, xb = R_.xb, K = [[0, xa, 0], [8, xa, 0], [14, xa + 22, 0], [20, xa + 95, 0], [24, xa + 175, 0], [28, xa + 290, 6], [36, xa + 520, 45], [46, xa + 900, 140],
-    [52, xb + 900, 160], [62, xb + 300, 45], [68, xb + 40, 4], [70, xb - 10, 0], [74, xb - 90, 0], [80, xa, 0]];
+  const xa = R_.xa, xb = R_.xb, Lr = xb - xa, K = [[0, xa, 0], [8, xa, 0], [14, xa + 0.1 * Lr, 0], [20, xa + 0.45 * Lr, 0], [24, xa + 0.85 * Lr, 0], [28, xb + 70, 7], [36, xb + 300, 45], [46, xb + 680, 140],
+    [52, xb + 900, 160], [62, xb + 300, 45], [68, xb + 30, 4], [70, xb - 0.08 * Lr, 0], [74, xb - 0.55 * Lr, 0], [80, xa, 0]];
   const t = T % 80; let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
   const [t0, x0, y0] = K[i], [t1, x1, y1] = K[i + 1], k = clamp((t - t0) / (t1 - t0), 0, 1), x = lerp(x0, x1, k), y = lerp(y0, y1, k);
   P.visible = !(t > 44 && t < 52);
@@ -620,7 +621,7 @@ function arch(cx, cz, ax, az, span, textA, textB, color = '#b3261e') {
 }
 // ax/az 是牌樓橫跨的方向
 arch(0, RR - L.front - 0.6, 1, 0, 2 * L.plazaHalf - 1.5, 'ETF 廣場', 'ETF 廣場', '#1f4e8c');
-arch(RR + L.shop + L.dep + 3, -RR, 0, 1, 2 * L.road + 1.6, '回到商店街', '港區・機場', '#1f6b8a');   // 港區大道入口 (從商店街走過來看到「港區・機場」)
+arch(RR + L.shop + 1, -RR, 0, 1, 2 * L.road + 1.6, '回到商店街', '港區・機場', '#1f6b8a');   // 港區大道入口 (從商店街走過來看到「港區・機場」)
 LAY.dists.forEach((d, i) => {
   const prev = LAY.dists[(i + LAY.dists.length - 1) % LAY.dists.length], s = d.s0 - L.dGap / 2, q = ringPt(s);
   // 牌樓的 A 面朝 +s：從 d 往回走的人看到 prev 的名稱；從 prev 走過來的人看到 d 的名稱
@@ -1191,7 +1192,7 @@ const MAPCOL = v => { const t = clamp(Math.abs(v) / 6, 0.15, 1); return v >= 0.3
 let MAPSEL = new Set(), mapHover = null;
 function mapTf(W, H, pad = 8, full = true) {
   const E = RR + 26, inPort = ME.x > RR + 24;
-  const bb = full ? [-E, -E - 14, RR + SPUR.len + 40, RR + 26] : inPort ? [RR - 30, -RR - 70, RR + SPUR.len + 30, -RR + 110] : [-E, -E, E, E];   // x0, z0, x1, z1
+  const bb = full ? [-E, -E - 14, RR + SPUR.len + 64, RR + 26] : inPort ? [RR - 30, -RR - 70, RR + SPUR.len + 30, -RR + 110] : [-E, -E, E, E];   // x0, z0, x1, z1
   const s = Math.min((W - pad * 2) / (bb[2] - bb[0]), (H - pad * 2) / (bb[3] - bb[1])), ox = W / 2 - (bb[0] + bb[2]) / 2 * s, oy = H / 2 - (bb[1] + bb[3]) / 2 * s;
   return { s, ox, oy, f: (x, z) => [ox + x * s, oy + z * s] };
 }
@@ -1217,7 +1218,7 @@ function drawMap(cv, full) {
     g.font = `700 12px ${FONT}`;
     for (const n of names) { const c = CO[n]; if (!c || !c.front) continue; const [x, y] = f(c.pos[0], c.pos[1]); const t = `${n} ${fmtPct(chg[n] ?? 0)}`, tw = g.measureText(t).width + 10; g.fillStyle = 'rgba(16,22,32,.85)'; g.fillRect(x - tw / 2, y - 22, tw, 18); g.fillStyle = '#fff'; g.fillText(t, x, y - 13); }
     { const [x, y] = f(0, (PL.z0 + PL.z1) / 2); g.fillStyle = dk ? '#fff' : '#1f4e8c'; g.font = `900 13px ${FONT}`; g.fillText('ETF 廣場', x, y); }
-    for (const [tx, x, z] of [['港口', RR + SPUR.shipU1 + 40, -RR - 30], ['機場', RR + SPUR.airU + 40, -RR + 60]]) { const [a, b] = f(x, z); g.fillStyle = dk ? '#fff' : '#1f4e8c'; g.fillText(tx, a, b); }
+    for (const [tx, x, z] of [['港口', RR + SPUR.shipU1 + 30, -RR - 30], ['機場', RR + SPUR.airU + 30, -RR + 60]]) { const [a, b] = f(x, z); g.fillStyle = dk ? '#fff' : '#1f4e8c'; g.fillText(tx, a, b); }
   }
   // 你的位置
   const [px, py] = f(ME.x, ME.z), a = Math.atan2(Math.sin(ME.face), Math.cos(ME.face));
