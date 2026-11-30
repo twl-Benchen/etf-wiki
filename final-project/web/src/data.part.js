@@ -31,7 +31,9 @@ for (const [n, c] of Object.entries(CITY.companies)) {
    以道路中心線為準：車道 road、人行道 walk、騎樓 arc，騎樓外緣 (front) 是招牌所在的立面，再往內 arc 是店面玻璃 */
 const L = { road: 4, walk: 2.5, arc: 3, dep: 12, cOut: 10.5, cIn: 20, plazaHalf: 15, plazaDepth: 26, gap: 0.25, dGap: 6 };
 L.front = L.road + L.walk; L.shop = L.front + L.arc; L.band = L.shop - 0.35;
-const D_ORDER = ['semi', 'tech', 'port', 'fin', 'life'].filter(k => DIST[k]).concat(Object.keys(DIST).filter(k => !['semi', 'tech', 'port', 'fin', 'life'].includes(k)));
+// 航運業 (海運、航空) 不排在回字型街上，改到東北角延伸出去的港區大道 (港口與機場)
+const SPUR_D = 'port';
+const D_ORDER = ['semi', 'tech', 'fin', 'life'].filter(k => DIST[k]).concat(Object.keys(DIST).filter(k => !['semi', 'tech', 'fin', 'life', SPUR_D].includes(k)));
 function sortedIn(dk) {
   const sub = SUB[dk] || [], ix = c => { const i = sub.indexOf(c.ind); return i < 0 ? 99 : i; };
   return Object.values(CO).filter(c => c.d === dk).sort((a, b) => ix(a) - ix(b) || a.rank - b.rank);
@@ -79,9 +81,9 @@ function ringS(x, z) {
   return best;
 }
 // 每家店的位置：front 立面中心、door 店門口 (人行道上)、pos 建築中心、rotY 面向馬路
-function placeStore(c, s0, s1, row) {
-  const sm = (s0 + s1) / 2, sg = row === 'outer' ? 1 : -1, q = ringPt(sm);
-  Object.assign(c, { row, s: sm, w: s1 - s0, sg, side: q.i, fx: -q.nx * sg, fz: -q.nz * sg,
+function placeStore(c, s0, s1, row) { const sm = (s0 + s1) / 2; placeStoreQ(c, ringPt(sm), s1 - s0, row, row === 'outer' ? 1 : -1, sm); }
+function placeStoreQ(c, q, w, row, sg, s) {
+  Object.assign(c, { row, s, w, sg, side: q.i, q0: q, fx: -q.nx * sg, fz: -q.nz * sg,
     front: [q.x + q.nx * sg * L.front, q.z + q.nz * sg * L.front], door: [q.x + q.nx * sg * (L.road + 1.4), q.z + q.nz * sg * (L.road + 1.4)],
     pos: [q.x + q.nx * sg * (L.front + L.dep / 2), q.z + q.nz * sg * (L.front + L.dep / 2)], fl: TIER[c.tier] ? TIER[c.tier].fl : 3 });
   c.rotY = Math.atan2(c.fx, c.fz);
@@ -90,6 +92,24 @@ function placeStore(c, s0, s1, row) {
   c.poly = [[-hw, f0], [hw, f0], [hw, f1], [-hw, f1]].map(([a, o]) => [q.x + ax * a + q.nx * sg * o, q.z + az * a + q.nz * sg * o]);
 }
 for (const p of LAY.out) placeStore(p.c, p.s0, p.s1, p.row);
+
+/* ---------------- 港區大道：從東北角 (x=R, z=-R) 往東延伸，北邊是港口 (海)，南邊是機場 ----------------
+   u 是從轉角往東的距離；off 往北 (海的那一側) 為正 */
+const SPUR = { s: 2 * LAY.side, len: 230, airU: 150 };
+function spurPt(u, off = 0) { return { x: RR + u, z: -RR - off, nx: 0, nz: -1, dx: 1, dz: 0, i: 4, u }; }
+function spurU(x, z) { const u = x - RR, off = -(z + RR); return u >= -L.road && u <= SPUR.len + L.road ? { u, off, d: Math.abs(off) } : null; }
+{
+  const isAir = c => /航$|航空/.test(c.name);
+  const ps = Object.values(CO).filter(c => c.d === SPUR_D).sort((a, b) => a.rank - b.rank);
+  let uN = 34;
+  for (const c of ps) {
+    const w = TIER[c.tier].w + L.gap;
+    if (isAir(c)) { const u = SPUR.airU; placeStoreQ(c, spurPt(u), w - L.gap, 'spurS', -1, SPUR.s); c.u = u; c.air = true; }
+    else { const u = uN + w / 2; placeStoreQ(c, spurPt(u), w - L.gap, 'spurN', 1, SPUR.s); c.u = u; uN += w + 4; }
+    c.openL = c.openR = true;
+  }
+  SPUR.shipU1 = uN;   // 海運公司排到這裡為止，後面是碼頭
+}
 // 店與店之間的空位補上一般小店 (不是公司，不能互動)
 const FILL_NAMES = ['早餐店', '飲料店', '機車行', '藥局', '文具店', '自助餐', '麵店', '水果行', '洗衣店', '眼鏡行', '書局', '花店', '五金行', '鞋店', '咖啡店', '便當店', '豆花', '鹹酥雞'];
 const FILLERS = [];
