@@ -73,7 +73,7 @@ function stamp(name) {
   for (const k of c.etfs) { const v = GS.visited[k] || (GS.visited[k] = []); if (!v.includes(name)) { v.push(name); got.push(k); } }
   let today = false; if ((name === TODAY.up || name === TODAY.down) && !GS.todayHit.includes(name)) { GS.todayHit.push(name); today = true; }
   if (!got.length && !today) return;
-  saveGame();
+  saveGame(); window.SFX?.stamp();
   const [x, z] = worldOf(c, 0, -1); if (!reduce) { spawnBurst(x, B[name].H + 4, z); spawnBurst(x + 1.5, B[name].H + 6, z); }
   let msg = `<b>蓋章！</b>${name}`;
   if (got.length) msg += `：${got.join('、')} 集章卡`;

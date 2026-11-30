@@ -1,0 +1,130 @@
+
+/* ================= 聲音：全部用 Web Audio 即時合成 (沒有音效檔，不用處理版權) =================
+   環境音 (城市低鳴、雨聲)、腳步、跳躍落地、滑板車馬達、煙火、蓋章、店家卡片、Agent 回答提示、背景音樂。
+   瀏覽器規定要先有點擊或按鍵才能出聲，所以第一次互動時才啟動。設定 (音效、音樂、音量) 記在瀏覽器。 */
+const SND = (() => {
+  const P = (() => { try { return JSON.parse(localStorage.getItem('etfcity.sound') || 'null') || {}; } catch (e) { return {}; } })();
+  const S = { sfx: P.sfx ?? true, music: P.music ?? true, vol: P.vol ?? 0.7, ctx: null, master: null, sfxBus: null, musicBus: null, amb: null, rainG: null, ride: null, noise: null,
+    lastPhase: 0, air: false, ambOn: true, nextNote: 0, step: 0, chord: 0 };
+  const save = () => { try { localStorage.setItem('etfcity.sound', JSON.stringify({ sfx: S.sfx, music: S.music, vol: S.vol })); } catch (e) {} };
+  const AC = window.AudioContext || window.webkitAudioContext, GAIN = 2.5;   // 合成的聲音偏小，整體放大
+
+  function noiseBuf(ctx, sec = 2, brown = false) {
+    const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0); let last = 0;
+    for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+    return b;
+  }
+  function loopNoise(brown, type, freq, q = 0.7) {
+    const s = S.ctx.createBufferSource(); s.buffer = noiseBuf(S.ctx, 3, brown); s.loop = true;
+    const f = S.ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = S.ctx.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(S.sfxBus); s.start(); return { s, f, g };
+  }
+  function start() {
+    if (S.ctx || !AC) return;
+    const ctx = S.ctx = new AC();
+    S.master = ctx.createGain(); S.master.gain.value = S.vol * GAIN; S.master.connect(ctx.destination);
+    S.an = ctx.createAnalyser(); S.an.fftSize = 2048; S.master.connect(S.an);   // 測試用：量目前的音量
+    S.sfxBus = ctx.createGain(); S.sfxBus.gain.value = S.sfx ? 1 : 0; S.sfxBus.connect(S.master);
+    S.musicBus = ctx.createGain(); S.musicBus.gain.value = S.music ? 0.32 : 0; S.musicBus.connect(S.master);
+    S.noise = noiseBuf(ctx, 1);
+    S.amb = loopNoise(true, 'lowpass', 380);          // 城市低鳴 (遠處車流)
+    S.rainG = loopNoise(false, 'bandpass', 3200, 0.5); // 雨聲
+    // 滑板車：兩個振盪器 (馬達的嗡嗡聲) 加上輪子的摩擦聲
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), mf = ctx.createBiquadFilter(), mg = ctx.createGain();
+    o1.type = 'sawtooth'; o2.type = 'triangle'; mf.type = 'lowpass'; mf.frequency.value = 900; mg.gain.value = 0;
+    o1.connect(mf); o2.connect(mf); mf.connect(mg).connect(S.sfxBus); o1.start(); o2.start();
+    S.ride = { o1, o2, g: mg, wheel: loopNoise(false, 'bandpass', 700, 0.8) };
+    S.nextNote = ctx.currentTime + 0.5;
+    requestAnimationFrame(loop);
+  }
+  function unlock() { start(); if (S.ctx && S.ctx.state !== 'running') S.ctx.resume(); }
+  ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, { passive: true }));
+
+  const ramp = (p, v, t = 0.15) => { if (S.ctx) p.setTargetAtTime(v, S.ctx.currentTime, t); };
+  function burst({ freq = 800, type = 'bandpass', q = 1, dur = 0.12, gain = 0.3, at = 0, slide = 0 } = {}) {
+    if (!S.ctx || !S.sfx) return;
+    const t = S.ctx.currentTime + at, s = S.ctx.createBufferSource(), f = S.ctx.createBiquadFilter(), g = S.ctx.createGain();
+    s.buffer = S.noise; f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q; if (slide) f.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), t + dur);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    s.connect(f).connect(g).connect(S.sfxBus); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
+  function tone(freq, { at = 0, dur = 0.35, gain = 0.18, type = 'sine', bus = S.sfxBus, attack = 0.005, to = 0 } = {}) {
+    if (!S.ctx || (bus === S.sfxBus && !S.sfx) || (bus === S.musicBus && !S.music)) return;
+    const t = S.ctx.currentTime + at, o = S.ctx.createOscillator(), g = S.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  // 每一格畫面：依角色狀態調整環境音、腳步、滑板車
+  function loop() {
+    requestAnimationFrame(loop);
+    if (!S.ctx || S.ctx.state !== 'running') return;
+    const night = typeof timeH === 'number' && (timeH >= 19 || timeH < 6);
+    ramp(S.amb.g.gain, S.sfx && S.ambOn ? (night ? 0.035 : 0.055) : 0, 0.8);
+    ramp(S.rainG.g.gain, S.sfx && rain.visible ? 0.04 : 0, 0.6);
+    const riding = ME.ride && ME.y <= 0.001, v = riding ? ME.speed : 0;
+    ramp(S.ride.o1.frequency, 70 + v * 11, 0.1); ramp(S.ride.o2.frequency, 140 + v * 22, 0.1);
+    ramp(S.ride.g.gain, riding ? Math.min(0.05, 0.008 + v * 0.0028) : 0, 0.12);
+    ramp(S.ride.wheel.g.gain, riding ? Math.min(0.06, v * 0.004) : 0, 0.12);
+    // 腳步：走路動畫每半個週期 (sin 變號) 踩一步
+    const sn = Math.sin(ME.phase);
+    if (!ME.ride && ME.y <= 0.001 && ME.speed > 0.5 && Math.sign(sn) !== Math.sign(S.lastPhase)) {
+      const run = ME.speed > 6;
+      burst({ freq: (run ? 520 : 420) * (0.85 + Math.random() * 0.3), type: 'lowpass', q: 0.9, dur: run ? 0.09 : 0.07, gain: run ? 0.7 : 0.45 });
+      burst({ freq: 2400, type: 'highpass', dur: 0.03, gain: run ? 0.1 : 0.06 });
+    }
+    S.lastPhase = sn;
+    // 跳躍與落地
+    if (ME.y > 0.05 && !S.air) { S.air = true; burst({ freq: 500, type: 'bandpass', q: 0.8, dur: 0.22, gain: 0.08, slide: 3 }); }
+    if (ME.y <= 0.001 && S.air) { S.air = false; burst({ freq: 260, type: 'lowpass', dur: 0.14, gain: 0.35 }); }
+    music();
+  }
+
+  // 背景音樂：五聲音階的輕柔琶音，四個和弦輪流，事先排好接下來半秒的音
+  const CHORDS = [[261.6, 329.6, 392.0, 523.3], [220.0, 261.6, 329.6, 440.0], [174.6, 220.0, 261.6, 349.2], [196.0, 246.9, 293.7, 392.0]];
+  const PENTA = [523.3, 587.3, 659.3, 784.0, 880.0];
+  function music() {
+    if (!S.music) { S.nextNote = S.ctx.currentTime + 0.2; return; }
+    const beat = 0.42;
+    while (S.nextNote < S.ctx.currentTime + 0.5) {
+      const at = S.nextNote - S.ctx.currentTime, ch = CHORDS[S.chord], k = S.step % 8;
+      if (k === 0) { tone(ch[0] / 2, { at, dur: beat * 7, gain: 0.16, type: 'triangle', bus: S.musicBus, attack: 0.08 }); tone(ch[2] / 2, { at, dur: beat * 7, gain: 0.08, type: 'sine', bus: S.musicBus, attack: 0.1 }); }
+      tone(ch[[0, 1, 2, 3, 2, 1, 2, 3][k]], { at, dur: beat * 1.6, gain: 0.07, type: 'sine', bus: S.musicBus });
+      if (k % 4 === 2 && Math.random() < 0.55) tone(PENTA[(Math.random() * PENTA.length) | 0], { at: at + beat / 2, dur: beat * 2, gain: 0.045, type: 'sine', bus: S.musicBus });
+      S.nextNote += beat; S.step++; if (S.step % 8 === 0) S.chord = (S.chord + 1) % CHORDS.length;
+    }
+  }
+
+  const api = {
+    get state() { return { on: !!S.ctx, running: S.ctx ? S.ctx.state : 'off', sfx: S.sfx, music: S.music, vol: S.vol }; },
+    unlock,
+    level() { if (!S.an) return 0; const a = new Float32Array(S.an.fftSize); S.an.getFloatTimeDomainData(a); return a.reduce((m, x) => Math.max(m, Math.abs(x)), 0); },
+    _ambient(on) { S.ambOn = on; },   // 測試用：暫時關掉環境音
+    setSfx(on) { S.sfx = on; save(); if (S.sfxBus) ramp(S.sfxBus.gain, on ? 1 : 0, 0.05); syncUi(); },
+    setMusic(on) { S.music = on; save(); if (S.musicBus) ramp(S.musicBus.gain, on ? 0.32 : 0, 0.3); syncUi(); },
+    setVol(v) { S.vol = Math.max(0, Math.min(1, v)); save(); if (S.master) ramp(S.master.gain, S.vol * GAIN, 0.05); syncUi(); },
+    pop() {   // 煙火：一聲爆開加上一串劈啪聲
+      if (!S.ctx) return; const at = 0.05 + Math.random() * 0.25;
+      burst({ freq: 180, type: 'lowpass', dur: 0.5, gain: 0.8, at });
+      for (let i = 0; i < 7; i++) burst({ freq: 3000 + Math.random() * 3000, type: 'highpass', dur: 0.05, gain: 0.12, at: at + 0.25 + Math.random() * 0.6 });
+    },
+    stamp() { tone(784, { dur: 0.3, gain: 0.3, type: 'triangle' }); tone(1046.5, { at: 0.13, dur: 0.55, gain: 0.3, type: 'triangle' }); },
+    card() { tone(1318.5, { dur: 0.3, gain: 0.14 }); tone(1760, { at: 0.05, dur: 0.35, gain: 0.1 }); },
+    msg() { tone(880, { dur: 0.14, gain: 0.14, to: 1175 }); },
+    send() { burst({ freq: 1800, type: 'bandpass', q: 2, dur: 0.06, gain: 0.25 }); },
+    ride(on) { tone(on ? 330 : 440, { dur: 0.15, gain: 0.08, type: 'square', to: on ? 440 : 330 }); },
+  };
+  function syncUi() {
+    const a = document.getElementById('sfxOn'), m = document.getElementById('musicOn'), v = document.getElementById('vol');
+    if (a) a.checked = S.sfx; if (m) m.checked = S.music; if (v) v.value = String(Math.round(S.vol * 100));
+    const b = document.getElementById('muteBtn'); if (b) { const off = !S.sfx && !S.music; b.textContent = off ? '開聲音' : '靜音'; b.setAttribute('aria-pressed', String(off)); }
+  }
+  document.getElementById('sfxOn')?.addEventListener('change', e => { unlock(); api.setSfx(e.target.checked); });
+  document.getElementById('musicOn')?.addEventListener('change', e => { unlock(); api.setMusic(e.target.checked); });
+  document.getElementById('vol')?.addEventListener('input', e => { unlock(); api.setVol(+e.target.value / 100); });
+  document.getElementById('muteBtn')?.addEventListener('click', () => { unlock(); const off = !S.sfx && !S.music; api.setSfx(off); api.setMusic(off); });
+  syncUi();
+  return api;
+})();
+window.SFX = SND;

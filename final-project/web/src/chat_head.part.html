@@ -267,6 +267,10 @@ button.primary { border: 0; background: var(--bubble); color: var(--bubble-ink);
   <div class="time-row"><input id="time" type="range" min="8" max="22" step="0.25" value="14.5" aria-labelledby="h-time"><output id="timeOut" for="time">14:30</output></div>
   <label class="check"><input id="allLabels" type="checkbox"> 顯示漲跌最大的 12 家店的標籤</label>
   <div class="note" id="dataNote"></div>
+  <h2 id="h-snd">聲音 <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false">靜音</button></h2>
+  <label class="check"><input id="sfxOn" type="checkbox" checked> 音效 (腳步、滑板車、雨聲、煙火、蓋章)</label>
+  <label class="check"><input id="musicOn" type="checkbox" checked> 背景音樂</label>
+  <div class="time-row"><input id="vol" type="range" min="0" max="100" step="5" value="70" aria-labelledby="h-snd" aria-label="音量"><output>音量</output></div>
   <h2>後端 (LLM Agent)</h2>
   <div class="api-row"><input id="apiUrl" placeholder="https://etf-metropolis.onrender.com" aria-label="後端網址"><button type="button" class="icon-btn" id="apiGo">連線</button></div>
   <div class="note" id="apiState"></div>

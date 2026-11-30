@@ -608,6 +608,7 @@ function addUser(text) {
   logEl.appendChild(d); scrollLog();
 }
 function addBot(role, html, src) {
+  window.SFX?.msg();
   const d = document.createElement('div'); d.className = 'msg bot';
   d.innerHTML = `<div class="who"><i style="background:${role[2]}">${role[1]}</i>${role[0]}</div><div class="body"></div>`;
   d.querySelector('.body').innerHTML = html + (src ? `<div class="src">${src}</div>` : '');
@@ -638,7 +639,7 @@ async function ask(q) {
   if (replay) finishReplay(true);
   $('hud').hidden = true;
   busy = true; $('send').disabled = true; $('q').value = '';
-  addUser(q); setChips([]); if (typeof gameOnAsk === 'function') gameOnAsk(q);
+  addUser(q); window.SFX?.send(); setChips([]); if (typeof gameOnAsk === 'function') gameOnAsk(q);
   if (!online && waking) {   // 後端還在休眠中醒來：等它，醒不來就改用離線版
     addBot(ROLE.guide, '後端正在醒來 (免費伺服器閒置後會休眠，大約要等 1 分鐘)，好了就馬上回答。', '');
     const typing0 = addTyping(); await waking; typing0.remove();

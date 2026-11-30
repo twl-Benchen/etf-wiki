@@ -654,6 +654,7 @@ rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
 const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xbfd3e6, transparent: true, opacity: 0.5 })); rain.visible = false; rain.frustumCulled = false; scene.add(rain);
 const bursts = [];
 function spawnBurst(x, y, z) {
+  window.SFX?.pop();
   const n = 70, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), vel = [], col = new THREE.Color().setHSL(Math.random(), 0.9, 0.62);
   for (let i = 0; i < n; i++) { pos.set([x, y, z], i * 3); const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.4, Math.random() - 0.5).normalize().multiplyScalar(5 + Math.random() * 3); vel.push(v); }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -990,6 +991,7 @@ function hoverPick(e) {
   }
 }
 function setRide(on) {
+  if (ME.ride !== on) window.SFX?.ride(on);
   ME.ride = on; ME.v = on ? Math.min(ME.speed, 6) : 0; KICK.g.visible = on;
   const b = document.getElementById('rideBtn'); if (b) { b.textContent = on ? '下車' : '滑板車'; b.setAttribute('aria-pressed', String(on)); }
 }
@@ -1025,7 +1027,7 @@ function setNear(name, npc) {
 const STATE_LOOK = { boom: '大漲，門口掛起彩帶、燈全亮', up: '小漲，店裡燈比平常亮', flat: '變動不大，照常營業', down: '下跌，店裡燈暗了一些', crash: '大跌，鐵捲門拉下一半' };
 function openCard(name) {
   const c = CO[name], el = document.getElementById('card'); if (!c || !el) return;
-  CARD = name; setNear(null, null);
+  CARD = name; setNear(null, null); window.SFX?.card();
   const v = chg[name] ?? 0, st = stateOf(v), demo = scenarioNow === 'real' ? '' : ' (示意行情)';
   const etfs = c.etfs.map(k => ({ k, w: ETFS[k].w[name], rank: Object.entries(ETFS[k].w).sort((a, b) => b[1] - a[1]).findIndex(([n]) => n === name) + 1 }));
   el.innerHTML = `<div class="card-h"><div><b>${c.name}</b> <span class="note">${c.code}｜${c.ind}｜${DIST[c.d].name}</span></div><button type="button" class="icon-btn" id="cardX" aria-label="關閉">關閉</button></div>
