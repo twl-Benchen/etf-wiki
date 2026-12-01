@@ -1309,11 +1309,12 @@ function makeKick() {
   const bar = add(new THREE.CylinderGeometry(0.02, 0.02, 0.52, 10), metal, 0, 1.12, 0.37); bar.rotation.z = Math.PI / 2;
   for (const x of [-0.24, 0.24]) { const gr = add(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 10), deck, x, 1.12, 0.37); gr.rotation.z = Math.PI / 2; }
   const lamp = add(new THREE.BoxGeometry(0.1, 0.06, 0.04), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xfff4c0, emissiveIntensity: 0.6 }), 0, 0.95, 0.49);
-  g.rotation.order = 'YXZ'; g.visible = false; scene.add(g); return { g, wheels, lamp };
+  const tail = add(new THREE.BoxGeometry(0.12, 0.05, 0.03), new THREE.MeshLambertMaterial({ color: 0x8a1010, emissive: 0xff2020, emissiveIntensity: 0.25 }), 0, 0.27, -0.6, 0.25);   // 煞車燈
+  g.rotation.order = 'YXZ'; g.visible = false; scene.add(g); return { g, wheels, lamp, tail };
 }
 const KICK = makeKick();
 const START = { x: 0, z: RR - L.front - 7.5, yaw: 0 };
-const ME = { x: START.x, z: START.z, y: 0, vy: 0, yaw: 0, pitch: 0.16, face: 0, speed: 0, phase: 0, ride: false, v: 0, turn: 0, lean: 0, view: 'tp', dist: isDesk() ? 5.2 : 6.4, blend: 1, lastDrag: -10, auto: null };
+const ME = { x: START.x, z: START.z, y: 0, vy: 0, yaw: 0, pitch: 0.16, face: 0, speed: 0, phase: 0, ride: false, v: 0, turn: 0, lean: 0, view: 'tp', brake: 0, accS: 0, kp: 0, kv: 0, dist: isDesk() ? 5.2 : 6.4, blend: 1, lastDrag: -10, auto: null };
 const keys = new Set(), JOY = { x: 0, y: 0, on: false };
 
 function inPlaza(x, z) { return x > PL.x0 + 0.4 && x < PL.x1 - 0.4 && z > PL.z0 + 0.5 && z < PL.z1 + 1; }
@@ -1400,14 +1401,16 @@ function labelSprite(lines) {
   roundRect(g, 4, 4, 248, cv.height - 8, 14); g.fillStyle = 'rgba(16,22,32,.86)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle';
   lines.forEach((l, i) => { g.font = `${i ? 700 : 900} ${l.size || 26}px ${FONT}`; g.fillStyle = l.color || '#fff'; g.fillText(l.text, 128, 24 + i * 34 + 6); });
-  const t = canvasTex(cv), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, toneMapped: false }));
+  // 會被建築擋住 (depthTest)，不會從牆後面透出來；遠處的標籤由更新迴圈縮小並淡出
+  const t = canvasTex(cv), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, depthWrite: false, transparent: true, toneMapped: false }));
   sp.userData.aspect = cv.height / 256; sp.renderOrder = 20; return sp;
 }
 function setFloatLabel(name, lines) {
   const b = B[name]; if (!b) return;
   if (b.label) { scene.remove(b.label); b.label.material.map.dispose(); b.label.material.dispose(); b.label = null; }
   if (!lines) return;
-  const sp = labelSprite(lines), [x, z] = worldOf(b.c, 0, 0.5); sp.position.set(x, b.H + (b.roof ? 4.8 : 2.4), z); sp.userData.base = sp.position.clone(); scene.add(sp); b.label = sp;
+  // 掛在店門口上方 (騎樓外緣、一樓招牌上面)，不再飄在屋頂上的天空裡
+  const sp = labelSprite(lines), [x, z] = worldOf(b.c, 0, 1.5); sp.position.set(x, 6.3, z); sp.userData.base = sp.position.clone(); scene.add(sp); b.label = sp;
 }
 const beaconGeo = new THREE.CylinderGeometry(0.75, 0.75, 70, 18, 1, true); beaconGeo.translate(0, 35, 0);
 function setBeacon(name, color) {
@@ -1529,7 +1532,7 @@ function updateCamera(dt) {
   // 眼睛視角
   const fpPos = eye.clone(), cp = Math.cos(ME.pitch), fpLook = _b.set(ME.x + look[0] * cp * 10, ME.y + 1.62 + rideUp + Math.sin(ME.pitch) * 10, ME.z + look[1] * cp * 10).clone();
   // 背後視角：鏡頭在角色後上方、偏右肩，撞到牆會拉近
-  const elev = clamp(0.24 - ME.pitch * 0.9, -0.25, 1.05), d = ME.dist + (ME.ride ? 1.3 : 0);
+  const elev = clamp(0.24 - ME.pitch * 0.9, -0.25, 1.05), d = ME.dist + (ME.ride ? 1.3 + clamp(ME.accS * 0.07, -0.7, 0.45) : 0);   // 鏡頭有慣性：煞車時往前靠近、加速時落後一點
   const fov = 66 + (ME.ride ? clamp((ME.speed - 8) / 16, 0, 1) * 12 : 0); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
   const T = new THREE.Vector3(ME.x + right[0] * 0.5, ME.y + 1.55, ME.z + right[1] * 0.5);
   const want = new THREE.Vector3(T.x - look[0] * Math.cos(elev) * d, T.y + Math.sin(elev) * d + 0.25, T.z - look[1] * Math.cos(elev) * d);
@@ -1616,7 +1619,7 @@ function hoverPick(e) {
 }
 function setRide(on) {
   if (ME.ride !== on) window.SFX?.ride(on);
-  ME.ride = on; ME.v = on ? Math.min(ME.speed, 6) : 0; KICK.g.visible = on;
+  ME.ride = on; ME.v = on ? Math.min(ME.speed, 6) : 0; ME.brake = ME.accS = ME.kp = ME.kv = 0; KICK.g.visible = on;
   const b = document.getElementById('rideBtn'); if (b) { b.textContent = on ? '下車' : '滑板車'; b.setAttribute('aria-pressed', String(on)); }
 }
 function setView(v) {
@@ -1955,16 +1958,19 @@ function worldUpdate(dt, T) {
     if (ME.auto) { A.stuck += dt; if (A.stuck > 0.6) { if (Math.hypot(ME.x - A.last[0], ME.z - A.last[1]) < 0.3) finishAuto(true); else { A.stuck = 0; A.last = [ME.x, ME.z]; } } }
   } else if (ME.ride) {
     // 滑板車：往前加速、往後煞車；方向 (相對鏡頭) 決定要轉去哪，轉向速度有上限，所以會畫弧線
-    const boost = keys.has('shift') || (JOY.on && inputLen > 0.92), vmax = boost ? 24 : 15;
+    // 煞車 (S 或搖桿往下)：力道在約 0.3 秒內慢慢建立 (最大約每秒減 8 m/s)，快停下來時放鬆，最後輕輕停住；放開油門只是滑行，靠阻力慢慢變慢
+    const boost = keys.has('shift') || (JOY.on && inputLen > 0.92), vmax = boost ? 24 : 15, braking = fi < -0.05, v0 = ME.v;
+    ME.brake += ((braking ? 1 : 0) - ME.brake) * Math.min(1, dt * (braking ? 3.5 : 8));
     const dx = look[0] * Math.max(fi, 0) + right[0] * si, dz = look[1] * Math.max(fi, 0) + right[1] * si;
     let turn = 0;
     if (Math.hypot(dx, dz) > 0.05) {
       let df = Math.atan2(dx, dz) - ME.face; df = Math.atan2(Math.sin(df), Math.cos(df));
-      const rate = clamp(3.6 - ME.v * 0.08, 1.6, 3.6); turn = clamp(df, -rate * dt, rate * dt); ME.face += turn;
-      ME.v = Math.min(vmax, ME.v + (boost ? 12 : 9) * dt * Math.max(0.3, Math.cos(df)));
-    } else ME.v = Math.max(0, ME.v - 3.5 * dt);
-    if (fi < -0.05) ME.v = Math.max(0, ME.v - 18 * dt);
+      const rate = clamp(3.6 - ME.v * 0.08, 1.6, 3.6) * (braking ? 0.7 : 1); turn = clamp(df, -rate * dt, rate * dt); ME.face += turn;
+      if (!braking) ME.v = Math.min(vmax, ME.v + (boost ? 12 : 9) * dt * Math.max(0.3, Math.cos(df)));
+    } else if (!braking) ME.v = Math.max(0, ME.v - (1.4 + 0.035 * ME.v) * dt);
+    if (braking) ME.v = Math.max(0, ME.v - (2 + 6 * ME.brake) * clamp(0.3 + ME.v / 2.5, 0.3, 1) * dt);
     if (ME.v > vmax) ME.v = Math.max(vmax, ME.v - 10 * dt);
+    ME.accS += ((dt ? (ME.v - v0) / dt : 0) - ME.accS) * Math.min(1, dt * 6);
     ME.turn = dt ? turn / dt : 0;
     if (ME.v > 0.05) { vx = Math.sin(ME.face); vz = Math.cos(ME.face); spd = ME.v; }
   } else if (inputLen > 0.05) {
@@ -1990,8 +1996,12 @@ function worldUpdate(dt, T) {
   if (ME.ride) {   // 站在踏板上，手握龍頭，轉彎時身體傾斜
     const lean = clamp(-(ME.auto ? 0 : ME.turn) * ME.v * 0.03, -0.38, 0.38); ME.lean += (lean - ME.lean) * Math.min(1, dt * 6);
     AV.legs[0].rotation.x = 0.16; AV.legs[1].rotation.x = -0.12; AV.arms[0].rotation.x = AV.arms[1].rotation.x = -0.74;
-    AV.g.position.set(ME.x, ME.y + 0.15, ME.z); AV.g.rotation.set(0.1, ME.face, ME.lean);
-    KICK.g.position.set(ME.x, ME.y, ME.z); KICK.g.rotation.set(0, ME.face, ME.lean * 0.8);
+    // 煞車時身體往後靠、車頭往下沉 (前叉壓縮)，停住時彈一下；加速時車頭微微抬起
+    const load = clamp(-ME.accS / 6, 0, 1), push = clamp(ME.accS / 10, 0, 1), tgt = 0.045 * load - 0.02 * push;
+    ME.kv += ((tgt - ME.kp) * 150 - ME.kv * 10) * dt; ME.kp += ME.kv * dt;
+    AV.g.position.set(ME.x, ME.y + 0.15, ME.z); AV.g.rotation.set(0.1 - 0.26 * load + 0.06 * push + ME.kp, ME.face, ME.lean);
+    KICK.g.position.set(ME.x, ME.y, ME.z); KICK.g.rotation.set(ME.kp, ME.face, ME.lean * 0.8);
+    KICK.tail.material.emissiveIntensity = 0.25 + 3 * ME.brake;
     for (const w of KICK.wheels) w.rotation.x += ME.speed * dt / 0.1;
     KICK.lamp.material.emissiveIntensity = 0.4 + 2 * NIGHT;
   } else {
@@ -2018,7 +2028,10 @@ function worldUpdate(dt, T) {
   // 光柱與標籤
   for (const b of Object.values(B)) {
     if (b.beacon) b.beacon.material.opacity = 0.22 + 0.12 * Math.sin(T * 3 + b.h0);
-    if (b.label) { const d = camera.position.distanceTo(b.label.position), s = clamp(d * 0.12, 3.2, 22); b.label.scale.set(s, s * b.label.userData.aspect, 1); }
+    if (b.label) {   // 近的固定大小，遠的變小，超過 130 公尺淡出 (光柱負責標出遠處的位置)
+      const d = camera.position.distanceTo(b.label.position), s = clamp(d * 0.085, 2.8, 5.2);
+      b.label.scale.set(s, s * b.label.userData.aspect, 1); b.label.material.opacity = clamp((130 - d) / 30, 0, 1); b.label.visible = d < 130;
+    }
     if (b.qm) { const d = camera.position.distanceTo(b.qm.position), s = clamp(d * 0.05, 1.3, 9); b.qm.scale.set(s, s, 1); b.qm.position.y = b.qm.userData.y0 + Math.sin(T * 2.5 + b.h0) * 0.3; }
   }
   // 車流
@@ -3026,9 +3039,9 @@ initApi();
 window.__ready = true;
 const _v = new THREE.Vector3();
 window.__city = { get online() { return online; }, connectApi, runScene, ask, planner, extract, TOOLS, numberCheck, get busy() { return busy; }, get replaying() { return !!replay; }, fastReplay() { if (replay) replay.step = 0.001; },
-  walkTo: n => walkToStore(n, { card: false, fast: true }), teleport: n => teleportStore(n, false), card: n => openCard(n), view: v => setView(v), map: o => toggleMap(o), home: () => goPlaza(), me: () => ({ x: ME.x, z: ME.z, yaw: ME.yaw, view: ME.view, auto: !!ME.auto, ride: ME.ride, v: ME.v }),
+  walkTo: n => walkToStore(n, { card: false, fast: true }), teleport: n => teleportStore(n, false), card: n => openCard(n), view: v => setView(v), map: o => toggleMap(o), home: () => goPlaza(), me: () => ({ x: ME.x, z: ME.z, yaw: ME.yaw, view: ME.view, auto: !!ME.auto, ride: ME.ride, v: ME.v, brake: ME.brake }),
   info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
-  ride: on => setRide(on),
+  ride: on => setRide(on), R: () => RR, ringPt: (s, o) => { const p = ringPt(s, o); return { x: p.x, z: p.z }; }, side: () => LAY.side, labeled: () => Object.entries(B).filter(([, b]) => b.label).map(([n, b]) => ({ n, s: b.c.s, sg: b.c.sg, u: b.c.u })),
   sim(n, dt = 1 / 60) { for (let i = 0; i < n; i++) worldUpdate(dt, clock.elapsedTime + i * dt); return { v: ME.v, x: ME.x, z: ME.z }; },   // 測試用：固定時間步長
   carAt(i) { const c = CARS[i]; return { x: c.g.position.x, z: c.g.position.z, kind: c.kind, yaw: c.g.rotation.y }; },
   place(x, z, yaw) { teleport(x, z, yaw); },
@@ -3234,9 +3247,11 @@ const SND = (() => {
     S.rainG = loopNoise(false, 'bandpass', 3200, 0.5); // 雨聲
     // 滑板車：兩個振盪器 (馬達的嗡嗡聲) 加上輪子的摩擦聲
     const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), mf = ctx.createBiquadFilter(), mg = ctx.createGain();
-    o1.type = 'sawtooth'; o2.type = 'triangle'; mf.type = 'lowpass'; mf.frequency.value = 900; mg.gain.value = 0;
+    o1.type = 'sawtooth'; o2.type = 'triangle'; mf.type = 'lowpass'; mf.frequency.value = 620; mg.gain.value = 0;
     o1.connect(mf); o2.connect(mf); mf.connect(mg).connect(S.sfxBus); o1.start(); o2.start();
-    S.ride = { o1, o2, g: mg, wheel: loopNoise(false, 'bandpass', 700, 0.8) };
+    // 煞車：輪子摩擦的沙沙聲 (帶通雜訊) 加上很小聲的煞車皮尖音
+    const sq = ctx.createOscillator(), sqg = ctx.createGain(); sq.type = 'sine'; sq.frequency.value = 2300; sqg.gain.value = 0; sq.connect(sqg).connect(S.sfxBus); sq.start();
+    S.ride = { o1, o2, g: mg, wheel: loopNoise(false, 'bandpass', 700, 0.8), rub: loopNoise(false, 'bandpass', 1500, 1.4), sq, sqg, braking: false };
     S.nextNote = ctx.currentTime + 0.5;
     requestAnimationFrame(loop);
   }
@@ -3267,9 +3282,16 @@ const SND = (() => {
     ramp(S.amb.g.gain, S.sfx && S.ambOn ? (night ? 0.035 : 0.055) : 0, 0.8);
     ramp(S.rainG.g.gain, S.sfx && rain.visible ? 0.04 : 0, 0.6);
     const riding = ME.ride && ME.y <= 0.001, v = riding ? ME.speed : 0;
+    // 滑板車 (2026-12-01 調小聲)：煞車時馬達斷電變小聲，換成摩擦聲；速度越快摩擦越大聲
+    const br = riding ? ME.brake : 0, rub = br * Math.min(1, v / 6);
     ramp(S.ride.o1.frequency, 70 + v * 11, 0.1); ramp(S.ride.o2.frequency, 140 + v * 22, 0.1);
-    ramp(S.ride.g.gain, riding ? Math.min(0.05, 0.008 + v * 0.0028) : 0, 0.12);
-    ramp(S.ride.wheel.g.gain, riding ? Math.min(0.06, v * 0.004) : 0, 0.12);
+    ramp(S.ride.g.gain, riding ? Math.min(0.02, 0.003 + v * 0.0011) * (1 - 0.75 * br) : 0, 0.12);
+    ramp(S.ride.wheel.g.gain, riding ? Math.min(0.022, v * 0.0015) : 0, 0.12);
+    ramp(S.ride.rub.g.gain, 0.05 * rub, 0.06); ramp(S.ride.rub.f.frequency, 900 + v * 70, 0.1);
+    ramp(S.ride.sqg.gain, v > 3 ? 0.004 * rub : 0, 0.08); ramp(S.ride.sq.frequency, 1900 + v * 45, 0.1);
+    const brNow = riding && ME.brake > 0.15 && v > 1;
+    if (brNow && !S.ride.braking) burst({ freq: 3200, type: 'highpass', dur: 0.04, gain: 0.08 });   // 按下煞車的「喀」
+    S.ride.braking = brNow;
     // 腳步：走路動畫每半個週期 (sin 變號) 踩一步
     const sn = Math.sin(ME.phase);
     if (!ME.ride && ME.y <= 0.001 && ME.speed > 0.5 && Math.sign(sn) !== Math.sign(S.lastPhase)) {

@@ -31,9 +31,11 @@ const SND = (() => {
     S.rainG = loopNoise(false, 'bandpass', 3200, 0.5); // 雨聲
     // 滑板車：兩個振盪器 (馬達的嗡嗡聲) 加上輪子的摩擦聲
     const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), mf = ctx.createBiquadFilter(), mg = ctx.createGain();
-    o1.type = 'sawtooth'; o2.type = 'triangle'; mf.type = 'lowpass'; mf.frequency.value = 900; mg.gain.value = 0;
+    o1.type = 'sawtooth'; o2.type = 'triangle'; mf.type = 'lowpass'; mf.frequency.value = 620; mg.gain.value = 0;
     o1.connect(mf); o2.connect(mf); mf.connect(mg).connect(S.sfxBus); o1.start(); o2.start();
-    S.ride = { o1, o2, g: mg, wheel: loopNoise(false, 'bandpass', 700, 0.8) };
+    // 煞車：輪子摩擦的沙沙聲 (帶通雜訊) 加上很小聲的煞車皮尖音
+    const sq = ctx.createOscillator(), sqg = ctx.createGain(); sq.type = 'sine'; sq.frequency.value = 2300; sqg.gain.value = 0; sq.connect(sqg).connect(S.sfxBus); sq.start();
+    S.ride = { o1, o2, g: mg, wheel: loopNoise(false, 'bandpass', 700, 0.8), rub: loopNoise(false, 'bandpass', 1500, 1.4), sq, sqg, braking: false };
     S.nextNote = ctx.currentTime + 0.5;
     requestAnimationFrame(loop);
   }
@@ -64,9 +66,16 @@ const SND = (() => {
     ramp(S.amb.g.gain, S.sfx && S.ambOn ? (night ? 0.035 : 0.055) : 0, 0.8);
     ramp(S.rainG.g.gain, S.sfx && rain.visible ? 0.04 : 0, 0.6);
     const riding = ME.ride && ME.y <= 0.001, v = riding ? ME.speed : 0;
+    // 滑板車 (2026-12-01 調小聲)：煞車時馬達斷電變小聲，換成摩擦聲；速度越快摩擦越大聲
+    const br = riding ? ME.brake : 0, rub = br * Math.min(1, v / 6);
     ramp(S.ride.o1.frequency, 70 + v * 11, 0.1); ramp(S.ride.o2.frequency, 140 + v * 22, 0.1);
-    ramp(S.ride.g.gain, riding ? Math.min(0.05, 0.008 + v * 0.0028) : 0, 0.12);
-    ramp(S.ride.wheel.g.gain, riding ? Math.min(0.06, v * 0.004) : 0, 0.12);
+    ramp(S.ride.g.gain, riding ? Math.min(0.02, 0.003 + v * 0.0011) * (1 - 0.75 * br) : 0, 0.12);
+    ramp(S.ride.wheel.g.gain, riding ? Math.min(0.022, v * 0.0015) : 0, 0.12);
+    ramp(S.ride.rub.g.gain, 0.05 * rub, 0.06); ramp(S.ride.rub.f.frequency, 900 + v * 70, 0.1);
+    ramp(S.ride.sqg.gain, v > 3 ? 0.004 * rub : 0, 0.08); ramp(S.ride.sq.frequency, 1900 + v * 45, 0.1);
+    const brNow = riding && ME.brake > 0.15 && v > 1;
+    if (brNow && !S.ride.braking) burst({ freq: 3200, type: 'highpass', dur: 0.04, gain: 0.08 });   // 按下煞車的「喀」
+    S.ride.braking = brNow;
     // 腳步：走路動畫每半個週期 (sin 變號) 踩一步
     const sn = Math.sin(ME.phase);
     if (!ME.ride && ME.y <= 0.001 && ME.speed > 0.5 && Math.sign(sn) !== Math.sign(S.lastPhase)) {
