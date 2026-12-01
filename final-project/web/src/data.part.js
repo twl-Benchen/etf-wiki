@@ -63,6 +63,8 @@ function layoutRing(R) {
 let LAY = null;
 for (let R = 50; R < 240 && !LAY; R += 2) LAY = layoutRing(R);
 const RR = LAY.R, PL = { x0: -L.plazaHalf, x1: L.plazaHalf, z0: RR - L.front - L.plazaDepth, z1: RR - L.front };   // 廣場範圍
+// 市民公園：回字型內側的街廓中間，從廣場後面 (大螢幕兩側) 走進去，四周被公寓包圍
+const PK = (() => { const A = RR - L.front - L.dep - 1.5, hw = Math.min(30, A - 10); return { x0: -hw, x1: hw, z0: Math.max(-A + 10, PL.z0 - 60), z1: PL.z0 }; })();
 
 /* 路中心線上第 s 公尺的位置；off 往外 (+) 或往內 (-) 偏移 */
 function ringPt(s, off = 0) {

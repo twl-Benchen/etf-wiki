@@ -33,6 +33,7 @@ const SCN = {
   up:    { bias: { semi: 2.7, tech: 2.2, fin: 1.1, port: 1.7, life: 1.2 }, sd: 1.0, fix: { 台積電: 3.6, 聯發科: 4.2 } },
   flat:  { bias: { semi: 0.1, tech: -0.1, fin: 0.15, port: 0, life: 0.05 }, sd: 0.5, fix: { 台積電: 0.2 } },
   down:  { bias: { semi: -3.0, tech: -2.7, fin: -1.5, port: -2.3, life: -1.6 }, sd: 0.9, fix: { 台積電: -3.9 } },
+  crash: { bias: { semi: -7.4, tech: -6.8, fin: -4.6, port: -5.5, life: -4.4 }, sd: 1.1, fix: { 台積電: -8.6, 鴻海: -9.4 } },   // 暴跌 (示意)：大盤約 -6%，公園可以鋪報紙睡覺
 };
 let chg = {}, scenarioNow = 'mixed';
 function genChanges(key) {
@@ -576,8 +577,14 @@ const PICK = Object.values(B).flatMap(b => b.pick);
     const w = 12 + r() * 10, x1 = Math.min(A, x + w);
     for (let z = -A; z < A - 4; ) {
       const d = 12 + r() * 10, z1 = Math.min(A, z + d);
-      const hitPlaza = x1 > PL.x0 - 2 && x < PL.x1 + 2 && z1 > PL.z0 - 2;
-      if (!hitPlaza) box(x + 0.8, z + 0.8, x1 - 0.8, z1 - 0.8, 10 + r() * 26, false);
+      // 避開廣場；和公園重疊的街廓切掉重疊的部分 (公園四周還是有樓圍著)
+      const g0 = 3, px0 = PK.x0 - g0, px1 = PK.x1 + g0, pz0 = PK.z0 - g0, pz1 = PK.z1 + g0, h = 10 + r() * 26;
+      const parts = x1 > px0 && x < px1 && z1 > pz0 && z < pz1 ? [[x, z, Math.min(x1, px0), z1], [Math.max(x, px1), z, x1, z1], [Math.max(x, px0), z, Math.min(x1, px1), Math.min(z1, pz0)], [Math.max(x, px0), Math.max(z, pz1), Math.min(x1, px1), z1]] : [[x, z, x1, z1]];
+      for (const [a0, b0, a1, b1] of parts) {
+        if (a1 - a0 < 5 || b1 - b0 < 5) continue;
+        const hitPlaza = a1 > PL.x0 - 2 && a0 < PL.x1 + 2 && b1 > PL.z0 - 2;
+        if (!hitPlaza) box(a0 + 0.8, b0 + 0.8, a1 - 0.8, b1 - 0.8, h, false);
+      }
       z = z1;
     }
     x = x1;
@@ -757,6 +764,77 @@ LAY.dists.forEach((d, i) => {
   // 牌樓的 A 面朝 +s：從 d 往回走的人看到 prev 的名稱；從 prev 走過來的人看到 d 的名稱
   arch(q.x, q.z, q.nx, q.nz, 2 * L.road + 1.6, DIST[prev.k].name, DIST[d.k].name);
 });
+
+/* ---------------- 市民公園：草地、步道、水池、涼亭、長椅、樹，四周是矮樹籬與公寓 ----------------
+   大盤跌 5% 以上時，在公園裡按 E 可以鋪報紙睡一覺 (見下面的 startSleep) */
+const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spots: [] };
+{
+  const W = PK.x1 - PK.x0, D = PK.z1 - PK.z0, cx = PARK.cx;
+  const grassTex = (() => { const cv = mkCanvas(128, 128), g = cv.getContext('2d'); g.fillStyle = '#6f9a4e'; g.fillRect(0, 0, 128, 128); speckle(g, 128, 128, 900, ['#5f8a42', '#7eab5a', '#689348', '#86b262'], 31, 2); return canvasTex(cv, { rep: true }); })();
+  const grass = new THREE.MeshLambertMaterial({ map: grassTex });
+  flatRect(PK.x0, PK.z0, PK.x1, PK.z1 + 0.05, 0.022, grass, W / 6, D / 6);
+  // 步道：外圈一圈、中間一條從入口通到水池，兩個入口 (大螢幕左右兩邊) 各一小段
+  const pv = MAT.plaza, inset = 5.5, pw = 2.6, y = 0.03;
+  const a0 = PK.x0 + inset, a1 = PK.x1 - inset, b0 = PK.z0 + inset, b1 = PK.z1 - inset;
+  flatRect(a0, b0, a1, b0 + pw, y, pv, (a1 - a0) / 3, 1); flatRect(a0, b1 - pw, a1, b1, y, pv, (a1 - a0) / 3, 1);
+  flatRect(a0, b0, a0 + pw, b1, y, pv, 1, (b1 - b0) / 3); flatRect(a1 - pw, b0, a1, b1, y, pv, 1, (b1 - b0) / 3);
+  for (const sx of [-1, 1]) flatRect(sx * 11.9 - pw / 2, b1 - 0.2, sx * 11.9 + pw / 2, PK.z1 + 0.5, y + 0.002, pv, 1, 2);
+  const pondZ = PK.z0 + D * 0.38;
+  flatRect(cx - pw / 2, pondZ + 8.5, cx + pw / 2, b1, y + 0.002, pv, 1, (b1 - pondZ) / 3);
+  // 水池 (橢圓)：石頭池邊、水面、幾片荷葉
+  const pr = [9.5, 7], pond = new THREE.Group(); pond.position.set(cx, 0, pondZ); pond.scale.set(pr[0] / 7, 1, pr[1] / 7); city.add(pond);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(7, 0.42, 6, 40), MAT.curb); rim.rotation.x = -Math.PI / 2; rim.position.y = 0.16; rim.receiveShadow = true; pond.add(rim);
+  const wat = new THREE.Mesh(new THREE.CircleGeometry(7, 40), MAT.water); wat.rotation.x = -Math.PI / 2; wat.position.y = 0.09; pond.add(wat);
+  const leafM = new THREE.MeshLambertMaterial({ color: 0x3f7d3a });
+  for (const [lx, lz, sc] of [[-3, 2, 1], [-2.2, 3.1, 0.8], [3.4, -2, 1.1], [4.2, -0.8, 0.7], [1, 4.4, 0.9]]) { const lf = new THREE.Mesh(new THREE.CircleGeometry(0.55 * sc, 12, 0.4, Math.PI * 1.8), leafM); lf.rotation.x = -Math.PI / 2; lf.position.set(lx, 0.11, lz); pond.add(lf); }
+  PARK.pond = { x: cx, z: pondZ, rx: pr[0], rz: pr[1] };
+  for (const [fx, fz] of [[0.95, 0.45], [0.7, 0.8], [0.35, 0.97]]) COLL.push({ x0: cx - pr[0] * fx, x1: cx + pr[0] * fx, z0: pondZ - pr[1] * fz, z1: pondZ + pr[1] * fz });   // 用三個方塊近似橢圓的撞牆範圍
+  // 涼亭 (紅柱、四角屋頂)
+  const pvx = PK.x0 + W * 0.24, pvz = PK.z0 + D * 0.3, red = new THREE.MeshLambertMaterial({ color: 0xa8322b }), roofM = new THREE.MeshLambertMaterial({ color: 0x2f5e46 });
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 3, 8), red); pl.position.set(pvx + sx * 2, 1.5, pvz + sz * 2); pl.castShadow = true; city.add(pl); COLL.push({ x0: pvx + sx * 2 - 0.2, x1: pvx + sx * 2 + 0.2, z0: pvz + sz * 2 - 0.2, z1: pvz + sz * 2 + 0.2 }); }
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.1, 1.9, 4, 1), roofM); roof.rotation.y = Math.PI / 4; roof.position.set(pvx, 3.9, pvz); roof.castShadow = true; city.add(roof);
+  const eave = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 5.2), red); eave.position.set(pvx, 3.05, pvz); city.add(eave);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(5, 0.18, 5), MAT.curb); floor.position.set(pvx, 0.09, pvz); floor.receiveShadow = true; city.add(floor);
+  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.75, 14), MAT.curb); tbl.position.set(pvx, 0.45, pvz); city.add(tbl); COLL.push({ x0: pvx - 0.6, x1: pvx + 0.6, z0: pvz - 0.6, z1: pvz + 0.6 });
+  // 長椅 (木頭座板加椅背) 與樹籬：合成一個網格
+  const parts = [], colr = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.toNonIndexed(); };
+  const boxP = (w, h, d, x, yy, z, ry, hex) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, yy, z); parts.push(colr(g, hex)); };
+  const bench = (x, z, ry) => {   // ry：椅子面向的方向
+    const f = [Math.sin(ry), Math.cos(ry)], at = (o, yy, d) => [x + f[0] * d + Math.cos(ry) * o, yy, z + f[1] * d - Math.sin(ry) * o];
+    for (const o of [-0.75, 0.75]) { const [px, py, pz] = at(o, 0.22, 0); boxP(0.08, 0.44, 0.5, px, py, pz, ry, '#2f3338'); }
+    { const [px, py, pz] = at(0, 0.46, 0); boxP(1.8, 0.07, 0.5, px, py, pz, ry, '#9a6a3c'); }
+    { const [px, py, pz] = at(0, 0.78, -0.24); boxP(1.8, 0.36, 0.06, px, py, pz, ry, '#8a5d33'); }
+    const hx = Math.abs(Math.cos(ry)) * 0.9 + Math.abs(Math.sin(ry)) * 0.3, hz = Math.abs(Math.sin(ry)) * 0.9 + Math.abs(Math.cos(ry)) * 0.3; COLL.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
+  };
+  for (let t = 0.2; t < 0.9; t += 0.3) { bench(a0 - 0.9, b0 + (b1 - b0) * t, Math.PI / 2); bench(a1 + 0.9, b0 + (b1 - b0) * t + 4, -Math.PI / 2); }
+  bench(cx - 5, b0 - 0.9, 0); bench(cx + 6, b0 - 0.9, 0);
+  for (const [bx, bz, ry] of [[cx - 4, pondZ + pr[1] + 2.4, Math.PI], [cx + 4, pondZ + pr[1] + 2.4, Math.PI]]) bench(bx, bz, ry);
+  // 樹籬：沿著公園邊緣 (廣場那一邊留兩個入口)
+  const hed = '#3d6b36', hh = 1.0;
+  boxP(W, hh, 0.8, cx, hh / 2, PK.z0 + 0.4, 0, hed); boxP(0.8, hh, D, PK.x0 + 0.4, hh / 2, PARK.cz, 0, hed); boxP(0.8, hh, D, PK.x1 - 0.4, hh / 2, PARK.cz, 0, hed);
+  for (const [h0, h1] of [[PK.x0, -14.5], [-9.2, 9.2], [14.5, PK.x1]]) boxP(h1 - h0, hh, 0.8, (h0 + h1) / 2, hh / 2, PK.z1 - 0.6, 0, hed);
+  for (const [h0, h1] of [[PK.x0, -14.5], [14.5, PK.x1]]) COLL.push({ x0: h0, x1: h1, z0: PK.z1 - 1, z1: PK.z1 - 0.2 });
+  const pm = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true })); pm.castShadow = true; pm.receiveShadow = true; city.add(pm);
+  // 樹：沿著外圈步道兩側與草地，避開步道、水池、涼亭；有一棵很大的榕樹 (樹下是睡午覺的好地方)
+  const r = rng(77), onPath = (x, z) => (x > a0 - 1.2 && x < a0 + pw + 1.2) || (x > a1 - pw - 1.2 && x < a1 + 1.2) || (z > b0 - 1.2 && z < b0 + pw + 1.2) || (z > b1 - pw - 1.2 && z < b1 + 1.2) || (Math.abs(x - cx) < 2.5 && z > pondZ);
+  const bad = (x, z) => onPath(x, z) || Math.hypot((x - cx) / (pr[0] + 2.5), (z - pondZ) / (pr[1] + 2.5)) < 1 || Math.hypot(x - pvx, z - pvz) < 5 || z > PK.z1 - 2.5;
+  let n = 0;
+  for (let k = 0; k < 400 && n < 34; k++) { const x = PK.x0 + 1.8 + r() * (W - 3.6), z = PK.z0 + 1.8 + r() * (D - 3.6); if (bad(x, z)) continue; const sc = 1 + r() * 0.6; instPush(INST.tree, x, 0, z, r() * 6, [sc, sc, sc]); COLL.push({ x0: x - 0.22, x1: x + 0.22, z0: z - 0.22, z1: z + 0.22 }); n++; }
+  const bx = PK.x0 + W * 0.74, bz = PK.z0 + D * 0.66; instPush(INST.tree, bx, 0, bz, 0, [2.6, 2.4, 2.6]); COLL.push({ x0: bx - 0.45, x1: bx + 0.45, z0: bz - 0.45, z1: bz + 0.45 });
+  PARK.banyan = { x: bx, z: bz };
+  for (let t = 0; t < 1; t += 0.25) { instPush(INST.lamp, a0 + pw + 0.3, 0, b0 + (b1 - b0) * (t + 0.125), Math.PI / 2); instPush(INST.lamp, a1 - pw - 0.3, 0, b0 + (b1 - b0) * (t + 0.125), -Math.PI / 2); }
+  // 入口牌樓與公園告示牌
+  for (const sx of [-1, 1]) arch(sx * 11.9, PK.z1 - 0.4, 1, 0, 4.6, 'ETF 廣場', '市民公園', '#2f6b3a');
+  const cv = mkCanvas(512, 300), g = cv.getContext('2d');
+  g.fillStyle = '#2f5a35'; g.fillRect(0, 0, 512, 300); g.strokeStyle = '#e9d9a6'; g.lineWidth = 8; g.strokeRect(8, 8, 496, 284);
+  g.fillStyle = '#fff6d8'; g.textAlign = 'center'; g.font = `900 64px ${FONT}`; g.fillText('市民公園', 256, 90);
+  g.font = `500 30px ${FONT}`; g.fillText('大盤跌 5% 以上的日子', 256, 160); g.fillText('可以在草地上鋪報紙睡一覺', 256, 205); g.font = `500 24px ${FONT}`; g.fillStyle = '#cfe3c4'; g.fillText('(只是城市的玩笑，不是投資建議)', 256, 255);
+  const sx = cx + 5, sz = PK.z1 - 4.5, post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 0.12), MAT.trunk); post.position.set(sx, 0.7, sz); city.add(post);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.29), new THREE.MeshLambertMaterial({ map: canvasTex(cv), side: THREE.DoubleSide })); sign.position.set(sx, 1.8, sz); city.add(sign);
+  COLL.push({ x0: sx - 0.2, x1: sx + 0.2, z0: sz - 0.2, z1: sz + 0.2 });
+  // 公園裡的人 (離你近的會換成有動畫的人物)：涼亭下聊天、水池邊看魚
+  for (const [x, z, ry] of [[pvx - 1, pvz + 0.9, Math.PI * 0.9], [pvx + 1.1, pvz - 0.6, -Math.PI * 0.4], [cx + 3, pondZ - pr[1] - 1.4, 0], [cx - 7.5, pondZ - 3, Math.PI / 2]]) shopkeepers.push({ x, z, ry, h: hashStr('park' + x), n: null });
+}
 
 /* ---------------- 路燈、行道樹、機車、柱子、屋頂雜物 (instanced) ---------------- */
 for (let s = 4; s < LAY.P; s += 17) for (const sg of [1, -1]) {
@@ -976,7 +1054,8 @@ const ME = { x: START.x, z: START.z, y: 0, vy: 0, yaw: 0, pitch: 0.16, face: 0, 
 const keys = new Set(), JOY = { x: 0, y: 0, on: false };
 
 function inPlaza(x, z) { return x > PL.x0 + 0.4 && x < PL.x1 - 0.4 && z > PL.z0 + 0.5 && z < PL.z1 + 1; }
-function walkable(x, z) { const q = ringS(x, z); if (q.d <= L.band || inPlaza(x, z)) return true; const s = spurU(x, z); return !!s && s.d <= L.band; }
+function inPark(x, z) { return x > PK.x0 + 0.7 && x < PK.x1 - 0.7 && z > PK.z0 + 0.7 && z < PK.z1 + 0.8; }
+function walkable(x, z) { const q = ringS(x, z); if (q.d <= L.band || inPlaza(x, z) || inPark(x, z)) return true; const s = spurU(x, z); return !!s && s.d <= L.band; }
 function hitColl(x, z, r = 0.32) { for (const b of COLL) if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) return true; return false; }
 const blocked = (x, z) => hitColl(x, z) || !walkable(x, z);
 function moveBy(dx, dz) {
@@ -994,20 +1073,32 @@ function ringLeg(ax, az, bx, bz, pts) {   // 沿著回字型街走 (選比較近
   if (ds > 4 || a.d > 4 || b.d > 4) { const n = Math.max(1, Math.ceil(ds / 5)); for (let k = 0; k <= n; k++) { const p = ringPt(a.s + dir * ds * k / n, lerp(la, lb, k / n)); pts.push([p.x, p.z]); } }
 }
 function planPath(x1, z1) {
-  const pts = [], sa = spurU(ME.x, ME.z), sb = spurU(x1, z1), inA = !!sa && sa.u > L.shop && sa.d <= L.band, inB = !!sb && sb.u > L.shop && sb.d <= L.band;
-  const corner = off => [RR + L.road + 1.5, -RR - clamp(off, -3, 3)];   // 港區大道和回字型街的交會處
-  if (inPlaza(ME.x, ME.z) && ME.z < PL.z1 - 3) pts.push([ME.x < 0 ? -2.25 : 2.25, PL.z1 - 4.5], [ME.x < 0 ? -2.25 : 2.25, PL.z1 + 0.5]);
-  if (inA && inB) { /* 都在港區大道上：直線走過去 */ }
-  else if (inA) { const c = corner(sa.off); pts.push(c); ringLeg(c[0], c[1], x1, z1, pts); }
-  else if (inB) { const c = corner(sb.off); ringLeg(ME.x, ME.z, c[0], c[1], pts); pts.push(c); }
-  else ringLeg(ME.x, ME.z, x1, z1, pts);
-  if (inPlaza(x1, z1) && z1 < PL.z1 - 3) pts.push([x1 < 0 ? -2.25 : 2.25, PL.z1 + 0.5], [x1 < 0 ? -2.25 : 2.25, PL.z1 - 4.5]);
+  const pts = [], P_IN = (x, z) => inPark(x, z) && z < PK.z1 - 0.3, gz0 = PK.z1 - 2.2, gz1 = PK.z1 + 2.2, gate = x => (Math.abs(x - 11.9) < Math.abs(x + 11.9) ? 11.9 : -11.9);
+  let sx = ME.x, sz = ME.z, tx = x1, tz = z1;
+  const pA = P_IN(sx, sz), pB = P_IN(x1, z1);
+  if (!(pA && pB)) {   // 公園進出都走大螢幕兩側的入口
+    if (pA) { const gx = gate(sx); pts.push([gx, gz0], [gx, gz1]); sx = gx; sz = gz1; }
+    if (pB) { tx = gate(x1); tz = gz1; }
+    if (!(inPlaza(sx, sz) && inPlaza(tx, tz))) {
+      const sa = spurU(sx, sz), sb = spurU(tx, tz), inA = !!sa && sa.u > L.shop && sa.d <= L.band, inB = !!sb && sb.u > L.shop && sb.d <= L.band;
+      const corner = off => [RR + L.road + 1.5, -RR - clamp(off, -3, 3)];   // 港區大道和回字型街的交會處
+      if (inPlaza(sx, sz) && sz < PL.z1 - 3) pts.push([sx < 0 ? -2.25 : 2.25, PL.z1 - 4.5], [sx < 0 ? -2.25 : 2.25, PL.z1 + 0.5]);
+      if (inA && inB) { /* 都在港區大道上：直線走過去 */ }
+      else if (inA) { const c = corner(sa.off); pts.push(c); ringLeg(c[0], c[1], tx, tz, pts); }
+      else if (inB) { const c = corner(sb.off); ringLeg(sx, sz, c[0], c[1], pts); pts.push(c); }
+      else ringLeg(sx, sz, tx, tz, pts);
+      if (inPlaza(tx, tz) && tz < PL.z1 - 3) pts.push([tx < 0 ? -2.25 : 2.25, PL.z1 + 0.5], [tx < 0 ? -2.25 : 2.25, PL.z1 - 4.5]);
+    }
+    pts.push([tx, tz]);
+    if (pB) pts.push([tx, gz0]);
+  }
   pts.push([x1, z1]);
   let D = 0, px = ME.x, pz = ME.z; for (const [x, z] of pts) { D += Math.hypot(x - px, z - pz); px = x; pz = z; }
   return { pts, D };
 }
 let onArrive = null;
 function walkToPoint(x, z, { face = null, label = '', then = null, fast = false } = {}) {
+  if (ME.sleep) wakeUp();
   const { pts, D } = planPath(x, z), dur = clamp(D / (fast ? 22 : 10), 0.5, fast ? 2.6 : 4);
   ME.auto = { pts, i: 0, v: Math.max(5, D / dur), face, stuck: 0, last: [ME.x, ME.z], label };
   onArrive = then; showWalkChip(label);
@@ -1020,6 +1111,7 @@ function walkToStore(name, { card = false, fast = true } = {}) {
   walkToPoint(x, z, { face: storeFace(c), label: name, fast, then: () => { if (card) openCard(name); } });
 }
 function teleport(x, z, yaw) {
+  if (ME.sleep) wakeUp(true);
   ME.x = x; ME.z = z; ME.y = 0; ME.vy = 0; if (yaw != null) { ME.yaw = yaw; ME.face = yaw; } ME.auto = null; onArrive = null; showWalkChip(null); npcT = 0;
 }
 function teleportStore(name, card = true) { const c = CO[name]; if (!c || !c.front) return; const [x, z] = doorOf(c); teleport(x, z, storeFace(c)); ME.pitch = ME.view === 'fp' ? 0.28 : 0.12; if (card) openCard(name); }
@@ -1221,12 +1313,14 @@ const typing = e => { const t = e.target; return t && (t.tagName === 'INPUT' || 
 addEventListener('keydown', e => {
   if (typing(e) || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
+  if (ME.sleep && k === 'v') return;
+  if (ME.sleep && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'e', 'enter', 'f'].includes(k)) { e.preventDefault(); if (ME.sleep.t > 0.8) wakeUp(); return; }   // 睡覺中：按方向鍵、空白鍵或 E 起床
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', ' '].includes(k)) { keys.add(k); if (k === ' ' || k.startsWith('arrow')) e.preventDefault(); }
   if (k === ' ' && ME.y <= 0.001) ME.vy = 4.6;
   if (k === 'v') setView(ME.view === 'tp' ? 'fp' : 'tp');
   if (k === 'f') setRide(!ME.ride);
   if (k === 'm') toggleMap();
-  if (k === 'e' || k === 'enter') { if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR) openCard(NEAR); }
+  if (k === 'e' || k === 'enter') { if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__park') startSleep(); else if (NEAR) openCard(NEAR); }
   if (k === 'q') toggleQuests();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
@@ -1280,6 +1374,7 @@ function hoverPick(e) {
   }
 }
 function setRide(on) {
+  if (ME.sleep) wakeUp(true);
   if (ME.ride !== on) window.SFX?.ride(on);
   ME.ride = on; ME.v = on ? Math.min(ME.speed, 6) : 0; ME.brake = ME.accS = ME.kp = ME.kv = 0; KICK.g.visible = on;
   const b = document.getElementById('rideBtn'); if (b) { b.textContent = on ? '下車' : '滑板車'; b.setAttribute('aria-pressed', String(on)); }
@@ -1299,16 +1394,70 @@ function nearestStore() {
   }
   return best;
 }
+/* ---------------- 睡公園：大盤跌 5% 以上時，在公園按 E 鋪報紙躺下來睡一覺 (只是城市的玩笑) ---------------- */
+const SLEEP_LIMIT = -5;
+function parkHint(sleeping) {
+  const v = typeof idxNow === 'number' ? idxNow : 0, key = TOUCH ? '點這裡' : '按 E ';
+  if (sleeping) return `<b>睡公園中</b><span class="k">${TOUCH ? '推搖桿' : '按方向鍵或 E '}起床</span>`;
+  if (v <= SLEEP_LIMIT) return `<b>市民公園</b> <span class="down">大盤 ${fmtPct(v)}</span><span class="k">${key}鋪報紙睡一覺</span>`;
+  return `<b>市民公園</b><span class="k">大盤跌 5% 以上才能鋪報紙睡公園 (今天 ${fmtPct(v)})</span>`;
+}
+function newsTex(v) {   // 報紙：虛構的「都會日報」，頭條只寫今天大盤的漲跌 (不寫預測)
+  const cv = mkCanvas(256, 384), g = cv.getContext('2d');
+  g.fillStyle = '#efeadc'; g.fillRect(0, 0, 256, 384); g.fillStyle = '#1e1e1e'; g.font = `900 34px ${FONT}`; g.textAlign = 'center'; g.fillText('都會日報', 128, 44);
+  g.fillRect(14, 56, 228, 3); g.font = `900 40px ${FONT}`; g.fillText(`大盤 ${fmtPct(v)}`, 128, 108);
+  g.fillStyle = '#8a8a86'; for (let y = 130; y < 370; y += 11) { const w = y > 250 && y < 330 ? 100 : 228; g.fillRect(14, y, w * (0.75 + ((y * 7) % 23) / 92), 5); }
+  g.strokeStyle = '#2b8a57'; g.lineWidth = 4; g.beginPath(); for (let i = 0; i <= 10; i++) g.lineTo(130 + i * 11, 258 + i * i * 0.6 + (i % 3) * 4); g.stroke();
+  return canvasTex(cv);
+}
+const ZZZ = (() => { const cv = mkCanvas(64, 64), g = cv.getContext('2d'); g.fillStyle = '#ffffff'; g.strokeStyle = '#3a4a6a'; g.lineWidth = 5; g.font = `900 52px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('Z', 32, 34); g.fillText('Z', 32, 34); return canvasTex(cv); })();
+function startSleep() {
+  if (ME.sleep || !inPark(ME.x, ME.z) || (typeof idxNow === 'number' ? idxNow : 0) > SLEEP_LIMIT) return;
+  if (ME.ride) setRide(false); cancelAuto(); closeCard();
+  const v = idxNow, f = ME.face, cx = ME.x - Math.sin(f) * 0.72, cz = ME.z - Math.cos(f) * 0.72, tex = newsTex(v);
+  const mat = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.9), mat); under.rotation.set(-Math.PI / 2, 0, f); under.position.set(cx, 0.045, cz); under.receiveShadow = true;
+  const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.02, 0.85), mat); blanket.rotation.y = f; blanket.position.set(ME.x - Math.sin(f) * 0.42, 0.36, ME.z - Math.cos(f) * 0.42); blanket.castShadow = true;   // 蓋在肚子上的那一張
+  const zs = [0, 1, 2].map(i => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ZZZ, transparent: true, depthWrite: false })); sp.userData.ph = i / 3; scene.add(sp); return sp; });
+  scene.add(under, blanket); blanket.visible = false;
+  ME.sleep = { t: 0, under, blanket, zs, mat, view: ME.view, h0: typeof timeH === 'number' ? timeH : 14.5, tick: 0, snore: 1.5 };
+  if (ME.view !== 'tp') setView('tp');
+  ME.pitch = -0.55; ME.yaw = f + 2.2;
+  if (typeof toast === 'function') toast(`<b>鋪報紙睡公園</b>大盤今天 ${fmtPct(v)}，先在榕樹下睡一覺吧。${TOUCH ? '推搖桿' : '按方向鍵或 E '}起床。<br><small>這只是城市的玩笑，本系統不提供投資建議，也不預測漲跌。</small>`, 5200);
+  setNear(null, null);
+}
+function sleepUpdate(dt) {
+  const S = ME.sleep; S.t += dt;
+  const k = clamp(S.t / 0.7, 0, 1), e = k * k * (3 - 2 * k);   // 慢慢躺下
+  AV.g.position.set(ME.x, 0.04 + 0.13 * e, ME.z); AV.g.rotation.set(-Math.PI / 2 * e, ME.face, 0);
+  S.under.scale.setScalar(clamp(S.t / 0.35, 0.2, 1)); S.blanket.visible = S.t > 0.7;
+  const hx = ME.x - Math.sin(ME.face) * 1.3, hz = ME.z - Math.cos(ME.face) * 1.3;
+  for (const z of S.zs) { const p = ((S.t * 0.35 + z.userData.ph) % 1); z.visible = S.t > 1; z.position.set(hx + p * 0.5, 0.6 + p * 1.6, hz + Math.sin(p * 6) * 0.15); z.scale.setScalar(0.25 + p * 0.35); z.material.opacity = Math.sin(p * Math.PI); }
+  // 睡著時時間過得比較快 (最晚到晚上 10 點)
+  S.tick -= dt; if (S.t > 1.5 && S.tick <= 0 && typeof applyTime === 'function' && timeH < 22) { S.tick = 0.4; applyTime(Math.min(22, timeH + 0.18)); }
+  S.snore -= dt; if (S.snore <= 0) { S.snore = 2.8; window.SFX?.snore?.(); }
+}
+function wakeUp(silent) {
+  const S = ME.sleep; if (!S) return; ME.sleep = null;
+  scene.remove(S.under, S.blanket); for (const z of S.zs) { scene.remove(z); z.material.dispose(); }
+  S.under.geometry.dispose(); S.blanket.geometry.dispose(); S.mat.map.dispose(); S.mat.dispose();
+  AV.g.rotation.set(0, ME.face, 0); AV.g.position.y = 0; ME.pitch = 0.16;
+  if (S.view !== ME.view) setView(S.view);
+  if (!silent && typeof toast === 'function') toast(typeof timeH === 'number' && timeH - S.h0 > 1 ? `<b>睡飽了！</b>一覺睡到 ${String(Math.floor(timeH)).padStart(2, '0')}:${String(Math.round((timeH % 1) * 60)).padStart(2, '0')}，起來走走吧。` : '<b>起床了！</b>', 2600);
+}
 function updateNear() {
   if (ME.auto) { setNear(null, null); return; }
   const w = ME.v > 4 ? null : nearWalker();
-  if (w != null) setNear(null, w); else setNear(nearestStore(), null);
+  if (w != null) setNear(null, w);
+  else if (!ME.ride && inPark(ME.x, ME.z) && ME.z < PK.z1 - 1) setNear(ME.sleep ? '__sleep' : '__park', null);
+  else setNear(nearestStore(), null);
 }
 function showNear(name) { setNear(name, null); }
 function setNear(name, npc) {
-  if (name === NEAR && npc === NEAR_NPC) return; NEAR = name; NEAR_NPC = npc; const el = document.getElementById('near'); if (!el) return;
+  if (name === NEAR && npc === NEAR_NPC && name !== '__park') return; NEAR = name; NEAR_NPC = npc; const el = document.getElementById('near'); if (!el) return;
   if (npc != null) { el.innerHTML = `<b>${WALKERS[npc].name}</b><span class="k">路人｜${TOUCH ? '點這裡聊天' : '按 E 聊天'}</span>`; el.hidden = !!CHAT; return; }
   if (!name || CARD === name) { el.hidden = true; return; }
+  if (name === '__park' || name === '__sleep') { const h = parkHint(name === '__sleep'); if (el.innerHTML !== h) el.innerHTML = h; el.hidden = false; return; }   // 公園提示：大盤數字可能變了，每次都檢查
   const c = CO[name], v = chg[name] ?? 0;
   el.innerHTML = `<b>${c.name}</b> <span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${fmtPct(v)}</span><span class="k">${TOUCH ? '點這裡看店家' : '按 E 看店家'}</span>`;
   el.hidden = false;
@@ -1358,6 +1507,8 @@ function drawMap(cv, full) {
   { g.strokeStyle = dk ? '#4a5563' : '#9aa3ad'; g.lineWidth = 2 * L.road * T.s; g.beginPath(); const [a, b] = f(RR, -RR), [c, d] = f(RR + SPUR.len + L.road, -RR); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }   // 港區大道
   g.strokeStyle = dk ? '#4a5563' : '#9aa3ad'; g.lineWidth = 2 * L.road * T.s; const [a0, a1] = f(-RR, -RR); g.strokeRect(a0, a1, 2 * RR * T.s, 2 * RR * T.s);
   g.fillStyle = dk ? '#3d4a5a' : '#d8cfbd'; { const [x0, y0] = f(PL.x0, PL.z0), [x1, y1] = f(PL.x1, PL.z1); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  { const [x0, y0] = f(PK.x0, PK.z0), [x1, y1] = f(PK.x1, PK.z1); g.fillStyle = dk ? '#26402c' : '#bfd9b0'; g.fillRect(x0, y0, x1 - x0, y1 - y0); const q = PARK.pond, [px, py] = f(q.x, q.z); g.fillStyle = dk ? '#1d3a55' : '#9cc6e3'; g.beginPath(); g.ellipse(px, py, q.rx * T.s, q.rz * T.s, 0, 0, 7); g.fill();
+    if (full) { g.font = `700 13px ${FONT}`; g.textAlign = 'center'; g.fillStyle = dk ? '#cfe3c4' : '#2f5a35'; g.fillText('市民公園', (x0 + x1) / 2, y0 + (y1 - y0) * 0.75); } }   // 市民公園
   const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach((p, i) => { const [x, y] = f(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } };
   for (const c of FILLERS) poly(c.poly, dk ? '#2a3442' : '#d5d8dc');
   for (const b of Object.values(B)) {
@@ -1597,8 +1748,8 @@ function setupCitybits(gl) {
   }
   void trash;
   for (const [x, z, ry] of [[9, PL.z0 + 13, 0], [12.5, PL.z0 + 13, 0], [-12.5, PL.z0 + 15, Math.PI / 2], [12.5, PL.z1 - 9, -Math.PI / 2]]) bench.push({ x, y: 0.03, z, ry, s: [1, 1, 1] });
-  for (let x = PL.x0 + 1.2; x < PL.x1 - 1; x += 2.4) if (Math.abs(x) > 8) bush.push({ x, y: 0.03, z: PL.z0 + 0.9, ry: x, s: [1, 1, 1] });
-  void lights; put('firehydrant', 0.8, hyd);   // 紅綠燈改用自己做的號誌 (會切換燈號)，不用素材裡的紅綠燈   // trash_A 是黑色垃圾袋，台灣街上不常見，不放 put('bench', 0.9, bench); put('bush', 1.1, bush);
+  for (let x = PL.x0 + 1.2; x < PL.x1 - 1; x += 2.4) if (Math.abs(x) > 14.4) bush.push({ x, y: 0.03, z: PL.z0 + 0.9, ry: x, s: [1, 1, 1] });
+  void lights; put('firehydrant', 0.8, hyd); put('bench', 0.9, bench); put('bush', 1.1, bush);   // 紅綠燈改用自己做的號誌 (會切換燈號)；trash_A 是黑色垃圾袋，台灣街上不常見，不放
   plazaG.children.filter(o => o.isMesh && o.material === MAT.trunk && o.geometry.parameters && o.geometry.parameters.width === 2.2).forEach(o => o.visible = false);
 }
 async function loadAssets() {
@@ -1618,6 +1769,7 @@ function worldUpdate(dt, T) {
   if (keys.has('w') || keys.has('arrowup')) fi += 1; if (keys.has('s') || keys.has('arrowdown')) fi -= 1;
   if (keys.has('d') || keys.has('arrowright')) si += 1; if (keys.has('a') || keys.has('arrowleft')) si -= 1;
   if (JOY.on) { fi += -JOY.y; si += JOY.x; }
+  if (ME.sleep) { if (Math.hypot(fi, si) > 0.3 && ME.sleep.t > 0.8) wakeUp(); fi = 0; si = 0; }   // 睡覺中不能走 (推搖桿或按方向鍵會起床)
   const inputLen = Math.hypot(fi, si);
   if (inputLen > 0.05 && ME.auto) cancelAuto();
   const look = [Math.sin(ME.yaw), Math.cos(ME.yaw)], right = [-Math.cos(ME.yaw), Math.sin(ME.yaw)];
@@ -1678,6 +1830,7 @@ function worldUpdate(dt, T) {
   } else {
     AV.legs[0].rotation.x = sn * sw; AV.legs[1].rotation.x = -sn * sw; AV.arms[0].rotation.x = -sn * sw * 0.9; AV.arms[1].rotation.x = sn * sw * 0.9;
     AV.g.position.set(ME.x, ME.y + Math.abs(Math.cos(ME.phase)) * 0.05 * Math.min(1, ME.speed / 3), ME.z); AV.g.rotation.set(0, ME.face, 0);
+    if (ME.sleep) sleepUpdate(dt);
   }
   charUpdate(dt);
   updateCamera(dt);

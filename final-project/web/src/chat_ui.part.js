@@ -726,7 +726,7 @@ $('setClose').addEventListener('click', () => { toggleSettings(false); setBtn.fo
 $('stage').addEventListener('pointerdown', () => { if (!setPanel.hidden) toggleSettings(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { toggleSettings(false); closeCard(); toggleMap(false); closeTalk(); toggleQuests(false); } });
 if (!REAL) $('scn-real').hidden = true;
-document.querySelectorAll('[data-scn]').forEach(bt => bt.addEventListener('click', () => applyScenario(bt.dataset.scn)));
+document.querySelectorAll('[data-scn]').forEach(bt => bt.addEventListener('click', () => { applyScenario(bt.dataset.scn); if (idxNow <= SLEEP_LIMIT) toast(`<b>大盤 ${fmtPct(idxNow)}</b>跌超過 5%，廣場大螢幕後面的市民公園可以鋪報紙睡一覺了 (示意行情)。`, 4200); }));
 $('time').addEventListener('input', e => applyTime(Number(e.target.value)));
 $('allLabels').addEventListener('change', e => { allLabels = e.target.checked; refreshLabels(); });
 
@@ -738,7 +738,7 @@ $('mapBtn').onclick = () => toggleMap();
 $('mapClose').onclick = () => toggleMap(false);
 $('homeBtn').onclick = () => { closeCard(); goPlaza(); };
 $('walkSkip').onclick = () => finishAuto(true);
-$('near').onclick = () => { if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR) openCard(NEAR); };
+$('near').onclick = () => { if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__park') startSleep(); else if (NEAR === '__sleep') wakeUp(); else if (NEAR) openCard(NEAR); };
 $('chatMini').onclick = () => { const c = $('chat'), m = c.classList.toggle('mini'); $('chatMini').textContent = m ? '展開' : '收合'; $('chatMini').setAttribute('aria-expanded', String(!m)); setTimeout(layoutView, 280); };
 if (TOUCH) $('joy').hidden = false;
 $('tip').textContent = TOUCH ? '左下搖桿走路・拖曳轉頭・點店家走過去・右上可以騎滑板車' : 'WASD 走路・拖曳轉頭・Shift 跑步 (加速)・F 滑板車・V 切換視角・M 導覽圖・點店家走過去';
@@ -773,7 +773,7 @@ initApi();
 window.__ready = true;
 const _v = new THREE.Vector3();
 window.__city = { get online() { return online; }, connectApi, runScene, ask, planner, extract, TOOLS, numberCheck, get busy() { return busy; }, get replaying() { return !!replay; }, fastReplay() { if (replay) replay.step = 0.001; },
-  walkTo: n => walkToStore(n, { card: false, fast: true }), teleport: n => teleportStore(n, false), card: n => openCard(n), view: v => setView(v), map: o => toggleMap(o), home: () => goPlaza(), me: () => ({ x: ME.x, z: ME.z, yaw: ME.yaw, view: ME.view, auto: !!ME.auto, ride: ME.ride, v: ME.v, brake: ME.brake }),
+  walkTo: n => walkToStore(n, { card: false, fast: true }), teleport: n => teleportStore(n, false), card: n => openCard(n), view: v => setView(v), map: o => toggleMap(o), home: () => goPlaza(), me: () => ({ x: ME.x, z: ME.z, yaw: ME.yaw, view: ME.view, auto: !!ME.auto, ride: ME.ride, v: ME.v, brake: ME.brake, sleep: !!ME.sleep, near: NEAR }), park: () => ({ ...PK, banyan: PARK.banyan, pond: PARK.pond }), idx: () => idxNow, scenario: k => applyScenario(k), walkXY: (x, z) => walkToPoint(x, z, { fast: true }),
   info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
   ride: on => setRide(on), R: () => RR, ringPt: (s, o) => { const p = ringPt(s, o); return { x: p.x, z: p.z }; }, side: () => LAY.side, sig: t => { if (t != null) SIG_T = t; return SIGC.map(c => sigState(c)[0]); }, crossing: () => WALKERS.filter(w => w.x).map(w => w.x.st), stopl: () => STOPL.map(l => ({ s: l.s, dir: l.dir, st: sigState(l.ctrl)[0] })), P: () => LAY.P, cars: () => CARS.map(c => ({ s: c.s, dir: c.dir, v: c.v, kind: c.kind })), labeled: () => Object.entries(B).filter(([, b]) => b.label).map(([n, b]) => ({ n, s: b.c.s, sg: b.c.sg, u: b.c.u })),
   sim(n, dt = 1 / 60) { for (let i = 0; i < n; i++) worldUpdate(dt, clock.elapsedTime + i * dt); return { v: ME.v, x: ME.x, z: ME.z }; },   // 測試用：固定時間步長
