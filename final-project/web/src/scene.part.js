@@ -83,6 +83,33 @@ const SKY = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 12), new THREE.Shad
   fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying vec3 vP; void main() { float h = clamp(vP.y * 1.8 + 0.08, 0.0, 1.0); gl_FragColor = vec4(mix(bot, top, h), 1.0);\n#include <colorspace_fragment>\n}',
 }));
 SKY.renderOrder = -10; SKY.frustumCulled = false; scene.add(SKY);
+// 雲：一層方塊雲 (每格 12 公尺、厚 4 公尺，半透明)，在 105 公尺高慢慢往東飄。圖案是會循環的雜訊，兩片接在一起捲動，接縫看不出來
+const CLOUDS = (() => {
+  const N = 64, C = 12, W = N * C, Y = 105, TH = 4, r = rng(2024);
+  const grid = (n) => { const a = []; for (let i = 0; i < n * n; i++) a.push(r()); return (x, y) => { x = ((x % n) + n) % n; y = ((y % n) + n) % n; const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, g = (i, j) => a[((j % n) * n) + (i % n)], sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    return lerp(lerp(g(x0, y0), g(x0 + 1, y0), sx), lerp(g(x0, y0 + 1), g(x0 + 1, y0 + 1), sx), sy); }; };
+  const n1 = grid(8), n2 = grid(16), fill = new Uint8Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) fill[j * N + i] = n1(i / 8, j / 8) * 0.7 + n2(i / 4, j / 4) * 0.3 > 0.57 ? 1 : 0;
+  const has = (i, j) => fill[(((j % N) + N) % N) * N + (((i % N) + N) % N)];
+  const pos = [], colr = [], idx = [];
+  const quad = (pts, shade) => { const b = pos.length / 3; for (const p of pts) { pos.push(...p); colr.push(shade, shade, shade); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    if (!has(i, j)) continue;
+    const x0 = i * C - W / 2, x1 = x0 + C, z0 = j * C - W / 2, z1 = z0 + C, y0 = Y, y1 = Y + TH;
+    quad([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], 1);          // 頂面
+    quad([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], 0.74);       // 底面
+    if (!has(i - 1, j)) quad([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], 0.86);
+    if (!has(i + 1, j)) quad([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], 0.86);
+    if (!has(i, j - 1)) quad([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], 0.9);
+    if (!has(i, j + 1)) quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], 0.9);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); geo.setIndex(idx);
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+  const a = new THREE.Mesh(geo, mat), b = new THREE.Mesh(geo, mat); a.renderOrder = b.renderOrder = -5; scene.add(a, b);
+  let drift = 0;
+  return { mat, update(dt) { drift = (drift + dt * 1.6) % W; a.position.x = drift; b.position.x = drift - W; },
+    tone(hex, op) { mat.color.set(hex); mat.opacity = op; } };
+})();
 
 /* ---------------- textures (全部用 canvas 畫，不用外部圖檔) ---------------- */
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -1087,6 +1114,7 @@ function setDayTime(h, wet) {
   if (wet) { top = mixHex(top, SKYC.storm[0], 0.4 * dl + 0.15); bot = mixHex(bot, SKYC.storm[1], 0.4 * dl + 0.15); }
   document.getElementById('sky').style.background = `linear-gradient(180deg, ${top} 0%, ${bot} 100%)`;
   SKY.material.uniforms.top.value.set(top); SKY.material.uniforms.bot.value.set(bot);
+  CLOUDS.tone(wet ? mixHex('#3c434d', '#a7afb8', dl) : mixHex('#2c3650', '#ffffff', clamp(dl * 1.3, 0, 1)), wet ? 0.92 : 0.55 + 0.27 * dl);   // 雲：白天白、黃昏與晚上變暗，下雨時變灰變厚
   scene.fog.color.set(bot); scene.fog.near = wet ? 45 : 70; scene.fog.far = wet ? 230 : 330;
   const az = (h - 6) / 12 * Math.PI; SUNDIR.set(Math.cos(az) * 0.8, Math.max(0.12, Math.sin(az)), 0.55).normalize();
   sun.color.set(mixHex('#ffffff', '#ffb070', 1 - clamp((dl - 0.15) / 0.5, 0, 1)));
@@ -1146,7 +1174,7 @@ function setQuality(q) {
   FX.composer = c; FX.bloom.strength = 0.12 + 0.95 * NIGHT; FX.bloom.threshold = lerp(1.3, 0.72, NIGHT);
 }
 function renderFrame(dt) {
-  SKY.position.copy(camera.position);
+  SKY.position.copy(camera.position); if (!reduceMotion) CLOUDS.update(dt || 0);
   if (FX.composer) FX.composer.render(dt); else renderer.render(scene, camera);
 }
 
