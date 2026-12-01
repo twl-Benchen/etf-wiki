@@ -185,7 +185,7 @@ def template_write(plan: Plan, results: list[ToolResult], question: str = "") ->
             night = sc.args["hour"] >= 18.5
             out.append("切到晚上。晚上最容易看出今天的行情：漲越多的店燈越亮，跌很多的店會暗掉、鐵捲門拉下一半。" if night else "切到白天。白天看招牌下的跑馬燈：紅色是漲，綠色是跌，大跌的店鐵捲門拉下一半。")
         else:
-            out.append("回到 ETF 廣場。地上每條彩色的導引線是一檔 ETF，沿著線走會經過它的前十大；櫥窗上的貼紙代表哪幾檔 ETF 持有這家店。")
+            out.append("回到 ETF 廣場。每檔 ETF 有一條彩色的導引線 (點廣場的站牌或在導覽圖選 ETF 才會出現)，沿著線走會經過它的前十大；櫥窗上的貼紙代表哪幾檔 ETF 持有這家店。")
     else:
         hi = "嗨，我是城市導覽員。" if plan.focus.get("greeting") else "這個問題我還聽不懂。"
         out.append(hi + "我可以回答：今天的行情、某家公司、兩檔 ETF 的比較、某檔 ETF 的報酬、前十大成分股與配息紀錄、每月定期定額的回放、你的持股穿透，以及 ETF 的名詞與觀念。也可以直接走到店門口，或點任何一家店。")

@@ -719,7 +719,7 @@ ETF_KEYS.forEach((k, i) => {
   g.fillStyle = '#fbfbf8'; g.fillRect(0, 0, 256, 300); g.fillStyle = e.color; g.fillRect(0, 0, 256, 96);
   g.fillStyle = '#fff'; g.font = `900 64px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, 128, 50);
   g.fillStyle = '#1d2733'; g.font = `700 ${Math.min(34, 220 / e.name.length * 1.1)}px ${FONT}`; g.fillText(e.name, 128, 136);
-  g.font = `500 24px ${FONT}`; g.fillStyle = '#56616e'; g.fillText(e.type + ' ETF', 128, 182); g.fillText('跟著地上的線走', 128, 222);
+  g.font = `500 24px ${FONT}`; g.fillStyle = '#56616e'; g.fillText(e.type + ' ETF', 128, 182); g.fillText('點我看導引線', 128, 222);
   g.fillStyle = e.color; g.fillRect(40, 252, 176, 14);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.2, 8), MAT.metal); pole.position.set(x, 1.6, z); plazaG.add(pole);
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.76), new THREE.MeshLambertMaterial({ map: canvasTex(cv), side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.15, emissiveMap: canvasTex(cv) }));
@@ -1097,7 +1097,9 @@ function setQuestMarks(names) {
 let FOCUS = null;
 function focusEtfs(set) {
   FOCUS = set && set.size ? set : null;
-  for (const [k, Ln] of Object.entries(LINES)) { const on = !FOCUS || FOCUS.has(k); Ln.mat.opacity = FOCUS ? (on ? 1 : 0.1) : 0.85; }
+  // 導引線平常不顯示 (地上不會滿滿都是線)，選了哪幾檔 ETF 才畫出那幾條
+  for (const [k, Ln] of Object.entries(LINES)) { const on = !!FOCUS && FOCUS.has(k); Ln.mesh.visible = on; Ln.mat.opacity = 1; }
+  document.querySelectorAll('.lg [data-k]').forEach(b => b.setAttribute('aria-pressed', String(!!FOCUS && FOCUS.has(b.dataset.k))));
   for (const b of Object.values(B)) { b.dim = !!FOCUS && !b.c.etfs.some(k => FOCUS.has(k)); lightStore(b); }
   for (const b of BF) { b.dim = !!FOCUS; lightStore(b); }
   drawMinimap(true);
@@ -1392,7 +1394,7 @@ function toggleMap(open) {
 function renderMapEtfs() {
   const box = document.getElementById('mapEtfs'); if (!box) return;
   box.innerHTML = ETF_KEYS.map(k => `<button type="button" class="chipq etfc" aria-pressed="${!!(FOCUS && FOCUS.has(k))}" style="--c:${ETFS[k].color}" data-k="${k}">${k}</button>`).join('');
-  box.querySelectorAll('button').forEach(bt => bt.onclick = () => { const s = new Set(FOCUS || []); s.has(bt.dataset.k) ? s.delete(bt.dataset.k) : s.add(bt.dataset.k); focusEtfs(s); const both = [...Object.values(B)].filter(b => s.size >= 2 && [...s].every(k => b.c.etfs.includes(k))).map(b => b.c.name); MAPSEL = new Set(both); renderMapEtfs(); drawMinimap(true); });
+  box.querySelectorAll('button').forEach(bt => bt.onclick = () => { const s = new Set(FOCUS || []); s.has(bt.dataset.k) ? s.delete(bt.dataset.k) : s.add(bt.dataset.k); if (typeof setFocus === 'function') setFocus(s); else focusEtfs(s); const both = [...Object.values(B)].filter(b => s.size >= 2 && [...s].every(k => b.c.etfs.includes(k))).map(b => b.c.name); MAPSEL = new Set(both); renderMapEtfs(); drawMinimap(true); });
 }
 {
   const mini = document.getElementById('miniCv'); if (mini) mini.addEventListener('click', () => toggleMap(true));
