@@ -1325,11 +1325,11 @@ function paintStore(name, pct, full = true) {
 }
 function lightStore(b) {
   const L_ = b.c.filler ? 0.6 : LIT[b.state], dim = b.dim ? 0.35 : 1;
-  b.fac.emissiveIntensity = (0.04 + 1.4 * Math.pow(NIGHT, 1.3)) * L_ * dim;
+  b.fac.emissiveIntensity = (0.04 + 0.62 * Math.pow(NIGHT, 1.3)) * L_ * dim;   // 樓上窗戶：晚上亮但不超過光暈門檻 (原本 1.4 倍在高畫質會整片糊開)
   b.glass.emissiveIntensity = (0.25 + 0.95 * NIGHT) * L_ * dim;
-  b.fasM.emissiveIntensity = (0.32 + 0.75 * NIGHT) * (b.state === 'crash' ? 0.7 : 1) * dim;
-  if (b.vs) b.vs.material.emissiveIntensity = (0.3 + 0.75 * NIGHT) * dim;
-  if (b.roof) b.roof.material.emissiveIntensity = (0.2 + 1.0 * NIGHT) * dim;
+  b.fasM.emissiveIntensity = (0.32 + 0.5 * NIGHT) * (b.state === 'crash' ? 0.7 : 1) * dim;
+  if (b.vs) b.vs.material.emissiveIntensity = (0.3 + 0.5 * NIGHT) * dim;
+  if (b.roof) b.roof.material.emissiveIntensity = (0.2 + 0.7 * NIGHT) * dim;
   b.fac.color.copy(b.tint).multiplyScalar(b.dim ? 0.62 : 1);
   setBody(b.bodyI, b.fac.emissiveIntensity, b.fac.color);
 }
@@ -1405,13 +1405,13 @@ function setDayTime(h, wet) {
   sun.intensity = (0.12 + 2.3 * dl) * (wet ? 0.55 : 1);
   hemi.intensity = 0.25 + 0.75 * dl; hemi.color.set(mixHex('#7d93c9', '#dfeeff', dl));
   NIGHT = 1 - dl;
-  for (const k of ['apt', 'aptB', 'aptM', 'aptK', 'aptO']) MAT[k].emissiveIntensity = 0.03 + 1.2 * Math.pow(NIGHT, 1.4);
+  for (const k of ['apt', 'aptB', 'aptM', 'aptK', 'aptO']) MAT[k].emissiveIntensity = 0.03 + 0.5 * Math.pow(NIGHT, 1.4);   // 背景公寓的窗戶
   UPSIGN_MAT.emissiveIntensity = 0.2 + 1.1 * NIGHT;
   MAT.lampHead.emissiveIntensity = NIGHT > 0.45 ? 2.4 : 0;
   PROXY_MAT.emissiveIntensity = 0.3 + 0.9 * NIGHT;
   for (const v of CARS) v.g.userData.hl.emissiveIntensity = NIGHT > 0.45 ? 2.5 : 0;
   renderer.toneMappingExposure = 1.0 + 0.18 * NIGHT;
-  if (FX.bloom) { FX.bloom.strength = 0.12 + 0.95 * NIGHT; FX.bloom.threshold = lerp(1.3, 0.72, NIGHT); }
+  if (FX.bloom) bloomTune();
   for (const b of Object.values(B)) lightStore(b); for (const b of BF) lightStore(b);
 }
 const SUNDIR = new THREE.Vector3(0.5, 0.8, 0.4);
@@ -1441,6 +1441,8 @@ function screenChart(title, S, upto, maxV, up, down, muted) {
 
 /* ---------------- 畫面效果：環境遮蔽 (GTAO) 與光暈 (bloom)；畫質可在設定裡調整 ---------------- */
 const FX = { q: 'low', composer: null, bloom: null, ao: null };
+// 光暈：只讓招牌、路燈、車燈這種很亮的東西發光 (門檻比窗戶的亮度高)
+function bloomTune() { FX.bloom.strength = 0.1 + 0.55 * NIGHT; FX.bloom.threshold = lerp(1.3, 0.9, NIGHT); FX.bloom.radius = 0.35; }
 function setQuality(q) {
   FX.q = q; try { localStorage.setItem('etfcity.quality', q); } catch (e) {}
   setTimeout(perfReset, 0);   // 換畫質後，自動調整從新的解析度開始
@@ -1454,11 +1456,13 @@ function setQuality(q) {
     const ao = new GTAOPass(scene, camera, W, H); ao.output = GTAOPass.OUTPUT.Default; ao.blendIntensity = 0.85;
     ao.updateGtaoMaterial({ radius: 1.1, distanceExponent: 1.4, thickness: 2.0, scale: 1.25, samples: 12 });
     ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+    // GTAO 原本只略過點與線；標籤、Zzz、雲、導引線、水面這些半透明的平面也要略過，不然後面會出現深色方框
+    const ov = ao.overrideVisibility.bind(ao); ao.overrideVisibility = function () { ov(); scene.traverse(o => { if (o.isSprite || (o.material && !Array.isArray(o.material) && o.material.transparent && !o.material.depthWrite)) o.visible = false; }); };
     c.addPass(ao); FX.ao = ao;
   }
   FX.bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.3, 0.45, 1.2); c.addPass(FX.bloom);
   c.addPass(new OutputPass());
-  FX.composer = c; FX.bloom.strength = 0.12 + 0.95 * NIGHT; FX.bloom.threshold = lerp(1.3, 0.72, NIGHT);
+  FX.composer = c; bloomTune();
 }
 function renderFrame(dt) {
   perfUpdate();
@@ -2040,7 +2044,7 @@ function worldUpdate(dt, T) {
   for (const b of Object.values(B)) if (b.mq) b.mq.tex.offset.x += dt * 0.12;
   // 大跌的店招牌閃爍；大漲的店偶爾放煙火
   for (const b of Object.values(B)) {
-    if (b.state === 'crash') { b.flick -= dt; if (b.flick <= 0) { b.flick = 0.05 + Math.random() * 0.6; b.fasM.emissiveIntensity = Math.random() < 0.3 ? 0.02 : (0.32 + 0.75 * NIGHT) * 0.7; } }
+    if (b.state === 'crash') { b.flick -= dt; if (b.flick <= 0) { b.flick = 0.05 + Math.random() * 0.6; b.fasM.emissiveIntensity = Math.random() < 0.3 ? 0.02 : (0.32 + 0.5 * NIGHT) * 0.7; } }
     else if (b.state === 'boom' && !replayingNow()) { b.nextBurst -= dt; if (b.nextBurst <= 0) { b.nextBurst = 1.4 + Math.random() * 2; const [x, z] = worldOf(b.c, 0, -2); if (Math.hypot(x - ME.x, z - ME.z) < 90) spawnBurst(x + (Math.random() - 0.5) * 3, b.H + 7 + Math.random() * 4, z); } }
   }
   // 光柱與標籤

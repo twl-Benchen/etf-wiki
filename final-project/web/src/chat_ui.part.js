@@ -740,7 +740,11 @@ $('homeBtn').onclick = () => { closeCard(); goPlaza(); };
 $('walkSkip').onclick = () => finishAuto(true);
 $('near').onclick = () => { if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__park') startSleep(); else if (NEAR === '__sleep') wakeUp(); else if (NEAR) openCard(NEAR); };
 $('chatMini').onclick = () => { const c = $('chat'), m = c.classList.toggle('mini'); $('chatMini').textContent = m ? '展開' : '收合'; $('chatMini').setAttribute('aria-expanded', String(!m)); setTimeout(layoutView, 280); };
-if (TOUCH) $('joy').hidden = false;
+if (TOUCH) { $('joy').hidden = false; $('joyRow').hidden = false; }
+// 搖桿位置：左邊或右邊 (記在瀏覽器)
+function setJoySide(side) { document.body.classList.toggle('joy-right', side === 'right'); document.querySelectorAll('[data-joy]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.joy === side))); try { localStorage.setItem('etfcity.joy', side); } catch (e) {} }
+{ let j = 'left'; try { j = localStorage.getItem('etfcity.joy') || 'left'; } catch (e) {} setJoySide(j === 'right' ? 'right' : 'left'); }
+document.querySelectorAll('[data-joy]').forEach(b => b.addEventListener('click', () => setJoySide(b.dataset.joy)));
 $('tip').textContent = TOUCH ? '左下搖桿走路・拖曳轉頭・點店家走過去・右上可以騎滑板車' : 'WASD 走路・拖曳轉頭・Shift 跑步 (加速)・F 滑板車・V 切換視角・M 導覽圖・點店家走過去';
 
 /* ---------- loop ---------- */

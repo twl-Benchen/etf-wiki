@@ -156,6 +156,7 @@ details.trace[open] summary::before { content: "▾"; }
 .map-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
 .map-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
 #joy { position: fixed; z-index: 5; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(46% + 18px); width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55); touch-action: none; display: grid; place-items: center; }
+body.joy-right #joy { left: auto; right: max(18px, env(safe-area-inset-right, 0px)); }   /* 搖桿放右邊 (城市設定) */
 #joy i { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 #chatMini { display: none; }
 /* game: NPC talk, quests, tracker, toast */
@@ -277,6 +278,8 @@ button.primary { border: 0; background: var(--bubble); color: var(--bubble-ink);
     <button type="button" data-q="low" aria-pressed="false">省電</button>
   </div>
   <label class="check"><input id="autoPerf" type="checkbox" checked> 畫面卡的時候自動降低解析度與遠處細節</label>
+  <div id="joyRow" hidden><h2 id="h-joy">搖桿位置 (手機)</h2>
+  <div class="seg" role="group" aria-labelledby="h-joy" style="margin-top:8px"><button type="button" data-joy="left" aria-pressed="true">左邊</button><button type="button" data-joy="right" aria-pressed="false">右邊</button></div></div>
   <h2 id="h-time">時間</h2>
   <div class="time-row"><input id="time" type="range" min="8" max="22" step="0.25" value="14.5" aria-labelledby="h-time"><output id="timeOut" for="time">14:30</output></div>
   <label class="check"><input id="allLabels" type="checkbox"> 顯示漲跌最大的 12 家店的標籤</label>
