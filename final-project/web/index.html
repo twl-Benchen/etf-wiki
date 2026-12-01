@@ -1478,9 +1478,16 @@ LAY.dists.forEach((d, i) => {
 const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spots: [] };
 {
   const W = PK.x1 - PK.x0, D = PK.z1 - PK.z0, cx = PARK.cx;
-  const grassTex = (() => { const cv = mkCanvas(128, 128), g = cv.getContext('2d'); g.fillStyle = '#6f9a4e'; g.fillRect(0, 0, 128, 128); speckle(g, 128, 128, 900, ['#5f8a42', '#7eab5a', '#689348', '#86b262'], 31, 2); return canvasTex(cv, { rep: true }); })();
+  const grassTex = (() => {   // 草地：割草機留下的深淺條紋、草葉、幾處三葉草和小野花
+    const S = 256, cv = mkCanvas(S, S), g = cv.getContext('2d'), rr = rng(31);
+    for (let y = 0; y < S; y += 64) { g.fillStyle = (y / 64) % 2 ? '#6c9a4a' : '#78a654'; g.fillRect(0, y, S, 64); }
+    for (let i = 0; i < 2600; i++) { const x = rr() * S, y = rr() * S, l = 2 + rr() * 4; g.strokeStyle = pick(['#5e8a3f', '#86b35f', '#6f9f4c', '#92bd6a', '#577f3a'], Math.floor(rr() * 50)); g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rr() - 0.5) * 2, y - l); g.stroke(); }
+    for (let k = 0; k < 5; k++) { const cx0 = rr() * S, cy0 = rr() * S; g.fillStyle = 'rgba(70,120,50,.35)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(cx0 + (rr() - 0.5) * 30, cy0 + (rr() - 0.5) * 30, 2.2, 0, 7); g.fill(); } }
+    for (let i = 0; i < 70; i++) { g.fillStyle = pick(['#ffffff', '#fff3a8', '#f7f2ff', '#ffd6e8'], Math.floor(rr() * 40)); g.beginPath(); g.arc(rr() * S, rr() * S, 1.3, 0, 7); g.fill(); }
+    return canvasTex(cv, { rep: true });
+  })();
   const grass = new THREE.MeshLambertMaterial({ map: grassTex });
-  flatRect(PK.x0, PK.z0, PK.x1, PK.z1 + 0.05, 0.022, grass, W / 6, D / 6);
+  flatRect(PK.x0, PK.z0, PK.x1, PK.z1 + 0.05, 0.022, grass, W / 10, D / 10);
   // 步道：外圈一圈、中間一條從入口通到水池，兩個入口 (大螢幕左右兩邊) 各一小段
   const pv = MAT.plaza, inset = 5.5, pw = 2.6, y = 0.03;
   const a0 = PK.x0 + inset, a1 = PK.x1 - inset, b0 = PK.z0 + inset, b1 = PK.z1 - inset;
@@ -1524,8 +1531,70 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   for (const [h0, h1] of [[PK.x0, -14.5], [14.5, PK.x1]]) COLL.push({ x0: h0, x1: h1, z0: PK.z1 - 1, z1: PK.z1 - 0.2 });
   const pm = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true })); pm.castShadow = true; pm.receiveShadow = true; city.add(pm);
   // 樹：沿著外圈步道兩側與草地，避開步道、水池、涼亭；有一棵很大的榕樹 (樹下是睡午覺的好地方)
+  // 花圃：矮邊框 (石材或紅磚) 加上鋪滿花的土面貼圖，上面再放一朵一朵的立體小花 (InstancedMesh，上千朵只要 1 個 draw call)
+  const BEDS = [], FL = [], MOUND = [], rf = rng(55);
+  const PAL = { warm: ['#e8443a', '#f4a62a', '#ffd23f', '#ff7a45', '#ffffff'], pink: ['#f06aa6', '#c86ad8', '#ff9ccc', '#ffffff', '#b04fc4'], cool: ['#5c7cfa', '#ffffff', '#ffd23f', '#9b7cf0', '#74c0fc'] };
+  const flowerTex = pal => { const cv = mkCanvas(128, 128), g = cv.getContext('2d'), rr = rng(hashStr(pal.join())); g.fillStyle = '#3f6a32'; g.fillRect(0, 0, 128, 128); speckle(g, 128, 128, 500, ['#355c2a', '#4f7d3c', '#2f5225'], 9, 3); for (let i = 0; i < 420; i++) { g.fillStyle = pal[Math.floor(rr() * pal.length)]; g.beginPath(); g.arc(rr() * 128, rr() * 128, 1.6 + rr() * 1.4, 0, 7); g.fill(); } return canvasTex(cv, { rep: true }); };
+  const FMAT = Object.fromEntries(Object.entries(PAL).map(([k, p]) => [k, new THREE.MeshLambertMaterial({ map: flowerTex(p) })]));
+  const edgeParts = [];
+  const edge = (w, h, d, x, y, z, ry, hex) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, y, z); const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); edgeParts.push(g.toNonIndexed()); };
+  const sprinkle = (inside, area, pal, x0, x1, z0, z1) => {   // 在花圃範圍內撒小花與葉叢
+    for (let k = 0, n = Math.round(area * 7); k < n; k++) { const x = x0 + rf() * (x1 - x0), z = z0 + rf() * (z1 - z0); if (!inside(x, z)) { k -= 0.9; continue; } FL.push({ x, y: 0.3 + rf() * 0.14, z, s: 0.7 + rf() * 0.6, ry: rf() * 6, c: pal[Math.floor(rf() * pal.length)] }); }
+    for (let k = 0, n = Math.round(area * 0.8); k < n; k++) { const x = x0 + rf() * (x1 - x0), z = z0 + rf() * (z1 - z0); if (!inside(x, z)) continue; MOUND.push({ x, y: 0.18, z, s: 0.6 + rf() * 0.7, ry: rf() * 6, c: pick(['#3e7a3a', '#4c8a43', '#356b31', '#5a9a4c'], Math.floor(rf() * 40)) }); }
+  };
+  const rectBed = (xa, za, xb, zb, palK, brick) => {
+    const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb);   // 兩個角的順序不拘
+    const ec = brick ? '#a85a3c' : '#cfc8b8', t = 0.22, w = x1 - x0, d = z1 - z0;
+    edge(w + t * 2, 0.28, t, (x0 + x1) / 2, 0.14, z0 - t / 2, 0, ec); edge(w + t * 2, 0.28, t, (x0 + x1) / 2, 0.14, z1 + t / 2, 0, ec);
+    edge(t, 0.28, d, x0 - t / 2, 0.14, (z0 + z1) / 2, 0, ec); edge(t, 0.28, d, x1 + t / 2, 0.14, (z0 + z1) / 2, 0, ec);
+    const top = new THREE.Mesh(planeUV(w, d, w / 3, d / 3), FMAT[palK]); top.rotation.x = -Math.PI / 2; top.position.set((x0 + x1) / 2, 0.24, (z0 + z1) / 2); top.receiveShadow = true; city.add(top);
+    sprinkle(() => true, w * d, PAL[palK], x0 + 0.15, x1 - 0.15, z0 + 0.15, z1 - 0.15); BEDS.push({ x0: x0 - 0.5, x1: x1 + 0.5, z0: z0 - 0.5, z1: z1 + 0.5 });
+  };
+  const roundBed = (x, z, rad, palK, brick) => {
+    const ec = brick ? '#a85a3c' : '#cfc8b8', n = 22;
+    for (let k = 0; k < n; k++) { const a = (k + 0.5) / n * Math.PI * 2; edge(2 * Math.PI * rad / n + 0.05, 0.28, 0.22, x + Math.cos(a) * rad, 0.14, z + Math.sin(a) * rad, -a + Math.PI / 2, ec); }
+    const top = new THREE.Mesh(new THREE.CircleGeometry(rad, 28), FMAT[palK]); top.rotation.x = -Math.PI / 2; top.position.set(x, 0.24, z); top.receiveShadow = true; city.add(top);
+    sprinkle((px, pz) => Math.hypot(px - x, pz - z) < rad - 0.2, Math.PI * rad * rad, PAL[palK], x - rad, x + rad, z - rad, z + rad); BEDS.push({ x0: x - rad - 0.5, x1: x + rad + 0.5, z0: z - rad - 0.5, z1: z + rad + 0.5 });
+    if (rad > 2) { const p0 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.1, 8), MAT.curb); p0.position.set(x, 0.75, z); city.add(p0); }   // 中間的小石柱
+  };
+  // 中間步道兩側的長花圃、外圈步道四個內角的圓形花圃、入口告示牌旁、榕樹下的半圈
+  for (const sx of [-1, 1]) rectBed(cx + sx * (pw / 2 + 0.7), pondZ + 10.5, cx + sx * (pw / 2 + 2.6), b1 - 3, sx < 0 ? 'warm' : 'pink', false);
+  [[a0 + pw + 4.2, b0 + pw + 4.2, 'pink'], [a1 - pw - 4.2, b0 + pw + 4.2, 'cool'], [a0 + pw + 4.2, b1 - pw - 4.2, 'cool'], [a1 - pw - 4.2, b1 - pw - 4.2, 'warm']].forEach(([x, z, k], i) => roundBed(x, z, 2.6, k, i % 2 === 1));
+  rectBed(cx + 7, b1 - 2.4, cx + 12, b1 - 0.9, 'cool', true);
+  rectBed(cx - 12, b1 - 2.4, cx - 7, b1 - 0.9, 'warm', true);
+  // 池邊一圈花 (不做邊框) 與石頭、蘆葦
+  { const k = PAL.pink.concat(PAL.cool); for (let t = 0; t < 1; t += 0.004) { const a = t * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < 0.25) continue; const rr2 = 1.12 + rf() * 0.12; FL.push({ x: cx + Math.cos(a) * pr[0] * rr2, y: 0.22 + rf() * 0.12, z: pondZ + Math.sin(a) * pr[1] * rr2, s: 0.7 + rf() * 0.5, ry: rf() * 6, c: k[Math.floor(rf() * k.length)] }); } }
+  const ROCK = [], REED = [];
+  for (let k = 0; k < 18; k++) { const a = rf() * Math.PI * 2; ROCK.push({ x: cx + Math.cos(a) * pr[0] * 1.03, y: 0.12, z: pondZ + Math.sin(a) * pr[1] * 1.03, s: 0.35 + rf() * 0.45, ry: rf() * 6, c: pick(['#8d8a84', '#a19d95', '#77746e'], k) }); }
+  for (let k = 0; k < 40; k++) { const a = Math.PI * (1.15 + rf() * 0.5), d0 = 0.9 + rf() * 0.06; REED.push({ x: cx + Math.cos(a) * pr[0] * d0, y: 0, z: pondZ + Math.sin(a) * pr[1] * d0, s: 0.8 + rf() * 0.6, ry: rf() * 6, c: pick(['#6f8f3c', '#8a9a4a', '#5f7f35'], k) }); }
+  const instC = (geo, items, shadow) => {
+    if (!items.length) return null; const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff }), items.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color();
+    items.forEach((it, i) => { M4.compose(V.set(it.x, it.y, it.z), Q.setFromEuler(E.set(0, it.ry || 0, 0)), S.set(it.sx || it.s || 1, it.sy || it.s || 1, it.sz || it.s || 1)); m.setMatrixAt(i, M4); m.setColorAt(i, C.set(it.c || '#ffffff')); });
+    m.castShadow = shadow; m.receiveShadow = true; m.computeBoundingSphere(); city.add(m); return m;
+  };
+  { const fg = new THREE.OctahedronGeometry(0.1, 0); fg.scale(1, 0.6, 1); instC(fg, FL, false); }
+  instC(new THREE.DodecahedronGeometry(0.3, 0).scale(1, 0.7, 1), MOUND, false);
+  instC(new THREE.DodecahedronGeometry(0.5, 0).scale(1, 0.6, 1), ROCK, true);
+  { const rg = mergeGeometries([0, 1, 2].map(k => new THREE.ConeGeometry(0.025, 1, 4).translate(0, 0.5, 0).rotateZ((k - 1) * 0.12).translate((k - 1) * 0.06, 0, 0))); instC(rg, REED, false); }
+  const em = new THREE.Mesh(mergeGeometries(edgeParts), VCOL); em.receiveShadow = true; em.castShadow = true; city.add(em);
+  for (const b of BEDS) COLL.push(b.x1 - b.x0 > 3 || b.z1 - b.z0 > 3 ? { x0: b.x0 + 0.4, x1: b.x1 - 0.4, z0: b.z0 + 0.4, z1: b.z1 - 0.4 } : b);   // 不能走進花圃
+  // 大王椰子 (入口兩側) 與開粉紅花的樹 (涼亭旁)
+  const PALM = [], BLOSSOM = [];
+  for (const sx of [-1, 1]) for (const dz of [3.2, 9.5]) PALM.push({ x: sx * 11.9 + sx * 2.3, y: 0, z: PK.z1 - dz, s: 0.9 + rf() * 0.25, ry: rf() * 6, c: '#ffffff' });
+  for (const [dx, dz] of [[-4.5, -3.5], [4.5, -4.2], [-4.8, 4], [5.2, 3.6], [0, 6.2]]) BLOSSOM.push({ x: pvx + dx, y: 0, z: pvz + dz, s: 0.9 + rf() * 0.3, ry: rf() * 6, c: pick(['#f4a8c8', '#f7b6d2', '#ec8fb8'], Math.floor(rf() * 30)) });
+  {
+    const vc = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
+    const palm = [vc(new THREE.CylinderGeometry(0.2, 0.3, 8, 8).translate(0, 4, 0), '#9a958c'), vc(new THREE.CylinderGeometry(0.22, 0.22, 1.2, 8).translate(0, 8.4, 0), '#6f8f4a')];
+    for (let k = 0; k < 7; k++) { const f = new THREE.ConeGeometry(0.35, 3.6, 4).scale(1, 1, 0.25).translate(0, 1.8, 0).rotateZ(-1.15).rotateY(k / 7 * Math.PI * 2).translate(0, 8.9, 0); palm.push(vc(f, k % 2 ? '#3f8a3a' : '#4f9a45')); }
+    const pm = instC(mergeGeometries(palm), PALM, true); if (pm) pm.material = VCOL;
+    for (const p of PALM) COLL.push({ x0: p.x - 0.3, x1: p.x + 0.3, z0: p.z - 0.3, z1: p.z + 0.3 });
+    const bt = [vc(new THREE.CylinderGeometry(0.12, 0.17, 2, 6).translate(0, 1, 0), '#7a5a40')];
+    for (const [ox, oy, oz, rs] of [[0, 2.8, 0, 1.1], [0.7, 2.4, 0.3, 0.8], [-0.6, 2.5, -0.3, 0.85], [0.1, 3.4, -0.4, 0.75]]) bt.push(vc(new THREE.IcosahedronGeometry(rs, 0).translate(ox, oy, oz), '#ffffff'));
+    const bm = instC(mergeGeometries(bt), BLOSSOM, true); if (bm) bm.material = new THREE.MeshLambertMaterial({ vertexColors: true });   // 樹冠白色乘上每棵樹的粉紅色，樹幹是深色
+    for (const b of BLOSSOM) COLL.push({ x0: b.x - 0.25, x1: b.x + 0.25, z0: b.z - 0.25, z1: b.z + 0.25 });
+  }
   const r = rng(77), onPath = (x, z) => (x > a0 - 1.2 && x < a0 + pw + 1.2) || (x > a1 - pw - 1.2 && x < a1 + 1.2) || (z > b0 - 1.2 && z < b0 + pw + 1.2) || (z > b1 - pw - 1.2 && z < b1 + 1.2) || (Math.abs(x - cx) < 2.5 && z > pondZ);
-  const bad = (x, z) => onPath(x, z) || Math.hypot((x - cx) / (pr[0] + 2.5), (z - pondZ) / (pr[1] + 2.5)) < 1 || Math.hypot(x - pvx, z - pvz) < 5 || z > PK.z1 - 2.5;
+  const bad = (x, z) => BEDS.some(b => x > b.x0 - 0.6 && x < b.x1 + 0.6 && z > b.z0 - 0.6 && z < b.z1 + 0.6) || PALM.concat(BLOSSOM).some(p => Math.hypot(x - p.x, z - p.z) < 3) || onPath(x, z) || Math.hypot((x - cx) / (pr[0] + 2.5), (z - pondZ) / (pr[1] + 2.5)) < 1 || Math.hypot(x - pvx, z - pvz) < 5 || z > PK.z1 - 2.5;
   let n = 0;
   for (let k = 0; k < 400 && n < 34; k++) { const x = PK.x0 + 1.8 + r() * (W - 3.6), z = PK.z0 + 1.8 + r() * (D - 3.6); if (bad(x, z)) continue; const sc = 1 + r() * 0.6; instPush(INST.tree, x, 0, z, r() * 6, [sc, sc, sc]); COLL.push({ x0: x - 0.22, x1: x + 0.22, z0: z - 0.22, z1: z + 0.22 }); n++; }
   const bx = PK.x0 + W * 0.74, bz = PK.z0 + D * 0.66; instPush(INST.tree, bx, 0, bz, 0, [2.6, 2.4, 2.6]); COLL.push({ x0: bx - 0.45, x1: bx + 0.45, z0: bz - 0.45, z1: bz + 0.45 });
