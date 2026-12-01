@@ -757,6 +757,8 @@ addEventListener('resize', layoutView);
 /* ---------- boot ---------- */
 { let q = null; try { q = localStorage.getItem('etfcity.quality'); } catch (e) {} setQuality(['high', 'mid', 'low'].includes(q) ? q : (isDesk() ? 'high' : 'mid')); }
 document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { setQuality(b.dataset.q); applyTime(timeH); }));
+$('autoPerf').checked = PERF.on || navigator.webdriver;
+$('autoPerf').addEventListener('change', e => { PERF.on = e.target.checked && !navigator.webdriver; try { localStorage.setItem('etfcity.autoPerf', e.target.checked ? '1' : '0'); } catch (x) {} if (!PERF.on) { if (PERF.pr !== PERF.pr0) perfSetPR(PERF.pr0); PERF.lod = 1; } });
 layoutView();
 applyScenario(REAL ? 'real' : 'mixed');
 resetCity();
@@ -774,11 +776,13 @@ window.__ready = true;
 const _v = new THREE.Vector3();
 window.__city = { get online() { return online; }, connectApi, runScene, ask, planner, extract, TOOLS, numberCheck, get busy() { return busy; }, get replaying() { return !!replay; }, fastReplay() { if (replay) replay.step = 0.001; },
   walkTo: n => walkToStore(n, { card: false, fast: true }), teleport: n => teleportStore(n, false), card: n => openCard(n), view: v => setView(v), map: o => toggleMap(o), home: () => goPlaza(), me: () => ({ x: ME.x, z: ME.z, yaw: ME.yaw, view: ME.view, auto: !!ME.auto, ride: ME.ride, v: ME.v, brake: ME.brake, sleep: !!ME.sleep, near: NEAR }), park: () => ({ ...PK, banyan: PARK.banyan, pond: PARK.pond }), idx: () => idxNow, scenario: k => applyScenario(k), walkXY: (x, z) => walkToPoint(x, z, { fast: true }),
+  lodStat: () => { let s = 0, m = 0, l = 0; for (const b of ALLB) { s += b.detS.visible; m += b.det.visible; l += b.detL.visible; } const cam = camera.position; const hi = CARS.filter(v => v.g.userData.hi && v.g.userData.hi.visible).length, lo = CARS.filter(v => v.g.userData.riderLo && v.g.userData.riderLo.visible).length; return { s, m, l, hi, lo, cam: [cam.x, cam.y, cam.z] }; }, perf: () => ({ on: PERF.on, pr: PERF.pr, pr0: PERF.pr0, lod: PERF.lod, ema: PERF.ema }), perfTest(ms) { PERF.on = true; PERF.ema = ms; PERF.t = 1600; PERF.last = performance.now(); perfUpdate(); PERF.on = false; return { pr: PERF.pr, lod: PERF.lod }; },
   info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
   ride: on => setRide(on), R: () => RR, ringPt: (s, o) => { const p = ringPt(s, o); return { x: p.x, z: p.z }; }, side: () => LAY.side, sig: t => { if (t != null) SIG_T = t; return SIGC.map(c => sigState(c)[0]); }, crossing: () => WALKERS.filter(w => w.x).map(w => w.x.st), stopl: () => STOPL.map(l => ({ s: l.s, dir: l.dir, st: sigState(l.ctrl)[0] })), P: () => LAY.P, cars: () => CARS.map(c => ({ s: c.s, dir: c.dir, v: c.v, kind: c.kind })), fillers: () => FILLERS.map(f => ({ n: f.name, s: f.s, sg: f.sg, fl: f.fl })), signs: () => Object.values(DET.sign).reduce((a, l) => a + l.length, 0), labeled: () => Object.entries(B).filter(([, b]) => b.label).map(([n, b]) => ({ n, s: b.c.s, sg: b.c.sg, u: b.c.u })),
   sim(n, dt = 1 / 60) { for (let i = 0; i < n; i++) worldUpdate(dt, clock.elapsedTime + i * dt); return { v: ME.v, x: ME.x, z: ME.z }; },   // 測試用：固定時間步長
   carAt(i) { const c = CARS[i]; return { x: c.g.position.x, z: c.g.position.z, kind: c.kind, yaw: c.g.rotation.y }; },
   place(x, z, yaw) { teleport(x, z, yaw); },
   look(yaw, pitch) { ME.yaw = yaw; if (pitch != null) ME.pitch = pitch; ME.lastDrag = performance.now() / 1000; },
+  screenAt(x, y, z) { _v.set(x, y, z).project(camera); return [(_v.x + 1) / 2 * innerWidth, (1 - _v.y) / 2 * innerHeight]; }, front: n => CO[n].front,
   screenOf(n) { const c = CO[n]; _v.set(c.front[0], 4, c.front[1]).project(camera); return [(_v.x + 1) / 2 * innerWidth, (1 - _v.y) / 2 * innerHeight]; } };
 tick();
