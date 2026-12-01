@@ -830,11 +830,11 @@ function walkerStep(w, dt) {
     else { w.off = mv(w.off, -X.from * curb, X.sp * dt); if (Math.abs(w.off + X.from * curb) < 0.01) { X.xw.ctrl.busy--; w.x = null; w.offT = -X.from * w.off0; } }
     return;
   }
-  w.s = modP(w.s + w.dir * w.v * dt); w.off = mv(w.off, w.offT, 0.7 * dt);
+  w.s = modP(w.s + w.dir * w.v * dt / lanePt(w.s, w.off, Math.abs(w.off) + 2).k); w.off = mv(w.off, w.offT, 0.7 * dt);   // 轉角走曲線，速度不變
   for (const xw of XW) {
     if (!xw.ctrl) continue;
     const d = modP((xw.s - w.s) * w.dir);
-    if (d < 3 && d > 0.2 && w.lastX !== xw) { w.lastX = xw; if (Math.random() < 0.5) w.x = { xw, st: 'curb', from: Math.sign(w.off) || 1, lane: (Math.random() - 0.5) * 2 * (xw.h - 0.4) }; break; }
+    if (d < 3 && d > 0.2 && w.lastX !== xw) { w.lastX = xw; if (Math.random() < 0.5) w.x = { xw, st: 'curb', from: Math.sign(w.off) || 1, lane: xw.dirs.length === 1 ? xw.e * (0.85 + Math.random() * 0.4) : (Math.random() - 0.5) * 2 * (xw.h - 0.4) }; break; }   // 轉角的斑馬線：走靠外側那半邊 (轉角曲線不會碰到)
   }
 }
 const WNAMES = ['阿明', '小華', '美玲', '志豪', '雅婷', '家豪', '怡君', '俊宏', '淑芬', '建宏', '佳穎', '冠宇', '詩涵', '宗翰', '欣怡', '柏翰', '品妤', '承恩', '郁婷', '子軒'];
@@ -1529,7 +1529,7 @@ function npcPoolUpdate(dt) {
       for (const ch of slots) if (ch.who != null && !want.has(ch.who)) { onFree(ch.who); list[ch.who].npc = null; ch.who = null; ch.holder.visible = false; }
       for (const o of cand) if (!list[o.i].npc) { const ch = slots.find(c => c.who == null); if (!ch) break; ch.who = o.i; list[o.i].npc = ch; ch.holder.visible = true; onTake(o.i, ch); }
     };
-    assign(WALKERS, pool.walk, w => [ringPt(w.s, w.off).x, ringPt(w.s, w.off).z], 40, () => {}, (i, ch) => { ch.formal = i % 4 === 1; });
+    assign(WALKERS, pool.walk, w => w.p ? [w.p.x, w.p.z] : [ringPt(w.s, w.off).x, ringPt(w.s, w.off).z], 40, () => {}, (i, ch) => { ch.formal = i % 4 === 1; });
     assign(shopkeepers, pool.keep, k => [k.x, k.z], 26, i => { KEEP[0].setMatrixAt(i, shopkeepers[i].M); KEEP[1].setMatrixAt(i, shopkeepers[i].M); KEEP[0].instanceMatrix.needsUpdate = KEEP[1].instanceMatrix.needsUpdate = true; },
       (i, ch) => { const k = shopkeepers[i], M = new THREE.Matrix4().makeScale(0, 0, 0); KEEP[0].setMatrixAt(i, M); KEEP[1].setMatrixAt(i, M); KEEP[0].instanceMatrix.needsUpdate = KEEP[1].instanceMatrix.needsUpdate = true; ch.holder.position.set(k.x, 0.04, k.z); ch.holder.rotation.y = k.ry; });
   }
@@ -1698,21 +1698,23 @@ function worldUpdate(dt, T) {
   // 車流
   const me = ringS(ME.x, ME.z);
   for (const v of CARS) {
+    if (window.__freezeCars) break;   // 測試截圖用：車子停在原地
     let want = v.vmax;
+    { const ds = Math.abs(v.s - Math.round(v.s / LAY.side) * LAY.side); if (ds < 14) want = Math.min(want, lerp(5.2, v.vmax, clamp((ds - 7) / 7, 0, 1))); }   // 轉角前減速，轉彎時約每秒 5 公尺
     if (me.d < L.road + 1 && Math.abs(me.off - v.off) < 1.5) { const ahead = modP((me.s - v.s) * v.dir); if (ahead < 7 && ahead > 0) want = 0; }
     for (const o of CARS) if (o !== v && o.dir === v.dir && Math.abs(o.off - v.off) < 1.2) { const ahead = modP((o.s - v.s) * v.dir); if (ahead < 6.5) want = Math.min(want, ahead < 4.5 ? 0 : o.v); }
-    v.v += (want - v.v) * Math.min(1, dt * (want < v.v ? 5 : 1.2)); v.v = Math.min(v.v, sigLimit(v)); v.s = modP(v.s + v.dir * v.v * dt);
-    const p = ringPt(v.s, v.off), ahead = ringPt(v.s + v.dir * 2, v.off); v.g.position.set(p.x, 0, p.z); v.g.rotation.y = Math.atan2(ahead.x - p.x, ahead.z - p.z);
+    v.v += (want - v.v) * Math.min(1, dt * (want < v.v ? 5 : 1.2)); v.v = Math.min(v.v, sigLimit(v)); v.s = modP(v.s + v.dir * v.v * dt / lanePt(v.s, v.off).k);
+    const p = lanePt(v.s, v.off), ahead = lanePt(v.s + v.dir * 1.5, v.off); v.g.position.set(p.x, 0, p.z); v.g.rotation.y = Math.atan2(ahead.x - p.x, ahead.z - p.z);   // 轉角走曲線
     for (const w of v.g.userData.wheels) w.rotation.x += v.v * dt / (v.kind === 'car' ? 0.34 : 0.23);
   }
   // 路人
   {
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
     WALKERS.forEach((w, i) => {
-      const p0 = ringPt(w.s, w.off); const near = Math.hypot(p0.x - ME.x, p0.z - ME.z) < 1.1 || (CHAT && CHAT.walker === i);
+      const p0 = w.p || ringPt(w.s, w.off); const near = Math.hypot(p0.x - ME.x, p0.z - ME.z) < 1.1 || (CHAT && CHAT.walker === i);
       if (!near) walkerStep(w, dt);
-      const X = w.x, p = ringPt(w.s, w.off), idle = near || (X && X.st === 'wait'); w.ph += dt * (idle ? 0 : 7);
-      let yaw; if (X && X.st !== 'curb') yaw = Math.atan2(-X.from * p.nx, -X.from * p.nz); else { const a = ringPt(w.s + w.dir, w.off); yaw = Math.atan2(a.x - p.x, a.z - p.z); }
+      const X = w.x, p = X && X.st !== 'curb' ? ringPt(w.s, w.off) : lanePt(w.s, w.off, Math.abs(w.off) + 2), idle = near || (X && X.st === 'wait'); w.ph += dt * (idle ? 0 : 7);
+      let yaw; if (X && X.st !== 'curb') yaw = Math.atan2(-X.from * p.nx, -X.from * p.nz); else { const a = lanePt(w.s + w.dir, w.off, Math.abs(w.off) + 2); yaw = Math.atan2(a.x - p.x, a.z - p.z); }
       w.near = near; w.idle = idle; w.p = p; w.yaw = yaw;
       Q.setFromEuler(E.set(0, yaw, Math.sin(w.ph) * 0.04)); M4.compose(V.set(p.x, 0.04 + Math.abs(Math.sin(w.ph)) * 0.04, p.z), Q, w.npc ? ZERO3 : S);
       WALK_MESH[0].setMatrixAt(i, M4); WALK_MESH[1].setMatrixAt(i, M4);

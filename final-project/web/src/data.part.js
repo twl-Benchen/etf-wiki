@@ -71,6 +71,18 @@ function ringPt(s, off = 0) {
   const C = [[t, R], [R, -t], [-t, -R], [-R, t]][i], N = [[0, 1], [1, 0], [0, -1], [-1, 0]][i], Dv = [[1, 0], [0, -1], [-1, 0], [0, 1]][i];
   return { x: C[0] + N[0] * off, z: C[1] + N[1] * off, nx: N[0], nz: N[1], dx: Dv[0], dz: Dv[1], i, t };
 }
+/* 車道上的位置 (車子、路人用)：直線段和 ringPt 一樣；轉角前後 w 公尺內改走二次貝茲曲線 (控制點是兩條車道線的交點)，
+   不會在轉角瞬間跳位置。w 要大於 |off|。回傳的 k 是「每走 1 公尺中心線，實際走幾公尺」，拿來讓轉彎時的實際速度不變 */
+function lanePt(s, off = 0, w = 7) {
+  const { side, P } = LAY; s = ((s % P) + P) % P;
+  const sc = Math.round(s / side) * side, d = s - sc;
+  if (Math.abs(d) >= w) { const p = ringPt(s, off); p.k = 1; return p; }
+  const A = ringPt(sc - w, off), B = ringPt(sc + w, off), L = w + off, Qx = A.x + A.dx * L, Qz = A.z + A.dz * L;
+  const t = (d + w) / (2 * w), u = 1 - t, x = u * u * A.x + 2 * u * t * Qx + t * t * B.x, z = u * u * A.z + 2 * u * t * Qz + t * t * B.z;
+  const len = (2 * (Math.hypot(Qx - A.x, Qz - A.z) + Math.hypot(B.x - Qx, B.z - Qz)) + Math.hypot(B.x - A.x, B.z - A.z)) / 3;
+  const tx = u * (Qx - A.x) + t * (B.x - Qx), tz = u * (Qz - A.z) + t * (B.z - Qz), tl = Math.hypot(tx, tz) || 1;
+  return { x, z, dx: tx / tl, dz: tz / tl, nx: -tz / tl, nz: tx / tl, i: d < 0 ? A.i : B.i, t: 0, k: len / (2 * w) };
+}
 /* 反過來：某個位置最接近中心線的哪裡 (s) 和偏移量 (off，往外為正) */
 function ringS(x, z) {
   const { R, side } = LAY; let best = null;
