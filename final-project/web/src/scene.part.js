@@ -302,10 +302,13 @@ const SEA_O = L.front + L.dep + 16;   // 海岸線離中心線的距離
       seg(L.road, L.road + 0.25, MAT.curb, 1, 0.06);
     }
   }
-  // 標線：中央雙黃線 (轉角留空)
+  // 標線：中央雙黃線 (轉角的斑馬線、停止線前留空；南邊在廣場前的斑馬線斷開)
   for (let i = 0; i < 4; i++) {
-    const p = ringPt(i * LAY.side + R), len = 2 * R - 2 * L.road - 2;
-    for (const o of [-0.12, 0.12]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(p.dx ? len : 0.1, p.dx ? 0.1 : len), MAT.yellow); m.rotation.x = -Math.PI / 2; m.position.set(p.x + p.nx * o, 0.02, p.z + p.nz * o); city.add(m); }
+    const e = R - L.road - 4.9, segs = i === 0 ? [[-e, -3.2], [3.2, e]] : [[-e, e]];
+    for (const [t0, t1] of segs) {
+      const p = ringPt(i * LAY.side + R + (t0 + t1) / 2), len = t1 - t0;
+      for (const o of [-0.12, 0.12]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(p.dx ? len : 0.1, p.dx ? 0.1 : len), MAT.yellow); m.rotation.x = -Math.PI / 2; m.position.set(p.x + p.nx * o, 0.02, p.z + p.nz * o); city.add(m); }
+    }
   }
 }
 // 港區大道：車道、人行道、騎樓 (從東北角往東)，畫得比回字型街稍高，蓋過轉角重疊的地方
@@ -318,14 +321,114 @@ const SEA_O = L.front + L.dep + 16;   // 海岸線離中心線的距離
   }
   for (const o of [-0.12, 0.12]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 4, 0.1), MAT.yellow); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2 + 2, 0.072, z + o); city.add(m); }
 }
-// 斑馬線 (轉角與廣場前)
-function zebra(cx, cz, alongX, len) {
-  for (let k = -Math.floor(len / 1.2) / 2; k <= Math.floor(len / 1.2) / 2; k++) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(alongX ? 0.55 : 2 * L.road - 0.6, alongX ? 2 * L.road - 0.6 : 0.55), MAT.white);
-    m.rotation.x = -Math.PI / 2; m.position.set(cx + (alongX ? k * 1.2 : 0), 0.025, cz + (alongX ? 0 : k * 1.2)); city.add(m);
+/* ---------------- 斑馬線與紅綠燈 ----------------
+   斑馬線的白色條紋和車流同方向 (沿著馬路)，一條一條排過整條路。四個轉角的兩條腿、廣場前各有一條，
+   每組號誌：汽車綠燈 → 黃燈 → 全紅 → 行人綠燈 (最後幾秒小綠人閃爍) → 全紅。轉角兩條斑馬線同一組號誌。
+   港區大道路口的斑馬線沒有號誌 (貨櫃車不會開到路口)。 */
+const SIGC = [], XW = [], STOPL = [];
+let SIG_T = 0;
+function mkSig(G, P, off) { const c = { G, Y: 3, A: 2, P, F: 4, off, busy: 0, lamps: [], st: '', fl: null }; c.cyc = G + c.Y + c.A + P + c.A; SIGC.push(c); return c; }
+function sigState(c) {   // 回傳 [狀態, 這個狀態還剩幾秒]：G 汽車綠、Y 黃、R 全紅、P 行人綠、PF 行人綠閃
+  let t = ((SIG_T + c.off) % c.cyc + c.cyc) % c.cyc;
+  for (const [k, d] of [['G', c.G], ['Y', c.Y], ['R', c.A], ['P', c.P - c.F], ['PF', c.F], ['R', c.A]]) { if (t < d) return [k, d - t, t]; t -= d; }
+  return ['R', 0, 0];
+}
+const nearXW = (s, m) => XW.some(x => x.u == null && Math.abs(((s - x.s) % LAY.P + LAY.P * 1.5) % LAY.P - LAY.P / 2) < x.h + m);
+{
+  for (let i = 0; i < 4; i++) { const c = mkSig(18, 12, i * 9.5); for (const e of [-1, 1]) XW.push({ s: i * LAY.side + e * (L.road + 2.1), h: 1.6, ctrl: c, e, dirs: [-e] }); }   // 轉角：開向轉角的車要停
+  XW.push({ s: RR, h: 2.0, ctrl: mkSig(16, 11, 4), e: -1, dirs: [1, -1] });   // 廣場前
+  XW.push({ u: L.road + 2.1, h: 1.6, ctrl: null });   // 港區大道路口
+
+  const bars = [], add = (geo) => bars.push(geo);
+  const rectG = (cx, cz, w, d, y) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate(cx, y, cz); return g; };
+  for (const x of XW) {
+    if (x.u != null) {   // 港區大道：路沿著 x 方向
+      for (let o = -L.road + 0.55; o <= L.road - 0.5; o += 0.9) add(rectG(RR + x.u, -RR + o, 2 * x.h, 0.45, 0.08));
+      continue;
+    }
+    for (let o = -L.road + 0.55; o <= L.road - 0.5; o += 0.9) { const p = ringPt(x.s, o); add(rectG(p.x, p.z, p.dx ? 2 * x.h : 0.45, p.dx ? 0.45 : 2 * x.h, 0.026)); }
+    for (const d of x.dirs) {   // 停止線 (只畫來車那半邊)
+      const ss = x.s - d * (x.h + 0.9), p = ringPt(ss, d * (L.road / 2 + 0.05)); STOPL.push({ s: ss, dir: d, ctrl: x.ctrl });
+      add(rectG(p.x, p.z, p.dx ? 0.4 : L.road - 0.5, p.dx ? L.road - 0.5 : 0.4, 0.026));
+    }
+  }
+  const zm = new THREE.Mesh(mergeGeometries(bars), MAT.white); zm.receiveShadow = true; city.add(zm);
+
+  // 號誌桿、燈箱 (合成一個網格)；燈號用 InstancedMesh，換燈只改顏色
+  const parts = [], col = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
+  const box = (w, h, d, x, y, z, yaw, hex) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(yaw); g.translate(x, y, z); parts.push(col(g.toNonIndexed(), hex)); };
+  const cyl = (r, h, x, y, z, hex) => { const g = new THREE.CylinderGeometry(r, r, h, 8); g.translate(x, y, z); parts.push(col(g.toNonIndexed(), hex)); };
+  const lampsCar = [], lampsStand = [], lampsWalk = [];
+  const faceYaw = (fx, fz) => Math.atan2(fx, fz);
+  for (const x of XW) {
+    if (!x.ctrl) continue;
+    const poles = new Map();
+    for (const d of x.dirs) poles.set(d, { ss: x.s - d * (x.h + 0.9), sg: d, car: d });
+    if (x.dirs.length === 1) poles.set(-x.dirs[0], { ss: x.s - x.dirs[0] * (x.h + 0.9), sg: -x.dirs[0], car: 0 });
+    for (const pl of poles.values()) {
+      const q = ringPt(pl.ss), P0 = ringPt(pl.ss, pl.sg * (L.road + 0.75)), tall = pl.car ? 5.7 : 3.2;
+      cyl(0.085, tall, P0.x, tall / 2, P0.z, '#59606a');
+      COLL.push({ x0: P0.x - 0.15, x1: P0.x + 0.15, z0: P0.z - 0.15, z1: P0.z + 0.15 });
+      if (pl.car) {   // 懸臂與橫式燈箱，面向開過來的車
+        const d = pl.car, fx = -d * q.dx, fz = -d * q.dz, yaw = faceYaw(fx, fz);
+        const H = ringPt(pl.ss, d * 2.45), armL = L.road + 0.75 - 1.85, A = ringPt(pl.ss, d * (L.road + 0.75 - armL / 2));
+        box(armL, 0.12, 0.12, A.x, 5.55, A.z, Math.atan2(-q.nz, q.nx), '#59606a');
+        box(1.05, 0.38, 0.28, H.x, 5.3, H.z, yaw, '#1b1e23');
+        box(1.15, 0.05, 0.36, H.x, 5.51, H.z, yaw, '#1b1e23');   // 遮陽板
+        const Rx = -d * q.dz, Rz = d * q.dx;   // 駕駛的右手邊 (行進方向 g = d·路的方向，右 = (-g.z, g.x))；紅燈在左、綠燈在右
+        [['r', -0.32], ['y', 0], ['g', 0.32]].forEach(([k, o]) => lampsCar.push({ ctrl: x.ctrl, k, x: H.x + Rx * o + fx * 0.145, y: 5.3, z: H.z + Rz * o + fz * 0.145, yaw }));
+      }
+      // 行人號誌：面向對面 (站在這一側等的人看對面那一支)
+      const fx = -pl.sg * q.nx, fz = -pl.sg * q.nz, yaw = faceYaw(fx, fz), Q = ringPt(pl.ss, pl.sg * (L.road + 0.75) - pl.sg * 0.16);
+      box(0.36, 0.7, 0.22, Q.x, 2.75, Q.z, yaw, '#1b1e23');
+      lampsStand.push({ ctrl: x.ctrl, k: 'ps', x: Q.x + fx * 0.115, y: 2.92, z: Q.z + fz * 0.115, yaw });
+      lampsWalk.push({ ctrl: x.ctrl, k: 'pw', x: Q.x + fx * 0.115, y: 2.58, z: Q.z + fz * 0.115, yaw });
+    }
+  }
+  const sm = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true })); sm.castShadow = true; city.add(sm);
+  const figTex = (walk) => {   // 小綠人 (走路) 與紅色站立的人
+    const cv = mkCanvas(64, 64), g = cv.getContext('2d'); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 7;
+    g.beginPath(); g.arc(32, 11, 6.5, 0, 7); g.fill();
+    const ln = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
+    if (walk) { ln(32, 21, 29, 38); ln(29, 38, 20, 56); ln(29, 38, 41, 55); ln(31, 24, 21, 36); ln(31, 24, 42, 33); }
+    else { ln(32, 21, 32, 39); ln(29, 39, 27, 58); ln(35, 39, 37, 58); ln(30, 24, 24, 40); ln(34, 24, 40, 40); }
+    return canvasTex(cv);
+  };
+  const inst = (geo, mat, list) => {
+    const m = new THREE.InstancedMesh(geo, mat, list.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), C = new THREE.Color(0x222222);
+    list.forEach((l, i) => { M4.compose(V.set(l.x, l.y, l.z), Q.setFromEuler(E.set(0, l.yaw, 0)), S); m.setMatrixAt(i, M4); m.setColorAt(i, C); l.ctrl.lamps.push({ m, i, k: l.k }); });
+    city.add(m); return m;
+  };
+  inst(new THREE.CircleGeometry(0.12, 14), new THREE.MeshBasicMaterial({ toneMapped: false }), lampsCar);
+  inst(new THREE.PlaneGeometry(0.26, 0.26), new THREE.MeshBasicMaterial({ map: figTex(false), transparent: true, alphaTest: 0.3, toneMapped: false }), lampsStand);
+  inst(new THREE.PlaneGeometry(0.26, 0.26), new THREE.MeshBasicMaterial({ map: figTex(true), transparent: true, alphaTest: 0.3, toneMapped: false }), lampsWalk);
+}
+const SIG_ON = { r: new THREE.Color(1.6, 0.12, 0.08), y: new THREE.Color(1.6, 1.0, 0.05), g: new THREE.Color(0.1, 1.5, 0.55), ps: new THREE.Color(1.6, 0.15, 0.1), pw: new THREE.Color(0.15, 1.5, 0.45) };
+const SIG_OFF = { r: new THREE.Color(0.2, 0.05, 0.05), y: new THREE.Color(0.2, 0.15, 0.04), g: new THREE.Color(0.04, 0.17, 0.09), ps: new THREE.Color(0.17, 0.05, 0.05), pw: new THREE.Color(0.05, 0.15, 0.08) };
+function sigUpdate(dt) {
+  SIG_T += dt;
+  for (const c of SIGC) {
+    const [st, , el] = sigState(c), fl = st === 'PF' ? Math.floor(el / 0.45) % 2 === 0 : null;
+    if (st === c.st && fl === c.fl) continue;
+    c.st = st; c.fl = fl;
+    const on = { r: st !== 'G' && st !== 'Y', y: st === 'Y', g: st === 'G', pw: st === 'P' || (st === 'PF' && fl), ps: !(st === 'P' || st === 'PF') };
+    const dirty = new Set();
+    for (const l of c.lamps) { l.m.setColorAt(l.i, (on[l.k] ? SIG_ON : SIG_OFF)[l.k]); dirty.add(l.m); }
+    for (const m of dirty) m.instanceColor.needsUpdate = true;
   }
 }
-zebra(0, RR, true, 10);
+// 號誌讓車子能開的最高速度：紅燈、或黃燈時還停得下來，就在停止線前停好 (減速度約 5 m/s²)
+function sigLimit(v) {
+  let lim = Infinity; const front = v.kind === 'car' ? 2.2 : 1.0;
+  for (const l of STOPL) {
+    if (l.dir !== v.dir) continue;
+    const dist = modP((l.s - v.s) * v.dir) - front; if (dist < 0 || dist > 45) continue;
+    let [st] = sigState(l.ctrl); if (st === 'G' && l.ctrl.busy > 0) st = 'R';   // 還有人在斑馬線上
+    if (st === 'G' || (st === 'Y' && dist - 0.3 < v.v * v.v / 10)) continue;
+    lim = Math.min(lim, Math.sqrt(Math.max(0, 10 * (dist - 0.3))));
+  }
+  return lim;
+}
 
 /* ---------------- 店 ---------------- */
 const B = {}, BF = [];   // 公司的店 (名稱 → 執行期資料)、一般小店
@@ -634,7 +737,7 @@ for (let s = 4; s < LAY.P; s += 17) for (const sg of [1, -1]) {
   const p = ringPt(s, sg * (L.road + 0.55));
   if (sg < 0 && Math.abs(p.x) < L.plazaHalf + 1 && p.z > 0 && q.i === 0) continue;
   instPush(INST.lamp, p.x, 0, p.z, Math.atan2(-q.nx * sg, -q.nz * sg));
-  for (let k = 0; k < 3; k++) if ((hashStr('m' + s + sg) >> k) % 3 === 0) { const mp = ringPt(s + 3 + k * 0.9, sg * (L.road + 1.6)); instPush(INST.scooter, mp.x, 0, mp.z, Math.atan2(q.nx * sg, q.nz * sg)); }
+  for (let k = 0; k < 3; k++) if ((hashStr('m' + s + sg) >> k) % 3 === 0 && !nearXW(s + 3 + k * 0.9, 1.5)) { const mp = ringPt(s + 3 + k * 0.9, sg * (L.road + 1.6)); instPush(INST.scooter, mp.x, 0, mp.z, Math.atan2(q.nx * sg, q.nz * sg)); }
 }
 for (let u = 22; u < SPUR.len; u += 18) for (const sg of [1, -1]) { const q = spurPt(u, sg * (L.road + 0.55)); instPush(INST.lamp, q.x, 0, q.z, Math.atan2(0, sg)); }   // 港區大道的路燈
 {
@@ -689,7 +792,24 @@ const KEEP = people(shopkeepers.length);
 }
 const WALKERS = [];
 { const r = rng(5); for (let i = 0; i < 40; i++) WALKERS.push({ s: r() * LAY.P, off: (r() < 0.5 ? 1 : -1) * (r() < 0.6 ? L.road + 1.25 + r() * 0.6 : L.front + 1.1 + r() * 1.2), dir: r() < 0.5 ? 1 : -1, v: 1 + r() * 0.6, ph: r() * 6 }); }
+WALKERS.forEach(w => { w.off0 = Math.abs(w.off); w.offT = w.off; });
 const WALK_MESH = people(WALKERS.length);
+// 路人：沿著人行道走；走到有號誌的斑馬線時，約一半的人會過馬路：先走到路緣，等小綠人亮 (而且剩下的時間夠走完) 才過，過完繼續走
+function walkerStep(w, dt) {
+  const X = w.x, curb = L.road + 0.9, mv = (a, b, d) => a + clamp(b - a, -d, d);
+  if (X) {
+    if (X.st === 'curb') { w.s = modP(mv(w.s, w.s + (((X.xw.s + X.lane - w.s) % LAY.P + LAY.P * 1.5) % LAY.P - LAY.P / 2), w.v * dt)); w.off = mv(w.off, X.from * curb, w.v * dt); if (Math.abs(w.off - X.from * curb) < 0.01 && Math.abs(((X.xw.s + X.lane - w.s) % LAY.P + LAY.P * 1.5) % LAY.P - LAY.P / 2) < 0.01) X.st = 'wait'; }
+    else if (X.st === 'wait') { const [st, left] = sigState(X.xw.ctrl), sp = Math.max(1.3, w.v * 1.15); if (st === 'P' && left + X.xw.ctrl.F > 2 * curb / sp + 0.8) { X.st = 'go'; X.sp = sp; X.xw.ctrl.busy++; } }
+    else { w.off = mv(w.off, -X.from * curb, X.sp * dt); if (Math.abs(w.off + X.from * curb) < 0.01) { X.xw.ctrl.busy--; w.x = null; w.offT = -X.from * w.off0; } }
+    return;
+  }
+  w.s = modP(w.s + w.dir * w.v * dt); w.off = mv(w.off, w.offT, 0.7 * dt);
+  for (const xw of XW) {
+    if (!xw.ctrl) continue;
+    const d = modP((xw.s - w.s) * w.dir);
+    if (d < 3 && d > 0.2 && w.lastX !== xw) { w.lastX = xw; if (Math.random() < 0.5) w.x = { xw, st: 'curb', from: Math.sign(w.off) || 1, lane: (Math.random() - 0.5) * 2 * (xw.h - 0.4) }; break; }
+  }
+}
 const WNAMES = ['阿明', '小華', '美玲', '志豪', '雅婷', '家豪', '怡君', '俊宏', '淑芬', '建宏', '佳穎', '冠宇', '詩涵', '宗翰', '欣怡', '柏翰', '品妤', '承恩', '郁婷', '子軒'];
 WALKERS.forEach((w, i) => { w.name = WNAMES[i % WNAMES.length]; });
 function nearWalker() { let best = null, bd = 2.4; WALKERS.forEach((w, i) => { if (!w.p) return; const d = Math.hypot(w.p.x - ME.x, w.p.z - ME.z); if (d < bd) { bd = d; best = i; } }); return best; }
@@ -1055,6 +1175,7 @@ function updateCamera(dt) {
   camera.position.copy(fpPos).lerp(tpPos, ME.blend);
   camera.lookAt(fpLook.lerp(tpLook, ME.blend));
   AV.g.visible = ME.blend > 0.35;
+  const O = window.__camOverride; if (O) { camera.position.set(O[0], O[1], O[2]); camera.lookAt(O[3], O[4], O[5]); }   // 測試截圖用
 }
 function layoutView() {
   const W = innerWidth, H = innerHeight, chat = document.getElementById('chat');
@@ -1387,7 +1508,7 @@ function npcPoolUpdate(dt) {
     ch.holder.position.set(w.p.x, 0.04, w.p.z);
     const talking = CHAT && CHAT.walker === ch.who;
     if (talking) { const a = Math.atan2(ME.x - w.p.x, ME.z - w.p.z); ch.holder.rotation.y = a; play(ch, 'Idle_Talking_Loop'); }
-    else { ch.holder.rotation.y = w.yaw; w.near ? play(ch, 'Idle_Loop') : play(ch, 'Walk_Loop', 0.22, w.v / 1.15); }
+    else { ch.holder.rotation.y = w.yaw; w.idle ? play(ch, 'Idle_Loop') : play(ch, 'Walk_Loop', 0.22, w.v / 1.15); }
     ch.mixer.update(dt);
   }
   for (const ch of pool.keep) if (ch.who != null) {
@@ -1426,19 +1547,18 @@ function setupCitybits(gl) {
     v.g.children.forEach(o => { if (o.material !== v.g.userData.hl) o.visible = false; });
     v.g.add(mesh); v.g.userData.wheels = [];
   }
-  // 街道道具：紅綠燈 (轉角)、消防栓與垃圾桶 (人行道)、長椅與樹叢 (廣場)
+  // 街道道具：消防栓與垃圾桶 (人行道)、長椅與樹叢 (廣場)
   const put = (name, h, list) => { const g = kitGeo(name, h); if (g && list.length) buildInstanced(g, mat, list, true); };
   const lights = [], hyd = [], trash = [], bench = [], bush = [];
-  for (let i = 0; i < 4; i++) for (const [ds, sg] of [[-L.road - 2.2, 1], [L.road + 2.2, -1]]) { const q = ringPt(i * LAY.side + ds, sg * (L.road + 0.7)); const d = ringPt(i * LAY.side + ds); lights.push({ x: q.x, y: 0, z: q.z, ry: Math.atan2(d.dx * -Math.sign(ds), d.dz * -Math.sign(ds)), s: [1, 1, 1] }); }
   for (let s0 = 12; s0 < LAY.P; s0 += 34) for (const sg of [1, -1]) {
     const lt = s0 - Math.floor(s0 / LAY.side) * LAY.side; if (lt < 16 || lt > LAY.side - 16) continue;
     const q = ringPt(s0, sg * (L.road + 0.55)); if (sg < 0 && q.i === 0 && Math.abs(q.x) < L.plazaHalf + 2) continue;
-    if (Math.floor(s0 / 34) % 2 === 0) hyd.push({ x: q.x, y: 0.04, z: q.z, ry: Math.atan2(q.nx, q.nz), s: [1, 1, 1] });
+    if (Math.floor(s0 / 34) % 2 === 0 && !nearXW(s0, 1.5)) hyd.push({ x: q.x, y: 0.04, z: q.z, ry: Math.atan2(q.nx, q.nz), s: [1, 1, 1] });
   }
   void trash;
   for (const [x, z, ry] of [[9, PL.z0 + 13, 0], [12.5, PL.z0 + 13, 0], [-12.5, PL.z0 + 15, Math.PI / 2], [12.5, PL.z1 - 9, -Math.PI / 2]]) bench.push({ x, y: 0.03, z, ry, s: [1, 1, 1] });
   for (let x = PL.x0 + 1.2; x < PL.x1 - 1; x += 2.4) if (Math.abs(x) > 8) bush.push({ x, y: 0.03, z: PL.z0 + 0.9, ry: x, s: [1, 1, 1] });
-  put('trafficlight_A', 4.6, lights); put('firehydrant', 0.8, hyd);   // trash_A 是黑色垃圾袋，台灣街上不常見，不放 put('bench', 0.9, bench); put('bush', 1.1, bush);
+  void lights; put('firehydrant', 0.8, hyd);   // 紅綠燈改用自己做的號誌 (會切換燈號)，不用素材裡的紅綠燈   // trash_A 是黑色垃圾袋，台灣街上不常見，不放 put('bench', 0.9, bench); put('bush', 1.1, bush);
   plazaG.children.filter(o => o.isMesh && o.material === MAT.trunk && o.geometry.parameters && o.geometry.parameters.width === 2.2).forEach(o => o.visible = false);
 }
 async function loadAssets() {
@@ -1452,7 +1572,7 @@ async function loadAssets() {
 /* ---------------- 每一格畫面的更新 ---------------- */
 const _fw = new THREE.Vector3();
 function worldUpdate(dt, T) {
-  planeUpdate(T); truckUpdate(dt);
+  planeUpdate(T); truckUpdate(dt); sigUpdate(dt);
   // 移動
   let fi = 0, si = 0;
   if (keys.has('w') || keys.has('arrowup')) fi += 1; if (keys.has('s') || keys.has('arrowdown')) fi -= 1;
@@ -1551,7 +1671,7 @@ function worldUpdate(dt, T) {
     let want = v.vmax;
     if (me.d < L.road + 1 && Math.abs(me.off - v.off) < 1.5) { const ahead = modP((me.s - v.s) * v.dir); if (ahead < 7 && ahead > 0) want = 0; }
     for (const o of CARS) if (o !== v && o.dir === v.dir && Math.abs(o.off - v.off) < 1.2) { const ahead = modP((o.s - v.s) * v.dir); if (ahead < 6.5) want = Math.min(want, ahead < 4.5 ? 0 : o.v); }
-    v.v += (want - v.v) * Math.min(1, dt * (want < v.v ? 5 : 1.2)); v.s = modP(v.s + v.dir * v.v * dt);
+    v.v += (want - v.v) * Math.min(1, dt * (want < v.v ? 5 : 1.2)); v.v = Math.min(v.v, sigLimit(v)); v.s = modP(v.s + v.dir * v.v * dt);
     const p = ringPt(v.s, v.off), ahead = ringPt(v.s + v.dir * 2, v.off); v.g.position.set(p.x, 0, p.z); v.g.rotation.y = Math.atan2(ahead.x - p.x, ahead.z - p.z);
     for (const w of v.g.userData.wheels) w.rotation.x += v.v * dt / (v.kind === 'car' ? 0.34 : 0.23);
   }
@@ -1560,9 +1680,10 @@ function worldUpdate(dt, T) {
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
     WALKERS.forEach((w, i) => {
       const p0 = ringPt(w.s, w.off); const near = Math.hypot(p0.x - ME.x, p0.z - ME.z) < 1.1 || (CHAT && CHAT.walker === i);
-      if (!near) w.s = modP(w.s + w.dir * w.v * dt);
-      const p = ringPt(w.s, w.off), a = ringPt(w.s + w.dir, w.off); w.ph += dt * (near ? 0 : 7);
-      const yaw = Math.atan2(a.x - p.x, a.z - p.z); w.near = near; w.p = p; w.yaw = yaw;
+      if (!near) walkerStep(w, dt);
+      const X = w.x, p = ringPt(w.s, w.off), idle = near || (X && X.st === 'wait'); w.ph += dt * (idle ? 0 : 7);
+      let yaw; if (X && X.st !== 'curb') yaw = Math.atan2(-X.from * p.nx, -X.from * p.nz); else { const a = ringPt(w.s + w.dir, w.off); yaw = Math.atan2(a.x - p.x, a.z - p.z); }
+      w.near = near; w.idle = idle; w.p = p; w.yaw = yaw;
       Q.setFromEuler(E.set(0, yaw, Math.sin(w.ph) * 0.04)); M4.compose(V.set(p.x, 0.04 + Math.abs(Math.sin(w.ph)) * 0.04, p.z), Q, w.npc ? ZERO3 : S);
       WALK_MESH[0].setMatrixAt(i, M4); WALK_MESH[1].setMatrixAt(i, M4);
     });
