@@ -670,18 +670,74 @@ const TX = {};
   for (let y = 0; y < 64; y += 6) { g.fillStyle = '#8d9193'; g.fillRect(0, y, 64, 2); g.fillStyle = '#c3c6c7'; g.fillRect(0, y + 2, 64, 1); }
   TX.shutter = canvasTex(c, { rep: true });
 }
-{ // 店面玻璃 (一格 4 公尺寬、3.6 公尺高)
-  const c = mkCanvas(256, 128), g = c.getContext('2d'), e = mkCanvas(256, 128), ge = e.getContext('2d');
-  g.fillStyle = '#2d3339'; g.fillRect(0, 0, 256, 128); ge.fillStyle = '#000'; ge.fillRect(0, 0, 256, 128);
-  g.fillStyle = '#e9e3d6'; g.fillRect(0, 0, 256, 13);
-  for (const x of [8, 132]) {
-    const gr = g.createLinearGradient(0, 18, 0, 124); gr.addColorStop(0, '#cdd9df'); gr.addColorStop(1, '#91a5b0'); g.fillStyle = gr; g.fillRect(x, 18, 116, 106);
-    g.fillStyle = 'rgba(80,66,52,.38)'; for (let y = 52; y < 120; y += 22) g.fillRect(x + 8, y, 100, 4);
-    g.fillStyle = 'rgba(255,255,255,.32)'; g.fillRect(x + 10, 22, 9, 98);
-    ge.fillStyle = '#ffd99a'; ge.fillRect(x, 18, 116, 106); ge.fillStyle = '#6b5530'; for (let y = 52; y < 120; y += 22) ge.fillRect(x + 8, y, 100, 4);
-  }
+/* 店面：6 種一樓的樣子畫在同一張貼圖 (由上而下：玻璃商店、木框咖啡早餐店、便利商店貨架、鐵捲門拉一半、傳統木門貼春聯、黑框精品店)，
+   每一列 = 一個開間 (4 公尺寬、3.6 公尺高)；店面和遠處的替身都用列號取同一種 */
+const SHOP_KINDS = ['glass', 'cafe', 'mart', 'half', 'wood', 'boutique'], SHOP_N = SHOP_KINDS.length;
+{
+  const W = 256, Hh = 128, c = mkCanvas(W, Hh * SHOP_N), g = c.getContext('2d'), e = mkCanvas(W, Hh * SHOP_N), ge = e.getContext('2d');
+  ge.fillStyle = '#000'; ge.fillRect(0, 0, W, Hh * SHOP_N);
+  const lit = (x, y, w, h, col = '#ffd99a') => { ge.fillStyle = col; ge.fillRect(x, y, w, h); };
+  SHOP_KINDS.forEach((k, i) => {
+    const y0 = i * Hh + 2, H = Hh - 4; g.save(); g.beginPath(); g.rect(0, y0, W, H); g.clip(); ge.save(); ge.beginPath(); ge.rect(0, y0, W, H); ge.clip();
+    if (k === 'glass') {
+      g.fillStyle = '#2d3339'; g.fillRect(0, y0, W, H); g.fillStyle = '#e9e3d6'; g.fillRect(0, y0, W, 13);
+      for (const x of [8, 132]) { const gr = g.createLinearGradient(0, y0 + 18, 0, y0 + 124); gr.addColorStop(0, '#cdd9df'); gr.addColorStop(1, '#91a5b0'); g.fillStyle = gr; g.fillRect(x, y0 + 16, 116, 106); g.fillStyle = 'rgba(80,66,52,.38)'; for (let y = 50; y < 118; y += 22) g.fillRect(x + 8, y0 + y, 100, 4); g.fillStyle = 'rgba(255,255,255,.32)'; g.fillRect(x + 10, y0 + 20, 9, 98); lit(x, y0 + 16, 116, 106); }
+    } else if (k === 'cafe') {
+      g.fillStyle = '#5a3d27'; g.fillRect(0, y0, W, H); const gr = g.createLinearGradient(0, y0, 0, y0 + H); gr.addColorStop(0, '#f6dcae'); gr.addColorStop(1, '#c98e55'); g.fillStyle = gr; g.fillRect(10, y0 + 18, 236, 102);
+      g.fillStyle = '#5a3d27'; for (const x of [10, 88, 166, 244]) g.fillRect(x, y0 + 16, 6, 106); g.fillRect(0, y0 + 64, W, 4);
+      g.fillStyle = 'rgba(70,45,25,.75)'; for (const x of [40, 130, 205]) { g.fillRect(x, y0 + 92, 30, 4); g.fillRect(x + 13, y0 + 92, 4, 26); g.fillRect(x - 10, y0 + 100, 8, 18); g.fillRect(x + 32, y0 + 100, 8, 18); }   // 桌椅的剪影
+      g.fillStyle = '#2f3a33'; g.fillRect(20, y0 + 24, 50, 34); g.fillStyle = '#f2efe3'; for (let y = 30; y < 54; y += 6) g.fillRect(25, y0 + y, 20 + (y % 12), 2);   // 菜單黑板
+      lit(16, y0 + 18, 230, 102, '#ffc27a');
+    } else if (k === 'mart') {
+      g.fillStyle = '#f4f6f6'; g.fillRect(0, y0, W, H); g.fillStyle = '#1f7fae'; g.fillRect(0, y0, W, 10); g.fillStyle = '#f39c34'; g.fillRect(0, y0 + 10, W, 4);
+      g.fillStyle = '#dfe9ee'; g.fillRect(6, y0 + 18, 244, 104); const cs = ['#e74c3c', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#ffffff'];
+      for (let y = 30; y < 118; y += 18) { g.fillStyle = '#b8c3c8'; g.fillRect(14, y0 + y + 10, 228, 3); for (let x = 16; x < 240; x += 7) { g.fillStyle = cs[(x * 3 + y) % cs.length]; g.fillRect(x, y0 + y, 5, 10); } }
+      g.fillStyle = '#9aa7ae'; for (const x of [6, 126, 248]) g.fillRect(x, y0 + 18, 4, 104); lit(6, y0 + 18, 244, 104, '#fff6e0');
+    } else if (k === 'half') {
+      g.fillStyle = '#3a3f44'; g.fillRect(0, y0, W, H); g.fillStyle = '#c9c4b5'; g.fillRect(6, y0 + 70, 244, 52); g.fillStyle = 'rgba(90,70,50,.5)'; for (let x = 20; x < 240; x += 40) g.fillRect(x, y0 + 80, 26, 40);   // 店裡的貨
+      for (let y = 14; y < 70; y += 6) { g.fillStyle = '#9da1a3'; g.fillRect(6, y0 + y, 244, 3); g.fillStyle = '#c4c7c8'; g.fillRect(6, y0 + y + 3, 244, 3); }   // 拉一半的鐵捲門
+      g.fillStyle = '#6d7275'; g.fillRect(6, y0 + 68, 244, 3); lit(6, y0 + 72, 244, 50, '#ffe2a8');
+    } else if (k === 'wood') {
+      g.fillStyle = '#7a4b2a'; g.fillRect(0, y0, W, H); g.fillStyle = '#a5683b';
+      for (const x of [26, 90, 154]) { g.fillRect(x, y0 + 18, 58, 104); g.strokeStyle = '#6a3f22'; g.lineWidth = 2; for (let yy = 26; yy < 118; yy += 12) { g.beginPath(); g.moveTo(x + 4, y0 + yy); g.lineTo(x + 54, y0 + yy); g.stroke(); } for (let xx = x + 10; xx < x + 56; xx += 12) { g.beginPath(); g.moveTo(xx, y0 + 22); g.lineTo(xx, y0 + 118); g.stroke(); } }
+      g.fillStyle = '#c8261e'; g.fillRect(8, y0 + 24, 12, 80); g.fillRect(236, y0 + 24, 12, 80); g.fillRect(70, y0 + 4, 116, 12); g.fillStyle = '#f1c14b'; for (let yy = 32; yy < 100; yy += 14) { g.fillRect(11, y0 + yy, 6, 6); g.fillRect(239, y0 + yy, 6, 6); }   // 春聯
+      for (const x of [26, 90, 154]) lit(x + 4, y0 + 22, 50, 96, '#3a2a14');
+    } else {
+      g.fillStyle = '#16181b'; g.fillRect(0, y0, W, H); const gr = g.createLinearGradient(0, y0, 0, y0 + H); gr.addColorStop(0, '#e8e2d8'); gr.addColorStop(1, '#b9b1a5'); g.fillStyle = gr; g.fillRect(12, y0 + 18, 232, 104);
+      g.fillStyle = 'rgba(255,248,220,.6)'; for (const x of [50, 128, 206]) { g.beginPath(); g.moveTo(x - 6, y0 + 18); g.lineTo(x + 6, y0 + 18); g.lineTo(x + 26, y0 + 122); g.lineTo(x - 26, y0 + 122); g.fill(); }   // 投射燈
+      g.fillStyle = '#2b2b2e'; for (const x of [60, 128, 196]) { g.beginPath(); g.arc(x, y0 + 46, 7, 0, 7); g.fill(); g.fillRect(x - 10, y0 + 54, 20, 34); g.fillRect(x - 6, y0 + 88, 12, 30); }   // 模特兒
+      g.fillStyle = '#16181b'; g.fillRect(126, y0 + 18, 4, 104); lit(12, y0 + 18, 232, 104, '#ffe8c0');
+    }
+    g.restore(); ge.restore();
+  });
   TX.shop = canvasTex(c, { rep: true }); TX.shopE = canvasTex(e, { rep: true });
 }
+// 店面的 UV：u 依寬度重複，v 取第 k 列
+function shopUV(geo, w, k) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 4, (SHOP_N - 1 - k + 0.016 + uv.getY(i) * 0.968) / SHOP_N); return geo; }
+function shopKind(c, h0) {
+  if (c.filler) { const n = c.name; return /早餐|飲料|麵|自助|便當|豆花|鹹酥|咖啡/.test(n) ? 'cafe' : /機車|洗衣|五金/.test(n) ? 'half' : /藥局|文具|書局|水果/.test(n) ? 'mart' : /眼鏡|鞋|花店/.test(n) ? 'boutique' : 'wood'; }
+  const pool = { semi: ['glass', 'glass', 'boutique'], tech: ['glass', 'mart', 'boutique', 'half'], fin: ['glass', 'wood', 'boutique'], port: ['glass', 'half'], life: ['cafe', 'mart', 'half', 'wood', 'boutique', 'glass'] }[c.d] || SHOP_KINDS;
+  return pick(pool, h0 >>> 4);
+}
+// 騎樓地磚：4 種花樣 + 一列水泥 (側面用)
+const FLOOR_TEX = (() => {
+  const c = mkCanvas(128, 640), g = c.getContext('2d');
+  const row = (i, fn) => { g.save(); g.beginPath(); g.rect(0, i * 128, 128, 128); g.clip(); g.translate(0, i * 128); fn(); g.restore(); };
+  row(0, () => { g.fillStyle = '#9c9a94'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#d8cdb8' : '#c4b79e'; g.fillRect(x * 32 + 1, y * 32 + 1, 30, 30); } });   // 米色格子
+  row(1, () => { g.fillStyle = '#8f9396'; g.fillRect(0, 0, 128, 128); speckle(g, 128, 128, 900, ['#a6aaad', '#7f8386', '#b6b9bb', '#6f7376'], 21, 2); g.strokeStyle = 'rgba(60,60,60,.35)'; g.lineWidth = 1; for (let x = 0; x <= 128; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); } for (let y = 0; y <= 128; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke(); } });   // 灰色花崗岩
+  row(2, () => { g.fillStyle = '#7c4a36'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = ['#b5654a', '#a85a40', '#bd7256'][(x * 2 + y) % 3]; g.fillRect(x * 32 + 1, y * 32 + 1, 30, 30); } });   // 紅陶磚
+  row(3, () => { g.fillStyle = '#c9c6bd'; g.fillRect(0, 0, 128, 128); const cs = ['#e8e4d8', '#d6d2c6', '#b9c4c8', '#e1d6c6']; for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) { g.fillStyle = cs[(x * 5 + y * 3) % 4]; g.fillRect(x + 1, y + 1, 7, 7); } });   // 小口馬賽克
+  row(4, () => { g.fillStyle = '#9a978f'; g.fillRect(0, 0, 128, 128); speckle(g, 128, 128, 300, ['#8c8981', '#a6a39b'], 5, 2); });   // 水泥 (台階側面)
+  return canvasTex(c, { rep: true });
+})();
+const FLOOR_MAT = new THREE.MeshLambertMaterial({ map: FLOOR_TEX });
+// 柱子上的海報 (都是通用的社區公告，不是真的活動)
+const POSTERS = [['新開幕', '#d6302b', '#fff3d0'], ['店面出租', '#1f5fa8', '#ffffff'], ['社區音樂會', '#2b8a57', '#fdf6d8'], ['捐血活動', '#c0392b', '#ffffff'], ['失物招領', '#555b61', '#ffffff'], ['週末市集', '#e08a1e', '#fffaf0']];
+const POSTER_TEX = (() => { const c = mkCanvas(64 * POSTERS.length, 96), g = c.getContext('2d'); POSTERS.forEach(([t, bg, fg], i) => { const x = i * 64; g.fillStyle = fg; g.fillRect(x + 2, 2, 60, 92); g.fillStyle = bg; g.fillRect(x + 2, 2, 60, 30); g.fillStyle = fg; g.font = `900 ${Math.min(22, 120 / t.length)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + 32, 18); g.fillStyle = '#8a8f94'; for (let y = 42; y < 86; y += 8) g.fillRect(x + 10, y, 44 - (y % 16), 3); }); return canvasTex(c); })();
+const POSTER_MAT = new THREE.MeshLambertMaterial({ map: POSTER_TEX });
+// 柱子的貼圖：下面一段深色石材踢腳、上面磁磚 (乘上每根柱子的顏色)；紅磚柱
+const PILLAR_TILE = (() => { const c = mkCanvas(32, 128), g = c.getContext('2d'); g.fillStyle = '#f2f2f0'; g.fillRect(0, 0, 32, 128); g.strokeStyle = 'rgba(120,120,120,.35)'; for (let y = 0; y < 104; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(32, y); g.stroke(); } g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 104); g.stroke(); g.fillStyle = '#5c5d5f'; g.fillRect(0, 104, 32, 24); return canvasTex(c, { rep: true }); })();
+const PILLAR_BRICK = (() => { const c = mkCanvas(32, 128), g = c.getContext('2d'); g.fillStyle = '#d9cbb8'; g.fillRect(0, 0, 32, 128); for (let y = 0; y < 128; y += 6) for (let x = (y / 6) % 2 ? -6 : 0; x < 32; x += 12) { g.fillStyle = ['#a65a40', '#b3654a', '#9b5039'][((x + y) / 6 | 0) % 3]; g.fillRect(x + 1, y + 1, 11, 5); } return canvasTex(c, { rep: true }); })();
 // 建築立面：一格 = 一個開間 (4 公尺) × 一層樓 (3.2 公尺)；最上面 8px 是樓板帶，也拿來當屋頂顏色
 function facadeStyle(style) {
   const S = 128, c = mkCanvas(S, S), e = mkCanvas(S, S), g = c.getContext('2d'), ge = e.getContext('2d'), r = rng(hashStr(style));
@@ -763,6 +819,7 @@ function mergeStatic(root) {
   root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), geos = [], kill = [];
   root.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible) return;
+    for (let q = o; q && q !== root; q = q.parent) if (q.userData.keep) return;   // 會個別動的零件 (例如雷達) 不合併
     const m = o.material; if (Array.isArray(m) || m.map || m.transparent || !m.color || m.vertexColors || (m.emissive && m.emissiveIntensity > 0 && m.emissive.getHex())) return;
     let g = o.geometry.clone(); g.applyMatrix4(inv.clone().multiply(o.matrixWorld)); if (g.index) g = g.toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('uv1');
     const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = m.color.r; a[k * 3 + 1] = m.color.g; a[k * 3 + 2] = m.color.b; }
@@ -790,12 +847,12 @@ function flatRect(x0, z0, x1, z1, y, mat, ru = 1, rv = 1) {
 function worldOf(c, lx, lz) { return [c.front[0] + c.fz * lx + c.fx * lz, c.front[1] - c.fx * lx + c.fz * lz]; }
 const COLL = [], COLLB = [];   // 撞牆用：店面 (一樓) 與整棟建築
 function addColl(list, pts) { const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]); list.push({ x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }); }
-const INST = { pillar: [], ac: [], tank: [], lamp: [], tree: [], scooter: [] };
-function instPush(list, x, y, z, ry = 0, s = [1, 1, 1]) { list.push({ x, y, z, ry, s }); }
+const INST = { pillar: [], pillarR: [], pillarT: [], pillarB: [], ac: [], tank: [], lamp: [], tree: [], scooter: [] };
+function instPush(list, x, y, z, ry = 0, s = [1, 1, 1], c = null) { list.push({ x, y, z, ry, s, c }); }
 function buildInstanced(geo, mat, list, shadow = false) {
   if (!list.length) return null;
   const m = new THREE.InstancedMesh(geo, mat, list.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
-  list.forEach((o, i) => { Q.setFromEuler(E.set(0, o.ry, 0)); M4.compose(V.set(o.x, o.y, o.z), Q, S.set(...o.s)); m.setMatrixAt(i, M4); });
+  const C = new THREE.Color(); list.forEach((o, i) => { Q.setFromEuler(E.set(0, o.ry, 0)); M4.compose(V.set(o.x, o.y, o.z), Q, S.set(...o.s)); m.setMatrixAt(i, M4); if (o.c) m.setColorAt(i, C.set(o.c)); });
   m.castShadow = shadow; m.receiveShadow = true; city.add(m); return m;
 }
 
@@ -1018,7 +1075,7 @@ function sigLimit(v) {
 /* ---------------- 建築的立體細節：鐵窗、冷氣、女兒牆、頂樓加蓋、天線 ----------------
    每棟樓算好以後依所在的街 (回字型的四邊與港區) 合成網格：鐵窗一種材質 (鏤空的欄杆貼圖)、其他細節一種 (頂點顏色)，
    一條街只多 2 個 draw call，看不到的那幾條街整個被視錐剔除 */
-const DET = { cage: {}, solid: {}, sign: {} };
+const DET = { cage: {}, solid: {}, sign: {}, floor: {}, poster: {} };
 // 樓上的直式小招牌 (補習班、牙醫…都是通用名稱，不是真的店)：10 種畫在同一張貼圖上
 const UPSIGNS = [['英數補習班', '#1f5fa8'], ['牙醫診所', '#2b8a57'], ['美髮', '#b0306a'], ['小兒科', '#d07a12'], ['中醫', '#7a2e2e'], ['鋼琴教室', '#5b3f8c'], ['旅社', '#a8322b'], ['眼科', '#13707a'], ['麻將', '#3b6b2e'], ['卡拉OK', '#c0392b']];
 const UPSIGN_TEX = (() => {
@@ -1042,7 +1099,7 @@ const DET_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 function detBox(list, c, w, h, d, lx, y, lz, hex, ry = 0) {   // 店的局部座標 (lx 沿著立面、lz 往馬路為正) 放一個方塊
   const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(lx, y, lz); g.rotateY(c.rotY); g.translate(c.front[0], 0, c.front[1]);
   const col = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = col.r; a[k * 3 + 1] = col.g; a[k * 3 + 2] = col.b; }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); list.push(g);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); list.push(g.toNonIndexed());   // 全部轉成非索引，才能和其他形狀 (多面體沒有索引) 合在一起
 }
 function storeDetails(c, style, w, H, h0, tint) {
   const key = c.u != null ? 4 : c.side, cage = (DET.cage[key] ||= []), solid = (DET.solid[key] ||= []), r = rng(h0 ^ 0x5bd1e995), wb = w - 0.12, nF = Math.round((H - 3.6) / 3.2);
@@ -1051,10 +1108,10 @@ function storeDetails(c, style, w, H, h0, tint) {
   const WIN = { tile: [[1.535, 2.3, 1.55, 1.75]], brick: [[1.03, 1.45, 1.55, 1.55], [2.84, 1.45, 1.55, 1.55]] }[style];
   if (WIN) for (let f = 0; f < nF; f++) for (let b = 0; b < nb; b++) for (const [cx, ww, cy, hh] of WIN) {
     if (r() < 0.42) continue;
-    const top = 3.6 + (f + 1) * 3.2; detBox(cage, c, ww, hh, 0.34, x0 + b * 4 + cx, top - cy, 0.17, cageCol);
-    if (style === 'brick' && r() < 0.35) detBox(solid, c, 0.72, 0.46, 0.5, x0 + b * 4 + cx + (r() < 0.5 ? -0.2 : 0.2), top - cy - hh / 2 - 0.4, 0.25, '#eeeeea');   // 窗型冷氣
+    const top = 3.6 + (f + 1) * 3.2, y0 = Math.max(top - cy - hh / 2, 4.75), y1 = top - cy + hh / 2; detBox(cage, c, ww, y1 - y0, 0.34, x0 + b * 4 + cx, (y0 + y1) / 2, 0.17, cageCol);   // 鐵窗的下緣不壓到一樓招牌 (最高 4.62 公尺)
+    if (style === 'brick' && f > 0 && r() < 0.35) detBox(solid, c, 0.72, 0.46, 0.5, x0 + b * 4 + cx + (r() < 0.5 ? -0.2 : 0.2), top - cy - hh / 2 - 0.4, 0.25, '#eeeeea');   // 窗型冷氣
   }
-  if (style === 'mosaic' || style === 'office' || style === 'balcony') for (let f = 0; f < nF; f++) for (let b = 0; b < nb; b++) if (r() < 0.3) detBox(solid, c, 0.8, 0.55, 0.32, x0 + b * 4 + 3.4, 3.6 + f * 3.2 + 0.5, 0.17, '#f0f0ec');   // 分離式冷氣室外機
+  if (style === 'mosaic' || style === 'office' || style === 'balcony') for (let f = 0; f < nF; f++) for (let b = 0; b < nb; b++) if (r() < 0.3) detBox(solid, c, 0.8, 0.55, 0.32, x0 + b * 4 + 3.4, 3.6 + f * 3.2 + 1.4, 0.17, '#f0f0ec');   // 分離式冷氣室外機 (樓層中間，不壓到一樓招牌)
   if (style === 'balcony') for (let f = 0; f < nF; f++) detBox(solid, c, wb - 0.2, 0.12, 0.9, 0, 3.6 + f * 3.2 + 0.06, 0.45, '#d8d2c6');   // 陽台樓板
   // 女兒牆 (玻璃帷幕的大樓沒有)
   if (style !== 'glass') {
@@ -1081,11 +1138,53 @@ function storeDetails(c, style, w, H, h0, tint) {
 // 一樓店面的替身：每家店玻璃後面 3 公分放一片一樣貼圖的面，依街合成一個網格。近的時候被真正的玻璃 (會依漲跌變亮變暗) 蓋住，
 // 遠的時候真正的玻璃隱藏，替身還在，一樓不會突然變空
 const PROXY = {}, PROXY_MAT = new THREE.MeshLambertMaterial({ map: TX.shop, emissiveMap: TX.shopE, emissive: 0xfff1d0, emissiveIntensity: 0.4 });
-function groundProxy(c, w) {
-  const g = planeUV(w - 0.12, 3.6, (w - 0.12) / 4, 1); g.translate(0, 1.8, -L.arc - 0.03); g.rotateY(c.rotY); g.translate(c.front[0], 0, c.front[1]);
+function groundProxy(c, w, sk) {
+  const g = shopUV(new THREE.PlaneGeometry(w - 0.12, 3.6), w - 0.12, sk); g.translate(0, 1.8, -L.arc - 0.03); g.rotateY(c.rotY); g.translate(c.front[0], 0, c.front[1]);
   (PROXY[c.u != null ? 4 : c.side] ||= []).push(g);
 }
+// 騎樓：每家店的地磚 (花樣與高度不同，像台灣騎樓的高低差)、柱子上的海報、門口的擺設 (盆栽、立牌、飲料冰箱、桌椅、水果箱)
+function arcadeDetails(c, w, h0, sk, np, pst) {
+  const key = c.u != null ? 4 : c.side, r = rng(h0 ^ 0x2f6b1d), solid = (DET.solid[key] ||= []);
+  { // 地磚：薄薄一塊方塊，頂面用花樣、側面用水泥
+    const fh = 0.045 + (h0 % 4) * 0.015, row = (h0 >>> 3) % 4, b = new THREE.BoxGeometry(w - 0.02, fh, L.arc), uv = b.attributes.uv;
+    for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / 4), top = f === 2, rr = top ? row : 4, u = uv.getX(i), v = uv.getY(i); uv.setXY(i, top ? u * w / 2 : u, (4 - rr + 0.02 + v * 0.96) / 5); }
+    b.translate(0, fh / 2, -L.arc / 2); b.rotateY(c.rotY); b.translate(c.front[0], 0, c.front[1]); (DET.floor[key] ||= []).push(b);
+  }
+  if (pst !== 'pillarR' && pst !== 'pillarB') for (let i = 0; i < np; i++) if (r() < 0.28) {   // 海報貼在柱子朝馬路的那一面
+    const k = Math.floor(r() * POSTERS.length), g = new THREE.PlaneGeometry(0.36, 0.54), uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setX(j, (k + uv.getX(j)) / POSTERS.length);
+    g.translate(-w / 2 + 0.3 + i * (w - 0.6) / (np - 1), 1.55, -0.28 + 0.245); g.rotateY(c.rotY); g.translate(c.front[0], 0, c.front[1]); (DET.poster[key] ||= []).push(g);
+  }
+  const kind = SHOP_KINDS[sk], zIn = -L.arc + 0.45;
+  const put = (geo, lx, y, lz, hex, ry = 0, coll = 0) => {
+    geo.rotateY(ry); geo.translate(lx, y, lz); geo.rotateY(c.rotY); geo.translate(c.front[0], 0, c.front[1]);
+    const col = new THREE.Color(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let k2 = 0; k2 < n; k2++) { a[k2 * 3] = col.r; a[k2 * 3 + 1] = col.g; a[k2 * 3 + 2] = col.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); solid.push(geo.index ? geo.toNonIndexed() : geo);
+    if (coll) { const [x, z] = worldOf(c, lx, lz); COLL.push({ x0: x - coll, x1: x + coll, z0: z - coll, z1: z + coll }); }
+  };
+  const box = (bw, bh, bd) => new THREE.BoxGeometry(bw, bh, bd), cyl = (r0, r1, h, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n);
+  const slots = [-w / 2 + 1.1, w / 2 - 1.1];
+  for (const lx of slots) {
+    const t = r(); if (t < 0.35) continue;
+    if (kind === 'cafe' && t < 0.75) {   // 桌子與塑膠椅
+      put(cyl(0.38, 0.38, 0.04, 14), lx, 0.72, zIn + 0.6, '#e8e2d6'); put(cyl(0.05, 0.05, 0.7), lx, 0.35, zIn + 0.6, '#777b80');
+      for (const [dx, dz] of [[-0.55, 0], [0.55, 0], [0, 0.55]]) { put(cyl(0.17, 0.15, 0.42, 10), lx + dx, 0.21, zIn + 0.6 + dz, pick(['#d9342b', '#2f6fd6', '#f2b632'], Math.floor(r() * 9))); }
+      const [x, z] = worldOf(c, lx, zIn + 0.6); COLL.push({ x0: x - 0.6, x1: x + 0.6, z0: z - 0.6, z1: z + 0.6 });
+    } else if (kind === 'mart' && t < 0.7) {   // 飲料冰箱
+      put(box(0.7, 1.7, 0.6), lx, 0.85, zIn + 0.05, '#f4f6f7', 0, 0.45); put(box(0.56, 1.3, 0.02), lx, 0.95, zIn + 0.36, '#3c5a6e');
+      for (let y = 0.45; y < 1.5; y += 0.26) put(box(0.5, 0.05, 0.01), lx, y, zIn + 0.375, pick(['#e74c3c', '#2ecc71', '#f1c40f', '#3498db'], Math.floor(y * 10)));
+    } else if (/水果/.test(c.name || '') || (kind === 'half' && t < 0.6)) {   // 箱子 (水果行放水果)
+      for (let k2 = 0; k2 < 3; k2++) { put(box(0.6, 0.32, 0.45), lx - 0.65 + k2 * 0.65, 0.16, zIn + 0.1, '#a47a4a', 0, 0); if (/水果/.test(c.name || '')) for (let m = 0; m < 6; m++) put(new THREE.SphereGeometry(0.07, 6, 5), lx - 0.85 + k2 * 0.65 + (m % 3) * 0.18, 0.36, zIn + (m < 3 ? 0 : 0.18), pick(['#e8452c', '#f39c12', '#f7dc3b', '#7bc043'], k2 + m)); }
+      const [x, z] = worldOf(c, lx, zIn + 0.1); COLL.push({ x0: x - 1, x1: x + 1, z0: z - 1, z1: z + 1 });
+    } else if (t < 0.7) {   // 盆栽
+      put(cyl(0.24, 0.18, 0.42, 10), lx, 0.21, zIn, pick(['#b5653e', '#7d8a92', '#e8e2d6'], Math.floor(r() * 9)), 0, 0.3); put(new THREE.IcosahedronGeometry(0.42, 0), lx, 0.78, zIn, pick(['#3f7d3a', '#4f8f45', '#2f6a33'], Math.floor(r() * 9)));
+    } else {   // A 字立牌
+      const col = pick(['#2f3a33', '#f4f1e6', '#c8261e'], Math.floor(r() * 9)), g1 = box(0.6, 0.9, 0.04); g1.rotateX(0.22); put(g1, lx, 0.45, zIn + 0.85, col); const g2 = box(0.6, 0.9, 0.04); g2.rotateX(-0.22); put(g2, lx, 0.45, zIn + 0.6, col, 0, 0.35);
+    }
+  }
+}
 function buildDetails() {
+  for (const list of Object.values(DET.floor)) { const m = new THREE.Mesh(mergeGeometries(list), FLOOR_MAT); m.receiveShadow = true; city.add(m); }
+  for (const list of Object.values(DET.poster)) { const m = new THREE.Mesh(mergeGeometries(list), POSTER_MAT); city.add(m); }
   for (const list of Object.values(PROXY)) { const m = new THREE.Mesh(mergeGeometries(list), PROXY_MAT); m.receiveShadow = true; city.add(m); }
   for (const [kind, mat] of [['cage', CAGE_MAT], ['solid', DET_MAT], ['sign', UPSIGN_MAT]]) for (const list of Object.values(DET[kind])) {
     if (!list.length) continue;
@@ -1149,8 +1248,9 @@ function buildStore(c) {
   const fac = { emissiveIntensity: 0, color: tint.clone() };   // 樓的亮度與顏色 (lightStore 寫進 instance 屬性)
   storeDetails(c, style, w, H, h0, tint);
   const bodyI = bodyInstance(style, c, w - 0.12, H - 3.6, L.dep, 3.6 + (H - 3.6) / 2, tint);   // 樓的本體：同一種外觀的樓用 InstancedMesh 一次畫完 (見 buildBodies)
+  const sk = SHOP_KINDS.indexOf(shopKind(c, h0));   // 一樓的店面樣子
   const glass = new THREE.MeshLambertMaterial({ map: TX.shop, emissiveMap: TX.shopE, emissive: 0xfff1d0, emissiveIntensity: 0.4 });
-  const gp = new THREE.Mesh(planeUV(w - 0.12, 3.6, (w - 0.12) / 4, 1), glass); gp.position.set(0, 1.8, -L.arc); det.add(gp);
+  const gp = new THREE.Mesh(shopUV(new THREE.PlaneGeometry(w - 0.12, 3.6), w - 0.12, sk), glass); gp.position.set(0, 1.8, -L.arc); det.add(gp);
   const bg = c.filler ? pick(SIGN_BG.fill, h0) : pick(SIGN_BG[c.d] || SIGN_BG.life, h0);
   const ft = fasciaTex(c, bg), fasM = new THREE.MeshLambertMaterial({ map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: 0.2 });
   const fas = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.5, 0.95), fasM); fas.position.set(0, 4.15, 0.07); det.add(fas);
@@ -1185,7 +1285,7 @@ function buildStore(c) {
   // 鐵捲門 (大跌時拉下一半) 與彩帶氣球 (大漲時)
   const shut = new THREE.Mesh(planeUV(w - 0.3, 1.75, (w - 0.3) / 1.2, 1.75 / 1.2), MAT.shutter); shut.position.set(0, 2.72, -L.arc + 0.06); shut.visible = false; detS.add(shut);
   const fx = new THREE.Group(); fx.visible = false; detS.add(fx);
-  groundProxy(c, w);
+  groundProxy(c, w, sk);
   if (!c.filler) {
     const n = Math.max(4, Math.floor((w - 0.6) / 0.62)), pos = [], col = [], cols = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa'].map(h => new THREE.Color(h));
     for (let i = 0; i < n; i++) {
@@ -1201,7 +1301,10 @@ function buildStore(c) {
   }
   // 騎樓柱子、屋頂水塔與冷氣、門口店長
   const np = Math.max(2, Math.ceil(w / 4.3) + 1);
-  for (let i = 0; i < np; i++) { const [x, z] = worldOf(c, -w / 2 + 0.3 + i * (w - 0.6) / (np - 1), -0.28); instPush(INST.pillar, x, 1.8, z, c.rotY); }
+  // 騎樓柱子：每家店一種 (方柱、圓柱、磁磚柱、紅磚柱)，顏色也不同
+  const pst = pick(['pillar', 'pillar', 'pillarR', 'pillarT', 'pillarT', 'pillarB'], h0 >>> 9), pcol = pick(['#e6dfd1', '#d7d9d6', '#efe6d2', '#d3dccf', '#e3d2c3', '#c9ccd1', '#f2ede4'], h0 >>> 12);
+  for (let i = 0; i < np; i++) { const [x, z] = worldOf(c, -w / 2 + 0.3 + i * (w - 0.6) / (np - 1), -0.28); instPush(INST[pst], x, 1.8, z, c.rotY, [1, 1, 1], pst === 'pillarB' ? null : pcol); }
+  arcadeDetails(c, w, h0, sk, np, pst);
   const r = rng(h0);
   if (r() < 0.75) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 3), -L.dep * (0.45 + r() * 0.3)); instPush(INST.tank, x, H + 1.1, z); }
   for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 2), -2 - r() * (L.dep - 4)); instPush(INST.ac, x, H + 0.35, z, c.rotY); }
@@ -1434,10 +1537,12 @@ const RUNWAY_LIGHT = new THREE.MeshBasicMaterial({ color: 0x8fa9ff, toneMapped: 
   const cw = new THREE.MeshLambertMaterial({ map: curtain, emissive: 0x24445e, emissiveIntensity: 0.25 }), TW = tx1 - tx0, TD = tz1 - tz0;
   const term = new THREE.Mesh(new THREE.BoxGeometry(TW, 7.5, TD), cw); term.position.set((tx0 + tx1) / 2, 3.5 + 3.75, (tz0 + tz1) / 2); term.castShadow = term.receiveShadow = true; city.add(term);
   { const uv = term.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / 4), w = f < 2 ? TD : TW; uv.setXY(i, uv.getX(i) * w / 4, uv.getY(i) * 7.5 / 3.75); } }
-  const base = new THREE.Mesh(new THREE.BoxGeometry(TW + 0.4, 3.5, TD + 0.4), new THREE.MeshLambertMaterial({ color: 0xcfc8bb })); base.position.set((tx0 + tx1) / 2, 1.75, (tz0 + tz1) / 2); base.castShadow = base.receiveShadow = true; city.add(base);
-  const roofM = new THREE.Mesh(new THREE.BoxGeometry(TW + 6, 0.7, TD + 9), MAT.white); roofM.position.set((tx0 + tx1) / 2, 11.4, (tz0 + tz1) / 2); roofM.castShadow = true; city.add(roofM);
-  const roofTop = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, TW + 4, 24, 1, false, 0, Math.PI), MAT.white); roofTop.scale.set(1, 1.6, (TD + 6) / 2); roofTop.rotation.z = Math.PI / 2; roofTop.position.set((tx0 + tx1) / 2, 11.7, (tz0 + tz1) / 2); city.add(roofTop);   // 弧形屋頂
-  for (let x = tx0 - 2; x <= tx1 + 2.01; x += (TW + 4) / 6) for (const z of [tz0 - 3.6, tz1 + 3.6]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 11, 8), MAT.white); c.position.set(x, 5.5, z); city.add(c); }   // 出挑屋頂的柱子
+  const termG = new THREE.Group(); city.add(termG);   // 航廈的基座、屋頂、柱子合成一個網格
+  const base = new THREE.Mesh(new THREE.BoxGeometry(TW + 0.4, 3.5, TD + 0.4), new THREE.MeshLambertMaterial({ color: 0xcfc8bb })); base.position.set((tx0 + tx1) / 2, 1.75, (tz0 + tz1) / 2); base.castShadow = base.receiveShadow = true; termG.add(base);
+  const roofM = new THREE.Mesh(new THREE.BoxGeometry(TW + 6, 0.7, TD + 9), MAT.white); roofM.position.set((tx0 + tx1) / 2, 11.4, (tz0 + tz1) / 2); roofM.castShadow = true; termG.add(roofM);
+  const roofTop = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, TW + 4, 24, 1, false, 0, Math.PI), MAT.white); roofTop.scale.set(1, 1.6, (TD + 6) / 2); roofTop.rotation.z = Math.PI / 2; roofTop.position.set((tx0 + tx1) / 2, 11.7, (tz0 + tz1) / 2); termG.add(roofTop);   // 弧形屋頂
+  for (let x = tx0 - 2; x <= tx1 + 2.01; x += (TW + 4) / 6) for (const z of [tz0 - 3.6, tz1 + 3.6]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 11, 8), MAT.white); c.position.set(x, 5.5, z); termG.add(c); }   // 出挑屋頂的柱子
+  mergeStatic(termG);
   for (const xs of [U(SPUR.airU + 10), U(SPUR.airU + 36)]) {   // 空橋：從航廈伸到飛機左前方的機門
     const bx = xs - 2.4, z0b = tz1, z1b = -R + 35.2, len = z1b - z0b, br = new THREE.Group();
     const tube = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.7, len), new THREE.MeshLambertMaterial({ color: 0xc4cad0 })); tube.position.set(0, 4.6, len / 2); br.add(tube);
@@ -1457,10 +1562,10 @@ const RUNWAY_LIGHT = new THREE.MeshBasicMaterial({ color: 0x8fa9ff, toneMapped: 
     const deck = new THREE.Mesh(new THREE.CylinderGeometry(3.9, 3.0, 1.2, 12), MAT.white); deck.position.y = 25.4; tw.add(deck);
     for (let k = 0; k < 4; k++) { const band = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 1.36, 0.25, 12), MAT.metal); band.position.y = 6 + k * 5; tw.add(band); }
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 5, 6), MAT.metal); mast.position.set(1.5, 33, 0); tw.add(mast);
-    const radar = new THREE.Group(); radar.position.y = 31.2; tw.add(radar); PORT.radar = radar;   // 會轉的雷達
+    const radar = new THREE.Group(); radar.position.y = 31.2; radar.userData.keep = true; tw.add(radar); PORT.radar = radar;   // 會轉的雷達 (不合併)
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.2, 8), MAT.metal); post.position.y = 0.6; radar.add(post);
     const dish = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.7, 0.25), MAT.white); dish.position.y = 1.35; radar.add(dish); }
-  tw.position.set(twx, 0, twz); tw.traverse(o => { if (o.isMesh) o.castShadow = true; }); city.add(tw);
+  tw.position.set(twx, 0, twz); tw.traverse(o => { if (o.isMesh) o.castShadow = true; }); city.add(mergeStatic(tw));
   { // 停機坪的行李拖車與牽引車
     const cart = new THREE.Group(), C = hex => new THREE.MeshLambertMaterial({ color: hex });
     const tug = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 2.4), C(0xf2b632)); tug.position.set(0, 0.85, 0); cart.add(tug);
@@ -1600,13 +1705,14 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   for (const [lx, lz, sc] of [[-3, 2, 1], [-2.2, 3.1, 0.8], [3.4, -2, 1.1], [4.2, -0.8, 0.7], [1, 4.4, 0.9]]) { const lf = new THREE.Mesh(new THREE.CircleGeometry(0.55 * sc, 12, 0.4, Math.PI * 1.8), leafM); lf.rotation.x = -Math.PI / 2; lf.position.set(lx, 0.11, lz); pond.add(lf); }
   PARK.pond = { x: cx, z: pondZ, rx: pr[0], rz: pr[1] };
   for (const [fx, fz] of [[0.95, 0.45], [0.7, 0.8], [0.35, 0.97]]) COLL.push({ x0: cx - pr[0] * fx, x1: cx + pr[0] * fx, z0: pondZ - pr[1] * fz, z1: pondZ + pr[1] * fz });   // 用三個方塊近似橢圓的撞牆範圍
-  // 涼亭 (紅柱、四角屋頂)
+  // 涼亭 (紅柱、四角屋頂)：零件放在 pavG，公園蓋好後合成一個網格
+  const pavG = new THREE.Group(); city.add(pavG);
   const pvx = PK.x0 + W * 0.24, pvz = PK.z0 + D * 0.3, red = new THREE.MeshLambertMaterial({ color: 0xa8322b }), roofM = new THREE.MeshLambertMaterial({ color: 0x2f5e46 });
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 3, 8), red); pl.position.set(pvx + sx * 2, 1.5, pvz + sz * 2); pl.castShadow = true; city.add(pl); COLL.push({ x0: pvx + sx * 2 - 0.2, x1: pvx + sx * 2 + 0.2, z0: pvz + sz * 2 - 0.2, z1: pvz + sz * 2 + 0.2 }); }
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.1, 1.9, 4, 1), roofM); roof.rotation.y = Math.PI / 4; roof.position.set(pvx, 3.9, pvz); roof.castShadow = true; city.add(roof);
-  const eave = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 5.2), red); eave.position.set(pvx, 3.05, pvz); city.add(eave);
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(5, 0.18, 5), MAT.curb); floor.position.set(pvx, 0.09, pvz); floor.receiveShadow = true; city.add(floor);
-  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.75, 14), MAT.curb); tbl.position.set(pvx, 0.45, pvz); city.add(tbl); COLL.push({ x0: pvx - 0.6, x1: pvx + 0.6, z0: pvz - 0.6, z1: pvz + 0.6 });
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 3, 8), red); pl.position.set(pvx + sx * 2, 1.5, pvz + sz * 2); pl.castShadow = true; pavG.add(pl); COLL.push({ x0: pvx + sx * 2 - 0.2, x1: pvx + sx * 2 + 0.2, z0: pvz + sz * 2 - 0.2, z1: pvz + sz * 2 + 0.2 }); }
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.1, 1.9, 4, 1), roofM); roof.rotation.y = Math.PI / 4; roof.position.set(pvx, 3.9, pvz); roof.castShadow = true; pavG.add(roof);
+  const eave = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 5.2), red); eave.position.set(pvx, 3.05, pvz); pavG.add(eave);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(5, 0.18, 5), MAT.curb); floor.position.set(pvx, 0.09, pvz); floor.receiveShadow = true; pavG.add(floor);
+  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.75, 14), MAT.curb); tbl.position.set(pvx, 0.45, pvz); pavG.add(tbl); COLL.push({ x0: pvx - 0.6, x1: pvx + 0.6, z0: pvz - 0.6, z1: pvz + 0.6 });
   // 長椅 (木頭座板加椅背) 與樹籬：合成一個網格
   const parts = [], colr = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.toNonIndexed(); };
   const boxP = (w, h, d, x, yy, z, ry, hex) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, yy, z); parts.push(colr(g, hex)); };
@@ -1651,7 +1757,7 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
     for (let k = 0; k < n; k++) { const a = (k + 0.5) / n * Math.PI * 2; edge(2 * Math.PI * rad / n + 0.05, 0.28, 0.22, x + Math.cos(a) * rad, 0.14, z + Math.sin(a) * rad, -a + Math.PI / 2, ec); }
     const top = new THREE.Mesh(new THREE.CircleGeometry(rad, 28), FMAT[palK]); top.rotation.x = -Math.PI / 2; top.position.set(x, 0.24, z); top.receiveShadow = true; city.add(top);
     sprinkle((px, pz) => Math.hypot(px - x, pz - z) < rad - 0.2, Math.PI * rad * rad, PAL[palK], x - rad, x + rad, z - rad, z + rad); BEDS.push({ x0: x - rad - 0.5, x1: x + rad + 0.5, z0: z - rad - 0.5, z1: z + rad + 0.5 });
-    if (rad > 2) { const p0 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.1, 8), MAT.curb); p0.position.set(x, 0.75, z); city.add(p0); }   // 中間的小石柱
+    if (rad > 2) { const p0 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.1, 8), MAT.curb); p0.position.set(x, 0.75, z); pavG.add(p0); }   // 中間的小石柱
   };
   // 中間步道兩側的長花圃、外圈步道四個內角的圓形花圃、入口告示牌旁、榕樹下的半圈
   for (const sx of [-1, 1]) rectBed(cx + sx * (pw / 2 + 0.7), pondZ + 10.5, cx + sx * (pw / 2 + 2.6), b1 - 3, sx < 0 ? 'warm' : 'pink', false);
@@ -1695,6 +1801,7 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   for (let k = 0; k < 400 && n < 34; k++) { const x = PK.x0 + 1.8 + r() * (W - 3.6), z = PK.z0 + 1.8 + r() * (D - 3.6); if (bad(x, z)) continue; const sc = 1 + r() * 0.6; instPush(INST.tree, x, 0, z, r() * 6, [sc, sc, sc]); COLL.push({ x0: x - 0.22, x1: x + 0.22, z0: z - 0.22, z1: z + 0.22 }); n++; }
   const bx = PK.x0 + W * 0.74, bz = PK.z0 + D * 0.66; instPush(INST.tree, bx, 0, bz, 0, [2.6, 2.4, 2.6]); COLL.push({ x0: bx - 0.45, x1: bx + 0.45, z0: bz - 0.45, z1: bz + 0.45 });
   PARK.banyan = { x: bx, z: bz };
+  mergeStatic(pavG);
   for (let t = 0; t < 1; t += 0.25) { instPush(INST.lamp, a0 + pw + 0.3, 0, b0 + (b1 - b0) * (t + 0.125), Math.PI / 2); instPush(INST.lamp, a1 - pw - 0.3, 0, b0 + (b1 - b0) * (t + 0.125), -Math.PI / 2); }
   // 入口牌樓與公園告示牌
   for (const sx of [-1, 1]) arch(sx * 11.9, PK.z1 - 0.4, 1, 0, 4.6, 'ETF 廣場', '市民公園', '#2f6b3a');
@@ -1719,7 +1826,10 @@ for (let s = 4; s < LAY.P; s += 17) for (const sg of [1, -1]) {
 }
 for (let u = 22; u < SPUR.len; u += 18) for (const sg of [1, -1]) { const q = spurPt(u, sg * (L.road + 0.55)); instPush(INST.lamp, q.x, 0, q.z, Math.atan2(0, sg)); }   // 港區大道的路燈
 {
-  buildInstanced(new THREE.BoxGeometry(0.46, 3.6, 0.46), MAT.pillar, INST.pillar, true);
+  buildInstanced(new THREE.BoxGeometry(0.46, 3.6, 0.46), new THREE.MeshLambertMaterial({ color: 0xffffff }), INST.pillar, true);
+  buildInstanced(new THREE.CylinderGeometry(0.26, 0.26, 3.6, 14), new THREE.MeshLambertMaterial({ color: 0xffffff }), INST.pillarR, true);
+  { const g = new THREE.BoxGeometry(0.48, 3.6, 0.48), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 1); buildInstanced(g, new THREE.MeshLambertMaterial({ map: PILLAR_TILE }), INST.pillarT, true); }
+  buildInstanced(new THREE.BoxGeometry(0.5, 3.6, 0.5), new THREE.MeshLambertMaterial({ map: PILLAR_BRICK }), INST.pillarB, true);
   buildInstanced(new THREE.CylinderGeometry(0.75, 0.75, 1.5, 12), MAT.tank, INST.tank, true);
   buildInstanced(new THREE.BoxGeometry(0.9, 0.7, 0.6), MAT.white, INST.ac, false);
   const pole = new THREE.CylinderGeometry(0.07, 0.09, 6, 6); pole.translate(0, 3, 0);
