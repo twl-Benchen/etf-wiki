@@ -719,8 +719,11 @@ function finishReplay(skipped) {
 __API_PART__
 /* ---------- settings ---------- */
 const setBtn = $('setBtn'), setPanel = $('settings');
-function toggleSettings(open) { setPanel.hidden = !open; setBtn.setAttribute('aria-expanded', String(open)); }
+function toggleSettings(open) { setPanel.hidden = !open; setBtn.setAttribute('aria-expanded', String(open)); if (open) setPanel.scrollTop = 0; }
 setBtn.addEventListener('click', () => toggleSettings(setPanel.hidden));
+$('setClose').addEventListener('click', () => { toggleSettings(false); setBtn.focus(); });
+// 點城市畫面 (設定面板外面) 也會收起設定
+$('stage').addEventListener('pointerdown', () => { if (!setPanel.hidden) toggleSettings(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { toggleSettings(false); closeCard(); toggleMap(false); closeTalk(); toggleQuests(false); } });
 if (!REAL) $('scn-real').hidden = true;
 document.querySelectorAll('[data-scn]').forEach(bt => bt.addEventListener('click', () => applyScenario(bt.dataset.scn)));
