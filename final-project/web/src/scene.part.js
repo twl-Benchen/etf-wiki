@@ -1478,21 +1478,31 @@ function setupMinis(gl) {
     ch.holder.visible = false; ch.who = null; play(ch, 'Idle_Loop', 0);
     (i < nW ? ASSET.pool.walk : ASSET.pool.keep).push(ch);
   }
-  // 行駛中的機車：騎士換成 Q 版小人 (坐姿，戴安全帽)
+  // 行駛中的機車：騎士換成 Q 版小人。屁股坐在座墊上 (腿的關節對齊座墊)，腳往前下方踩在踏板，手往前握龍頭；姿勢只算一次 (不播動畫)
   let k = 0;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
   for (const v of CARS) {
     if (v.kind !== 'scooter') continue;
     v.g.children.slice(v.g.userData.riderFrom).forEach(o => { o.visible = false; });
     const r = makeCharacter({ model: MINI_MODELS[(k++ * 3 + 1) % MINI_MODELS.length] }); scene.remove(r.holder); v.g.add(r.holder);
-    r.holder.position.set(0, 0.38, -0.32); r.holder.scale.setScalar(0.85); play(r, 'sit', 0); r.mixer.update(0.5); v.g.updateMatrixWorld(true);
-    let hm = null; r.m.traverse(o => { if (o.isSkinnedMesh && /head/i.test(o.name)) hm = o; });
-    const hb = measure(hm || r.m), c = hb.getCenter(new THREE.Vector3()), sz = hb.getSize(new THREE.Vector3()); v.g.worldToLocal(c);
-    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshLambertMaterial({ color: [0xfafafa, 0xe53935, 0x1e88e5, 0xfdd835][k % 4] }));
-    helm.scale.set(sz.x * 1.12, sz.y * 1.0, sz.z * 1.12); helm.position.set(c.x, c.y - sz.y * 0.05, c.z); helm.castShadow = true; v.g.add(helm);
+    r.holder.position.set(0, 0, 0); r.holder.scale.setScalar(0.88); play(r, 'Ride', 0); r.mixer.update(0.5);
+    v.g.updateMatrixWorld(true);
+    const hip = r.bones['leg-left'].getWorldPosition(new THREE.Vector3()).add(r.bones['leg-right'].getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5); v.g.worldToLocal(hip);
+    r.holder.position.set(-hip.x, 0.86 - hip.y, -0.2 - hip.z);   // 腿的關節放在座墊前半 (座墊頂面約 0.83)
+    v.g.updateMatrixWorld(true);
+    if (r.bones.torso) { r.bones.torso.rotation.x += 0.22; r.bones.torso.updateMatrixWorld(true); }   // 上身微微前傾
+    for (const [b, x] of [['leg-left', 0.12], ['leg-right', -0.12]]) if (r.bones[b]) aimLimb(r.bones[b], v.g.localToWorld(V(x, 0.3, 0.2)));
+    for (const [b, x] of [['arm-left', 0.3], ['arm-right', -0.3]]) if (r.bones[b]) aimLimb(r.bones[b], v.g.localToWorld(V(x, 1.13, 0.46)), V(Math.sign(x), 0, 0));   // 手臂的模型是 T 字型 (朝左右兩側)
   }
 }
 // 角色動畫：依速度切換站立、走路、慢跑、衝刺；跳起來播跳躍；騎滑板車時手握龍頭
 const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
+function aimLimb(bone, target, axis = new THREE.Vector3(0, -1, 0)) {   // 沒有子骨頭的手腳 (Q 版人物手腳各只有一根骨頭)：把骨頭原本朝下的方向轉到指向目標
+  bone.getWorldPosition(_p); const wq = bone.getWorldQuaternion(new THREE.Quaternion());
+  const cur = axis.clone().applyQuaternion(wq).normalize(), want = target.clone().sub(_p).normalize();
+  const delta = _qa.setFromUnitVectors(cur, want), pq = bone.parent.getWorldQuaternion(_qb).invert();
+  bone.quaternion.copy(pq.multiply(delta.multiply(wq))); bone.updateMatrixWorld(true);
+}
 function aimBone(bone, child, target) {   // 讓骨頭指向目標點 (簡單的反向動力學)
   bone.getWorldPosition(_p); child.getWorldPosition(_q);
   const cur = _q.sub(_p).normalize(), want = target.clone().sub(_p).normalize();
@@ -1503,8 +1513,8 @@ function aimBone(bone, child, target) {   // 讓骨頭指向目標點 (簡單的
 function charUpdate(dt) {
   const P = ASSET.player; if (!P) return;
   let name = 'Idle_Loop', ts = 1;
-  if (ME.y > 0.08) name = 'Jump_Loop';
-  else if (ME.ride) name = 'Ride';
+  if (ME.ride) name = 'Ride';   // 騎車時跳起來也維持握龍頭的姿勢 (不播跳躍動作，手不會張開)
+  else if (ME.y > 0.08) name = 'Jump_Loop';
   else if (ME.speed > 2.6) { name = 'Sprint_Loop'; ts = clamp(ME.speed / 6.5, 0.65, 1.6); }
   else if (ME.speed > 0.3) { name = 'Walk_Loop'; ts = clamp(ME.speed / 1.3, 0.6, 1.8); }
   else if (CARD || CHAT) name = 'Idle_Talking_Loop';
