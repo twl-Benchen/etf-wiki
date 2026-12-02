@@ -292,6 +292,7 @@ const MAT = {
   aptM: new THREE.MeshLambertMaterial({ map: FAC.mosaic.map, emissiveMap: FAC.mosaic.emi, emissive: 0xffe0a0, emissiveIntensity: 0, vertexColors: true }),
   aptK: new THREE.MeshLambertMaterial({ map: FAC.balcony.map, emissiveMap: FAC.balcony.emi, emissive: 0xffe0a0, emissiveIntensity: 0, vertexColors: true }),
   aptO: new THREE.MeshLambertMaterial({ map: FAC.office.map, emissiveMap: FAC.office.emi, emissive: 0xffe0a0, emissiveIntensity: 0, vertexColors: true }),
+  depot: new THREE.MeshLambertMaterial({ map: FAC.metal.map, emissiveMap: FAC.metal.emi, emissive: 0xffe0a0, emissiveIntensity: 0, color: 0xc9d2d6 }),
 };
 const VCOL = new THREE.MeshLambertMaterial({ vertexColors: true });   // 頂點顏色的共用材質 (合成的網格)
 // 把一個物件底下「沒有貼圖、不透明、不發光」的零件合成一個網格 (顏色寫進頂點)：外觀不變，draw call 從零件數變成 1。只用在不會個別動的零件
@@ -332,7 +333,7 @@ function instPush(list, x, y, z, ry = 0, s = [1, 1, 1], c = null) { list.push({ 
 function buildInstanced(geo, mat, list, shadow = false) {
   if (!list.length) return null;
   const m = new THREE.InstancedMesh(geo, mat, list.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
-  const C = new THREE.Color(); list.forEach((o, i) => { Q.setFromEuler(E.set(0, o.ry, 0)); M4.compose(V.set(o.x, o.y, o.z), Q, S.set(...o.s)); m.setMatrixAt(i, M4); if (o.c) m.setColorAt(i, C.set(o.c)); });
+  const C = new THREE.Color(), anyC = list.some(o => o.c); list.forEach((o, i) => { Q.setFromEuler(E.set(0, o.ry, 0)); M4.compose(V.set(o.x, o.y, o.z), Q, S.set(...o.s)); m.setMatrixAt(i, M4); if (anyC) m.setColorAt(i, C.set(o.c || '#ffffff')); });   // 有的有顏色、有的沒有時，沒有的用白色 (不然會是黑的)
   m.castShadow = shadow; m.receiveShadow = true; city.add(m); return m;
 }
 
@@ -396,6 +397,11 @@ function marqueeDraw(m, text, color) {
 }
 
 /* ---------------- 街道：地面、馬路、人行道、騎樓 ---------------- */
+const RUN_Z = -RR + 80;
+/* 貨櫃車的路線：港區大道與北邊的街是同一條直線 (z = -R)，兩端各一棟有大門的建築 (西：都會物流中心，在金融街盡頭的轉角；東：港區貨櫃集散站，在港區大道盡頭)。
+   車開進門裡就看不到，過一陣子再從另一線道開出來，不用處理轉彎 */
+const TRK = { zW: -RR - 2.1, zE: -RR + 2.1, doorW: -(RR + L.shop), doorE: RR + SPUR.len + L.road, inset: 11 };
+const DEPOT_CUT = [[TRK.doorW - 27.5, -(RR + L.shop) - 0.3, TRK.doorW, -(RR - L.cOut) + 0.6]];   // 物流中心的位置：背景的樓在這裡切掉   // 跑道中線 (機場東邊的樓在這條線上留空)
 const SEA_SIDE = 2;   // 北邊是海：港區大道沿著海岸往東延伸
 const SEA_O = L.front + L.dep + 16;   // 海岸線離中心線的距離
 {
@@ -541,7 +547,7 @@ function sigUpdate(dt) {
 }
 // 號誌讓車子能開的最高速度：紅燈、或黃燈時還停得下來，就在停止線前停好 (減速度約 5 m/s²)
 function sigLimit(v) {
-  let lim = Infinity; const front = v.kind === 'car' ? 2.2 : 1.0;
+  let lim = Infinity; const front = v.front ?? (v.kind === 'car' ? 2.2 : 1.0);
   for (const l of STOPL) {
     if (l.dir !== v.dir) continue;
     const dist = modP((l.s - v.s) * v.dir) - front; if (dist < 0 || dist > 45) continue;
@@ -862,6 +868,10 @@ const CONT_COLORS = [0xc0392b, 0x2c6fb7, 0xe0a526, 0x2e8b57, 0x8e44ad, 0xd35400,
   const keep = [[R - 2, -R - L.front - L.dep - 1, R + SPUR.len + 40, -R + L.front + L.dep + 3], [R + L.shop + L.dep + 2, -R, R + SPUR.len + 60, -R + 120]];   // 港區大道與機場
   const box = (x0, z0, x1, z1, h, coll = true, tint) => {
     if (x1 - x0 < 2 || z1 - z0 < 2) return;
+    for (const [a, b, c, d] of DEPOT_CUT) if (x1 > a && x0 < c && z1 > b && z0 < d) {   // 和物流中心重疊：切成最多四塊，太小的不蓋
+      for (const [p0, q0, p1, q1] of [[x0, z0, a, z1], [c, z0, x1, z1], [Math.max(x0, a), z0, Math.min(x1, c), b], [Math.max(x0, a), d, Math.min(x1, c), z1]]) if (p1 - p0 >= 4 && q1 - q0 >= 4) box(p0, q0, p1, q1, h, coll, tint);
+      return;
+    }
     if (keep.some(([a, b, c, d]) => x1 > a && x0 < c && z1 > b && z0 < d)) return;
     if (SEA_SIDE === 2 && z0 < -R - SEA_O + 2) return;   // 不蓋在海上
     const geo = facadeBox(x1 - x0, h, z1 - z0); geo.translate((x0 + x1) / 2, h / 2, (z0 + z1) / 2);
@@ -924,7 +934,12 @@ const CONT_COLORS = [0xc0392b, 0x2c6fb7, 0xe0a526, 0x2e8b57, 0x8e44ad, 0xd35400,
       }
     }
   }
-  for (let z = -R - SEA_O + 6; z < R + 160; ) { const d = 16 + r() * 18; kindNext = pick(['aptO', 'aptM', 'apt'], Math.floor(r() * 300)); box(R + SPUR.len + 75, z, R + SPUR.len + 75 + 18 + r() * 30, z + d - 2, 30 + r() * 60, false); z += d; }   // 機場東邊
+  // 機場東邊一排樓：跑道延長線上 (飛機起降的路線) 留空，兩旁 45 公尺內只蓋 6 到 10 公尺的矮倉庫
+  for (let z = -R - SEA_O + 6; z < R + 160; ) {
+    const d = 16 + r() * 18, z1 = z + d - 2, near = z < RUN_Z && z1 > RUN_Z ? 0 : Math.min(Math.abs(z - RUN_Z), Math.abs(z1 - RUN_Z));   // 這棟到跑道中線的距離
+    if (near > 20) { kindNext = near < 45 ? 'aptO' : pick(['aptO', 'aptM', 'apt'], Math.floor(r() * 300)); box(R + SPUR.len + 75, z, R + SPUR.len + 75 + 18 + r() * 30, z1, near < 45 ? 6 + r() * 4 : 30 + r() * 60, false); }
+    z += d;
+  }
   farNext = false;
   for (const [k, list] of Object.entries(geos)) if (list.length) { const m = new THREE.Mesh(mergeGeometries(list), MAT[k]); m.castShadow = true; m.receiveShadow = true; city.add(m); }
   for (const [k, list] of Object.entries(far)) if (list.length) { const m = new THREE.Mesh(mergeGeometries(list), MAT[k]); m.receiveShadow = false; city.add(m); }   // 遠景的樓不投影子
@@ -945,6 +960,41 @@ const CONT_COLORS = [0xc0392b, 0x2c6fb7, 0xe0a526, 0x2e8b57, 0x8e44ad, 0xd35400,
     cr.position.copy(along(a, L.front + L.dep + 9, 0)); cr.rotation.y = Math.atan2(p.nx, p.nz); city.add(mergeStatic(cr));
   }
 }
+
+/* ---------------- 貨櫃車的進出口：物流中心與貨櫃集散站 (大門裡面是暗的隧道，車開進去就看不見) ---------------- */
+const HAZARD_TEX = (() => { const cv = mkCanvas(64, 64), g = cv.getContext('2d'); g.fillStyle = '#1e1f21'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#f2c230'; for (let k = -64; k < 128; k += 24) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 12, 0); g.lineTo(k + 12 - 64, 64); g.lineTo(k - 64, 64); g.fill(); } return canvasTex(cv, { rep: true }); })();
+function depot({ fx, out, z0, z1, depth, H, doorW = 10, doorH = 6.4, y0 = 0, label, sub, color = '#c9d2d6', signBg = '#1f3d6b' }) {
+  const xb = fx - out * depth, xa = Math.min(fx, xb), xc = Math.max(fx, xb);
+  const dz0 = TRK.zW + (TRK.zE - TRK.zW) / 2 - doorW / 2, dz1 = dz0 + doorW;   // 大門以 z = -R 為中心，兩個車道都在門裡
+  const walls = [], blk = (bx0, bx1, by0, by1, bz0, bz1) => { const g = facadeBox(bx1 - bx0, by1 - by0, bz1 - bz0); g.translate((bx0 + bx1) / 2, (by0 + by1) / 2, (bz0 + bz1) / 2); walls.push(g); };
+  blk(xa, xc, y0, y0 + H, z0, dz0); blk(xa, xc, y0, y0 + H, dz1, z1); blk(xa, xc, y0 + doorH, y0 + H, dz0, dz1);
+  blk(out > 0 ? xa : xc - 1, out > 0 ? xa + 1 : xc, y0, y0 + doorH, dz0, dz1);   // 後牆
+  const wm = new THREE.Mesh(mergeGeometries(walls), MAT.depot); wm.castShadow = wm.receiveShadow = true; city.add(wm);
+  // 隧道內襯 (深色) 與天花板的燈條
+  const lin = [], vbox = (w, h, d, x, y, z, hex) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.deleteAttribute('uv'); g.translate(x, y, z); const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); lin.push(g); };
+  const ix = (xa + xc) / 2 + out * 0.5, iw = depth - 1;
+  vbox(iw, 0.04, doorW, ix, y0 + 0.02, (dz0 + dz1) / 2, '#3a3c3f');
+  vbox(iw, doorH, 0.05, ix, y0 + doorH / 2, dz0 + 0.03, '#2c2f33'); vbox(iw, doorH, 0.05, ix, y0 + doorH / 2, dz1 - 0.03, '#2c2f33');
+  vbox(iw, 0.05, doorW, ix, y0 + doorH - 0.03, (dz0 + dz1) / 2, '#222428');
+  vbox(0.05, doorH, doorW, xb + out * 1.03, y0 + doorH / 2, (dz0 + dz1) / 2, '#1d1f22');
+  vbox(0.7, 0.7, doorW + 0.4, fx + out * 0.35, y0 + doorH + 0.35, (dz0 + dz1) / 2, '#9aa0a5');   // 捲起來的鐵捲門
+  for (const z of [dz0 - 0.9, dz1 + 0.9]) vbox(0.5, 1.0, 0.5, fx + out * 0.6, y0 + 0.5, z, '#f2c230');   // 門口兩側的防撞墩
+  const lm = new THREE.Mesh(mergeGeometries(lin), VCOL); lm.receiveShadow = true; city.add(lm);
+  const lights = []; for (let k = 1; k < 6; k++) { const g = new THREE.BoxGeometry(0.6, 0.06, 3); g.translate(fx - out * k * depth / 6.5, y0 + doorH - 0.08, (dz0 + dz1) / 2); lights.push(g); }
+  city.add(new THREE.Mesh(mergeGeometries(lights), new THREE.MeshBasicMaterial({ color: 0xfff1cf, toneMapped: false })));
+  // 門框的黃黑斜紋、招牌
+  const hz = [], strip = (w, h, d, x, y, z, ru, rv) => { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * ru, uv.getY(i) * rv); g.translate(x, y, z); hz.push(g); };
+  for (const z of [dz0 - 0.25, dz1 + 0.25]) strip(0.08, doorH, 0.5, fx + out * 0.04, y0 + doorH / 2, z, 1, doorH / 0.7);
+  strip(0.08, 0.5, doorW + 1, fx + out * 0.04, y0 + doorH + 0.95, (dz0 + dz1) / 2, (doorW + 1) / 0.7, 1);
+  city.add(new THREE.Mesh(mergeGeometries(hz), new THREE.MeshLambertMaterial({ map: HAZARD_TEX })));
+  const cv = mkCanvas(1024, 176), g = cv.getContext('2d'); g.fillStyle = signBg; g.fillRect(0, 0, 1024, 176); g.strokeStyle = '#e8eef5'; g.lineWidth = 8; g.strokeRect(10, 10, 1004, 156);
+  g.fillStyle = '#ffffff'; g.font = `900 84px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 512, 76); g.font = `500 34px ${FONT}`; g.fillStyle = '#cfe0f2'; g.fillText(sub, 512, 140);
+  const tx = canvasTex(cv), sgn = new THREE.Mesh(new THREE.PlaneGeometry(14, 14 * 176 / 1024), new THREE.MeshLambertMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: 0.3 }));
+  sgn.position.set(fx + out * 0.06, y0 + doorH + 2.6, (dz0 + dz1) / 2); sgn.rotation.y = out > 0 ? Math.PI / 2 : -Math.PI / 2; city.add(sgn);
+  COLL.push({ x0: xa, x1: xc, z0, z1 }); COLLB.push({ x0: xa, x1: xc, z0, z1 });
+}
+depot({ fx: TRK.doorW, out: 1, z0: -(RR + L.shop) + 0.02, z1: -(RR - L.cOut), depth: 26, H: 14.4, label: '都會物流中心', sub: '貨車出入口　請注意來車' });
+depot({ fx: TRK.doorE, out: -1, z0: -RR - 12, z1: -RR + 12, depth: 26, H: 16, y0: 0, label: '港區貨櫃集散站', sub: '貨櫃車進出　限速 10 公里', signBg: '#1f5a6b' });
 
 /* ---------------- 港區：碼頭的貨櫃堆；機場：跑道、停機坪、航廈、塔台、飛機 ---------------- */
 // 飛機機身：一排小窗、兩扇機門、窗戶下方的色帶、淺灰色的機腹 (圓柱的 u 沿著圓周，v 沿著機身)
@@ -987,7 +1037,7 @@ const RUNWAY_LIGHT = new THREE.MeshBasicMaterial({ color: 0x8fa9ff, toneMapped: 
   }
   if (geos.length) city.add(containerMesh(geos));   // geos 是 [浪板, 門] 的配對
   // 機場
-  const z0 = -R + L.shop + L.dep + 2, xr0 = U(30), xr1 = U(SPUR.len + 50), zr = -R + 80;
+  const z0 = -R + L.shop + L.dep + 2, xr0 = U(30), xr1 = U(SPUR.len + 50), zr = RUN_Z;
   PORT.run = { xa: xr0 + 14, xb: xr1 - 14, z: zr };
   const apron = new THREE.MeshLambertMaterial({ color: 0xb4b3ad }), grass = new THREE.MeshLambertMaterial({ color: 0x7c9a5c }), tarmac = new THREE.MeshLambertMaterial({ color: 0x3c3f44 });
   flatRect(U(L.shop + L.dep + 2), z0, U(SPUR.len + 72), -R + 121, 0.004, grass);   // 機場的草地 (一路到外圍的樓)
@@ -1057,7 +1107,7 @@ const RUNWAY_LIGHT = new THREE.MeshBasicMaterial({ color: 0x8fa9ff, toneMapped: 
   // 停在停機坪的飛機 (機頭朝航廈) 與會起降的飛機
   for (const [x, c2] of [[U(SPUR.airU + 10), 0x2b5fa8], [U(SPUR.airU + 36), 0x2e8b57]]) { const pl = makePlane(0xf4f6f8, c2); pl.position.set(x, 0, -R + 44); pl.rotation.y = Math.PI / 2; city.add(pl); }
   PORT.plane = makePlane(0xf4f6f8, 0xc0392b); PORT.plane.position.set(PORT.run.xa, 0, zr); city.add(PORT.plane);
-  // 貨櫃車：在港區大道上來回
+  // 貨櫃車：港區與金融街盡頭的物流中心之間一直線來回 (見 truckUpdate)
   for (let i = 0; i < 3; i++) {
     // 車頭 (車廂、擋風玻璃、水箱罩、車燈、後照鏡、油箱、排氣管) + 拖車 (底盤、擋泥板、尾燈) + 40 呎貨櫃 (浪板貼圖)
     const g = new THREE.Group(), C = hex => new THREE.MeshLambertMaterial({ color: hex }), cabC = C([0xd94a3a, 0x3a6ea8, 0xf2f2f2][i]), dk = C(0x23272c), mt = C(0xb9bfc5), add = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
@@ -1071,29 +1121,77 @@ const RUNWAY_LIGHT = new THREE.MeshBasicMaterial({ color: 0x8fa9ff, toneMapped: 
     for (const z of [5.4, 3.2, 2.0, -6.8, -8.0]) for (const x of [-1.05, 1.05]) { const w = new THREE.Mesh(wheelGeo(0.52, 0.42), dk); w.position.set(x, 0.52, z); g.add(w); const hb = new THREE.Mesh(wheelGeo(0.24, 0.44), mt); hb.position.set(x, 0.52, z); g.add(hb); }
     g.add(containerMesh([containerGeo(12.1, 2.59, 2.44, 0, 2.55, -3.2, CONT_COLORS[(i * 2 + 1) % CONT_COLORS.length], Math.PI / 2)]));
     g.traverse(o => { if (o.isMesh) o.castShadow = true; }); city.add(mergeStatic(g));
-    PORT.trucks.push({ g, u: 20 + i * 30, dir: i % 2 ? -1 : 1, v: 7, vmax: 8 });
+    PORT.trucks.push({ g, x: [TRK.doorE + TRK.inset, TRK.doorW - TRK.inset, TRK.doorW - TRK.inset][i], dir: [-1, 1, 1][i], st: 'in', wait: [1, 2, 16][i], v: 0, vmax: 8.5 });   // 一開始都在建築裡，錯開時間出來
   }
 }
 // 飛機起降：每 80 秒一輪 (轉向 → 起飛往東 → 消失在遠方 → 從東邊進場降落 → 滑行到西端)
+// 錦鯉：沿著各自的橢圓游，身體跟著左右擺 (離公園遠就不更新)
+const _kM = new THREE.Matrix4(), _kQ = new THREE.Quaternion(), _kE = new THREE.Euler(), _kV = new THREE.Vector3(), _kS = new THREE.Vector3();
+function koiUpdate(T) {
+  const K = PARK.koi, P = PARK.pond; if (!K || Math.hypot(camera.position.x - P.x, camera.position.z - P.z) > 70) return;
+  K.fish.forEach((f, i) => {
+    const th = T * f.w + f.ph, x = P.x + f.ox + Math.cos(th) * f.rx, z = P.z + f.oz + Math.sin(th) * f.rz;
+    const vx = -Math.sin(th) * f.rx * f.w, vz = Math.cos(th) * f.rz * f.w, yaw = Math.atan2(vx, vz) + Math.sin(T * 5 + f.ph) * 0.18;
+    _kM.compose(_kV.set(x, 0.06, z), _kQ.setFromEuler(_kE.set(0, yaw, 0)), _kS.set(f.s, f.s, f.s)); K.m.setMatrixAt(i, _kM);
+  });
+  K.m.instanceMatrix.needsUpdate = true;
+}
 function planeUpdate(T) {
   const P = PORT.plane, R_ = PORT.run; if (!P) return;
-  const xa = R_.xa, xb = R_.xb, Lr = xb - xa, K = [[0, xa, 0], [8, xa, 0], [14, xa + 0.1 * Lr, 0], [20, xa + 0.45 * Lr, 0], [24, xa + 0.85 * Lr, 0], [28, xb + 70, 7], [36, xb + 300, 45], [46, xb + 680, 140],
-    [52, xb + 900, 160], [62, xb + 300, 45], [68, xb + 30, 4], [70, xb - 0.08 * Lr, 0], [74, xb - 0.55 * Lr, 0], [80, xa, 0]];
-  const t = T % 80; let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const xa = R_.xa, xb = R_.xb, Lr = xb - xa, K = [[0, xa, 0], [8, xa, 0], [14, xa + 0.1 * Lr, 0], [20, xa + 0.45 * Lr, 0], [24, xa + 0.8 * Lr, 0], [27, xb + 30, 16], [31, xb + 150, 42], [38, xb + 400, 95], [46, xb + 680, 140],
+    [52, xb + 900, 160], [60, xb + 380, 80], [65, xb + 140, 34], [68, xb + 40, 14], [70, xb - 0.06 * Lr, 0], [74, xb - 0.55 * Lr, 0], [80, xa, 0]];
+  const t = (window.__planeT ?? T) % 80; let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;   // __planeT：測試截圖用，固定飛機的時間
   const [t0, x0, y0] = K[i], [t1, x1, y1] = K[i + 1], k = clamp((t - t0) / (t1 - t0), 0, 1), x = lerp(x0, x1, k), y = lerp(y0, y1, k);
   P.visible = !(t > 44 && t < 52);
   P.position.set(x, y, R_.z);
   if (t < 8) P.rotation.set(0, lerp(Math.PI, 0, clamp(t / 5, 0, 1)), 0);   // 在西端原地轉向
   else { const dx = x1 - x0, dy = y1 - y0; P.rotation.set(0, dx >= 0 ? 0 : Math.PI, Math.atan2(dy, Math.abs(dx) || 1) * (dx >= 0 ? 1 : 1)); }
 }
+// 貨櫃車：沿著 z = -R 一直線開 (西行走北邊車道、東行走南邊車道)，開進兩端建築的大門裡就看不見，停一下再從另一個車道開出來。
+// 紅綠燈和路上的車一樣 (換算成回字型街上的位置用 sigLimit)；前方 14 公尺內有人、車或別台貨櫃車會減速停下
+const TRK_PTS = [6.8, 2, -3, -8, -9.3];   // 貨櫃車身上用來判斷碰撞的幾個點 (車頭到車尾)
+// 貨櫃車會經過的兩個路口 (東北角、西北角)。貨櫃車要進路口前，先確認路口裡沒有車、也沒有車正要進來，才「預約」路口開過去；
+// 預約的期間，其他車在路口外面等 (左轉、右轉的車讓直行的貨櫃車)
+const XBOX = [{ x0: RR - 4.3, x1: RR + 4.3, z0: -RR - 4.3, z1: -RR + 4.3, res: null }, { x0: -RR - 4.3, x1: -RR + 4.3, z0: -RR - 4.3, z1: -RR + 4.3, res: null }];
+const inBox = (B, x, z, m = 0) => x > B.x0 - m && x < B.x1 + m && z > B.z0 - m && z < B.z1 + m;
+function carFront(c) { const p = c.g.position, h = c.g.rotation.y, f = c.kind === 'car' ? 2.1 : 0.9; return [p.x + Math.sin(h) * f, p.z + Math.cos(h) * f, Math.sin(h), Math.cos(h)]; }
+function boxEntry(c, B) {   // 這台車離進入路口還有幾公尺 (0：已經在裡面；Infinity：不會進去)
+  const [fx, fz, hx, hz] = carFront(c); if (inBox(B, fx, fz, 0.2)) return 0;
+  for (let d = 0.5; d <= 6; d += 0.5) if (inBox(B, fx + hx * d, fz + hz * d)) return d;
+  return Infinity;
+}
+function boxBusy(B) { return CARS.some(c => { const d = boxEntry(c, B); return d === 0 || (d < 6 && c.v > 0.5); }); }   // 路口裡有車、或 6 公尺內有車正開過來
+function truckLimit(T, laneZ) {
+  const fx = T.x + T.dir * 6.9; let dmin = Infinity;
+  const test = (px, pz) => { const fwd = (px - fx) * T.dir, lat = Math.abs(pz - laneZ); if (fwd > -1 && fwd < 14 && lat < 1.9 && fwd < dmin) dmin = fwd; };
+  test(ME.x, ME.z);
+  for (const c of CARS) { const p = c.g.position, h = c.g.rotation.y, hx = Math.sin(h), hz = Math.cos(h); if (c.kind === 'car') { test(p.x + hx * 1.9, p.z + hz * 1.9); test(p.x - hx * 1.9, p.z - hz * 1.9); } else test(p.x, p.z); }
+  for (const w of WALKERS) if (w.p) test(w.p.x, w.p.z);
+  for (const o of PORT.trucks) if (o !== T && o.st === 'drive' && o.dir === T.dir) for (const k of TRK_PTS) test(o.x + o.dir * k, T.dir < 0 ? TRK.zW : TRK.zE);
+  return dmin === Infinity ? Infinity : Math.sqrt(2 * 4 * Math.max(0, dmin - 1.5));
+}
 function truckUpdate(dt) {
   if (PORT.radar) PORT.radar.rotation.y += dt * 1.6;   // 塔台的雷達一直轉
-  for (const v of PORT.trucks) {
-    let want = v.vmax;
-    const s = spurU(ME.x, ME.z); if (s && Math.abs(s.off + v.dir * 2.1) < 1.6) { const ahead = (s.u - v.u) * v.dir; if (ahead > 0 && ahead < 9) want = 0; }
-    v.v += (want - v.v) * Math.min(1, dt * (want < v.v ? 5 : 1.2)); v.u += v.dir * v.v * dt;
-    if (v.u > SPUR.len - 4) { v.u = SPUR.len - 4; v.dir = -1; } else if (v.u < 14) { v.u = 14; v.dir = 1; }   // 路的兩端迴轉
-    const p = spurPt(v.u, -v.dir * 2.1); v.g.position.set(p.x, 0.07, p.z); v.g.rotation.y = v.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+  for (const T of PORT.trucks) {
+    if (window.__freezeTrucks) break;   // 測試截圖用
+    if (T.st === 'in') {   // 在建築裡面：等一下，出口那個車道沒有別台貨櫃車擋著才開出來
+      T.wait -= dt; T.g.visible = false;
+      if (T.wait <= 0 && !PORT.trucks.some(o => o !== T && o.st === 'drive' && o.dir === T.dir && Math.abs(o.x - T.x) < 24)) { T.st = 'drive'; T.v = 0; T.g.visible = true; }
+      else continue;
+    }
+    const laneZ = T.dir < 0 ? TRK.zW : TRK.zE, s = 2 * LAY.side + RR - T.x;   // 換算成回字型街上的位置 (北邊的街：x 越小 s 越大)
+    let want = Math.min(T.vmax, truckLimit(T, laneZ), sigLimit({ s, dir: -T.dir, v: T.v, front: 7.2 }));
+    const fx = T.x + T.dir * 6.9, tx = T.x - T.dir * 9.4;
+    for (const B of XBOX) {
+      if (B.res === T) { if ((T.dir > 0 ? tx > B.x1 : tx < B.x0) || T.st !== 'drive') B.res = null; continue; }   // 車尾離開路口：取消預約
+      const dist = T.dir > 0 ? B.x0 - fx : fx - B.x1; if (dist < -0.5 || dist > 4) continue;   // 車頭快到路口了
+      if (!B.res && !boxBusy(B)) B.res = T; else want = Math.min(want, Math.sqrt(8 * Math.max(0, dist - 0.8)));
+    }
+    T.v += (want - T.v) * Math.min(1, dt * (want < T.v ? 5 : 1.0)); T.v = Math.min(T.v, want); T.x += T.dir * T.v * dt;
+    const end = T.dir < 0 ? TRK.doorW - TRK.inset : TRK.doorE + TRK.inset;
+    if ((T.x - end) * T.dir >= 0) { T.x = end; T.st = 'in'; T.wait = 4 + Math.random() * 6; T.dir = -T.dir; T.g.visible = false; }   // 進門了：換到另一個方向，等一下再出來
+    const lz = T.st === 'in' ? (T.dir < 0 ? TRK.zW : TRK.zE) : laneZ;
+    T.g.position.set(T.x, T.x > RR + L.road - 0.5 ? 0.07 : 0, lz); T.g.rotation.y = T.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
   }
 }
 
@@ -1130,7 +1228,7 @@ ETF_KEYS.forEach((k, i) => {
   const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.3, 1.4, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0xbfe3f7, emissive: 0x3a7aa6, emissiveIntensity: 0.25, transparent: true, opacity: 0.6, depthWrite: false })); jet.position.set(fx, 2.8, fz); plazaG.add(jet);
   const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 1.8, 10), MAT.curb); sp.position.set(fx, 1.2, fz); plazaG.add(sp);
   COLL.push({ x0: fx - 2.5, x1: fx + 2.5, z0: fz - 2.5, z1: fz + 2.5 });
-  for (const [x, z] of [[11, PL.z0 + 9], [11, PL.z0 + 17], [-11.5, PL.z0 + 9], [12.5, PL.z1 - 5]]) instPush(INST.tree, x, 0, z, 0, [1.2, 1.2, 1.2]);
+  for (const [x, z] of [[11, PL.z0 + 9], [11, PL.z0 + 17], [-11.5, PL.z0 + 9], [12.5, PL.z1 - 5]]) instPush(INST.tree, x, 0, z, x, [0.8, 0.8, 0.8]);
   for (const x of [9, 12.5]) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 0.6), MAT.trunk); b.position.set(x, 0.45, PL.z0 + 13); plazaG.add(b); }
 }
 // 牌樓 (跨過馬路或廣場入口的大招牌)
@@ -1153,6 +1251,22 @@ LAY.dists.forEach((d, i) => {
   // 牌樓的 A 面朝 +s：從 d 往回走的人看到 prev 的名稱；從 prev 走過來的人看到 d 的名稱
   arch(q.x, q.z, q.nx, q.nz, 2 * L.road + 1.6, DIST[prev.k].name, DIST[d.k].name);
 });
+
+/* ---------------- 樹：樹幹加兩根分枝，樹冠由 7 團葉子組成 (下面暗、上面亮)，扁平著色；大約 600 個三角形 ---------------- */
+function treeGeo() {
+  const parts = [], vc = (g, fn) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const p = g.attributes.position, a = new Float32Array(p.count * 3), c = new THREE.Color(); for (let k = 0; k < p.count; k++) { fn(c, p.getX(k), p.getY(k), p.getZ(k)); a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g); };
+  const bark = (c, x, y) => c.set('#6b4f37').multiplyScalar(0.85 + 0.15 * Math.min(1, y / 3));
+  vc(new THREE.CylinderGeometry(0.17, 0.27, 3.4, 8).translate(0, 1.7, 0), bark);
+  for (const [ang, rz] of [[0.4, 0.75], [2.6, -0.7]]) vc(new THREE.CylinderGeometry(0.06, 0.11, 1.6, 6).translate(0, 0.8, 0).rotateZ(rz).rotateY(ang).translate(0, 2.7, 0), bark);
+  const greens = ['#3f7f3a', '#4a8c42', '#367334', '#56984a', '#44853d', '#3b7a36', '#4f9145'];
+  [[0, 4.7, 0, 1.75], [1.35, 4.15, 0.35, 1.3], [-1.3, 4.2, -0.25, 1.35], [0.3, 4.05, 1.35, 1.25], [-0.25, 4.1, -1.35, 1.3], [0.65, 5.5, -0.45, 1.15], [-0.6, 5.3, 0.65, 1.1]].forEach(([x, y, z, r0], i) => {
+    const base = new THREE.Color(greens[i]);
+    vc(new THREE.IcosahedronGeometry(r0, 1).scale(1, 0.82, 1).translate(x, y, z), (c, px, py) => c.copy(base).multiplyScalar(0.62 + 0.45 * Math.min(1, Math.max(0, (py - 2.9) / 3.6))));
+  });
+  return mergeGeometries(parts);
+}
+const SHADE_TEX = (() => { const cv = mkCanvas(64, 64), g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(0.6, 'rgba(255,255,255,.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return canvasTex(cv, { srgb: false }); })();
+const SHADE_EXTRA = [];   // 不是用 INST.tree 的樹 (粉紅花樹) 也要樹蔭
 
 /* ---------------- 市民公園：草地、步道、水池、涼亭、長椅、樹，四周是矮樹籬與公寓 ----------------
    大盤跌 5% 以上時，在公園裡按 E 可以鋪報紙睡一覺 (見下面的 startSleep) */
@@ -1180,10 +1294,30 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   // 水池 (橢圓)：石頭池邊、水面、幾片荷葉
   const pr = [9.5, 7], pond = new THREE.Group(); pond.position.set(cx, 0, pondZ); pond.scale.set(pr[0] / 7, 1, pr[1] / 7); city.add(pond);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(7, 0.42, 6, 40), MAT.curb); rim.rotation.x = -Math.PI / 2; rim.position.y = 0.16; rim.receiveShadow = true; pond.add(rim);
-  const wat = new THREE.Mesh(new THREE.CircleGeometry(7, 40), MAT.water); wat.rotation.x = -Math.PI / 2; wat.position.y = 0.09; pond.add(wat);
+  const bottom = new THREE.Mesh(new THREE.CircleGeometry(7, 40), new THREE.MeshLambertMaterial({ color: 0x2f4f4a })); bottom.rotation.x = -Math.PI / 2; bottom.position.y = 0.03; pond.add(bottom);   // 池底 (深綠灰)
+  const wat = new THREE.Mesh(new THREE.CircleGeometry(7, 40), new THREE.MeshLambertMaterial({ color: 0x5b9ec4, transparent: true, opacity: 0.68 })); wat.rotation.x = -Math.PI / 2; wat.position.y = 0.09; pond.add(wat);   // 水面半透明，看得到下面的魚
   const leafM = new THREE.MeshLambertMaterial({ color: 0x3f7d3a });
-  for (const [lx, lz, sc] of [[-3, 2, 1], [-2.2, 3.1, 0.8], [3.4, -2, 1.1], [4.2, -0.8, 0.7], [1, 4.4, 0.9]]) { const lf = new THREE.Mesh(new THREE.CircleGeometry(0.55 * sc, 12, 0.4, Math.PI * 1.8), leafM); lf.rotation.x = -Math.PI / 2; lf.position.set(lx, 0.11, lz); pond.add(lf); }
+  const lotusM = new THREE.MeshLambertMaterial({ color: 0xf2a0c4 }), lotusC = new THREE.MeshLambertMaterial({ color: 0xf6d34a });
+  for (const [lx, lz, sc, fl] of [[-3, 2, 1, 1], [-2.2, 3.1, 0.8, 0], [3.4, -2, 1.1, 1], [4.2, -0.8, 0.7, 0], [1, 4.4, 0.9, 1], [-4.6, -1.2, 0.85, 0], [-3.8, -2.4, 0.6, 1]]) {
+    const lf = new THREE.Mesh(new THREE.CircleGeometry(0.55 * sc, 12, 0.4, Math.PI * 1.8), leafM); lf.rotation.x = -Math.PI / 2; lf.position.set(lx, 0.11, lz); pond.add(lf);
+    if (fl) {   // 荷花：一圈尖尖的粉紅花瓣，中間黃色的蓮蓬 (池子的群組有橫向縮放，花另外放回正圓)
+      const f = new THREE.Group(); f.position.set(lx + 0.12, 0.12, lz - 0.08); f.scale.set(7 / pr[0], 1, 7 / pr[1]); pond.add(f);
+      for (let k = 0; k < 8; k++) { const pt = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 5), lotusM); pt.position.set(Math.cos(k / 8 * 6.283) * 0.08, 0.1, Math.sin(k / 8 * 6.283) * 0.08); pt.rotation.set(Math.sin(k / 8 * 6.283) * 0.6, 0, -Math.cos(k / 8 * 6.283) * 0.6); f.add(pt); }
+      const cc0 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.06, 8), lotusC); cc0.position.y = 0.1; f.add(cc0);
+    }
+  }
+  mergeStatic(pond);   // 池邊、池底、荷葉、荷花合成一個網格 (水面是半透明的，保留獨立)
   PARK.pond = { x: cx, z: pondZ, rx: pr[0], rz: pr[1] };
+  { // 錦鯉：8 條在水面下繞圈游 (InstancedMesh，靠近公園時才更新)
+    const vcK = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
+    const body = new THREE.SphereGeometry(1, 10, 8).scale(0.1, 0.055, 0.3), tail = new THREE.ConeGeometry(0.1, 0.18, 6).rotateX(-Math.PI / 2).scale(1, 0.35, 1).translate(0, 0, -0.36);
+    const fins = new THREE.BoxGeometry(0.3, 0.01, 0.08).translate(0, -0.01, 0.06);
+    const geo = mergeGeometries([vcK(body, '#ffffff'), vcK(tail, '#ffffff'), vcK(fins, '#ffffff')]);
+    const n = 8, m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }), n), rk = rng(808), C = new THREE.Color();
+    PARK.koi = { m, fish: [] };
+    for (let i = 0; i < n; i++) { PARK.koi.fish.push({ rx: pr[0] * (0.25 + rk() * 0.45), rz: pr[1] * (0.25 + rk() * 0.45), ox: (rk() - 0.5) * 2, oz: (rk() - 0.5) * 1.5, w: (rk() < 0.5 ? -1 : 1) * (0.18 + rk() * 0.22), ph: rk() * 6.28, s: 0.8 + rk() * 0.5 }); m.setColorAt(i, C.set(['#ff7a1a', '#f6f3ea', '#e2452c', '#f5b63a', '#ff8f3a', '#ffffff', '#d83a2a', '#ffb347'][i])); }
+    m.frustumCulled = false; city.add(m);
+  }
   for (const [fx, fz] of [[0.95, 0.45], [0.7, 0.8], [0.35, 0.97]]) COLL.push({ x0: cx - pr[0] * fx, x1: cx + pr[0] * fx, z0: pondZ - pr[1] * fz, z1: pondZ + pr[1] * fz });   // 用三個方塊近似橢圓的撞牆範圍
   // 涼亭 (紅柱、四角屋頂)：零件放在 pavG，公園蓋好後合成一個網格
   const pavG = new THREE.Group(); city.add(pavG);
@@ -1244,11 +1378,10 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   [[a0 + pw + 4.2, b0 + pw + 4.2, 'pink'], [a1 - pw - 4.2, b0 + pw + 4.2, 'cool'], [a0 + pw + 4.2, b1 - pw - 4.2, 'cool'], [a1 - pw - 4.2, b1 - pw - 4.2, 'warm']].forEach(([x, z, k], i) => roundBed(x, z, 2.6, k, i % 2 === 1));
   rectBed(cx + 7, b1 - 2.4, cx + 12, b1 - 0.9, 'cool', true);
   rectBed(cx - 12, b1 - 2.4, cx - 7, b1 - 0.9, 'warm', true);
-  // 池邊一圈花 (不做邊框) 與石頭、蘆葦
+  // 池邊一圈花 (不做邊框) 與圓石
   { const k = PAL.pink.concat(PAL.cool); for (let t = 0; t < 1; t += 0.004) { const a = t * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < 0.25) continue; const rr2 = 1.12 + rf() * 0.12; FL.push({ x: cx + Math.cos(a) * pr[0] * rr2, y: 0.22 + rf() * 0.12, z: pondZ + Math.sin(a) * pr[1] * rr2, s: 0.7 + rf() * 0.5, ry: rf() * 6, c: k[Math.floor(rf() * k.length)] }); } }
-  const ROCK = [], REED = [];
-  for (let k = 0; k < 18; k++) { const a = rf() * Math.PI * 2; ROCK.push({ x: cx + Math.cos(a) * pr[0] * 1.03, y: 0.12, z: pondZ + Math.sin(a) * pr[1] * 1.03, s: 0.35 + rf() * 0.45, ry: rf() * 6, c: pick(['#8d8a84', '#a19d95', '#77746e'], k) }); }
-  for (let k = 0; k < 40; k++) { const a = Math.PI * (1.15 + rf() * 0.5), d0 = 0.9 + rf() * 0.06; REED.push({ x: cx + Math.cos(a) * pr[0] * d0, y: 0, z: pondZ + Math.sin(a) * pr[1] * d0, s: 0.8 + rf() * 0.6, ry: rf() * 6, c: pick(['#6f8f3c', '#8a9a4a', '#5f7f35'], k) }); }
+  const ROCK = [];
+  for (let k = 0; k < 10; k++) { const a = (k + rf() * 0.6) / 10 * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < 0.3) continue; ROCK.push({ x: cx + Math.cos(a) * pr[0] * 1.11, y: 0.05, z: pondZ + Math.sin(a) * pr[1] * 1.11, s: 0.28 + rf() * 0.22, ry: rf() * 6, c: pick(['#8d8a84', '#a19d95', '#9a958c'], k) }); }   // 池邊的圓石 (在池邊外面，不卡進池邊)
   const instC = (geo, items, shadow) => {
     if (!items.length) return null; const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff }), items.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color();
     items.forEach((it, i) => { M4.compose(V.set(it.x, it.y, it.z), Q.setFromEuler(E.set(0, it.ry || 0, 0)), S.set(it.sx || it.s || 1, it.sy || it.s || 1, it.sz || it.s || 1)); m.setMatrixAt(i, M4); m.setColorAt(i, C.set(it.c || '#ffffff')); });
@@ -1256,30 +1389,25 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   };
   { const fg = new THREE.OctahedronGeometry(0.1, 0); fg.scale(1, 0.6, 1); instC(fg, FL, false); }
   instC(new THREE.DodecahedronGeometry(0.3, 0).scale(1, 0.7, 1), MOUND, false);
-  instC(new THREE.DodecahedronGeometry(0.5, 0).scale(1, 0.6, 1), ROCK, true);
-  { const rg = mergeGeometries([0, 1, 2].map(k => new THREE.ConeGeometry(0.025, 1, 4).translate(0, 0.5, 0).rotateZ((k - 1) * 0.12).translate((k - 1) * 0.06, 0, 0))); instC(rg, REED, false); }
+  instC(new THREE.IcosahedronGeometry(0.5, 1).scale(1, 0.55, 0.85), ROCK, true);
   const em = new THREE.Mesh(mergeGeometries(edgeParts), VCOL); em.receiveShadow = true; em.castShadow = true; city.add(em);
   for (const b of BEDS) COLL.push(b.x1 - b.x0 > 3 || b.z1 - b.z0 > 3 ? { x0: b.x0 + 0.4, x1: b.x1 - 0.4, z0: b.z0 + 0.4, z1: b.z1 - 0.4 } : b);   // 不能走進花圃
-  // 大王椰子 (入口兩側) 與開粉紅花的樹 (涼亭旁)
-  const PALM = [], BLOSSOM = [];
-  for (const sx of [-1, 1]) for (const dz of [3.2, 9.5]) PALM.push({ x: sx * 11.9 + sx * 2.3, y: 0, z: PK.z1 - dz, s: 0.9 + rf() * 0.25, ry: rf() * 6, c: '#ffffff' });
-  for (const [dx, dz] of [[-4.5, -3.5], [4.5, -4.2], [-4.8, 4], [5.2, 3.6], [0, 6.2]]) BLOSSOM.push({ x: pvx + dx, y: 0, z: pvz + dz, s: 0.9 + rf() * 0.3, ry: rf() * 6, c: pick(['#f4a8c8', '#f7b6d2', '#ec8fb8'], Math.floor(rf() * 30)) });
+  // 開粉紅花的樹 (涼亭旁)
+  const BLOSSOM = [];
+  for (const [dx, dz] of [[-4.5, -3.5], [4.5, -4.2], [-4.8, 4], [5.2, 3.6], [0, 6.2]]) BLOSSOM.push({ x: pvx + dx, y: 0, z: pvz + dz, s: 1.3 + rf() * 0.3, ry: rf() * 6, c: pick(['#f4a8c8', '#f7b6d2', '#ec8fb8'], Math.floor(rf() * 30)) });
   {
     const vc = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
-    const palm = [vc(new THREE.CylinderGeometry(0.2, 0.3, 8, 8).translate(0, 4, 0), '#9a958c'), vc(new THREE.CylinderGeometry(0.22, 0.22, 1.2, 8).translate(0, 8.4, 0), '#6f8f4a')];
-    for (let k = 0; k < 7; k++) { const f = new THREE.ConeGeometry(0.35, 3.6, 4).scale(1, 1, 0.25).translate(0, 1.8, 0).rotateZ(-1.15).rotateY(k / 7 * Math.PI * 2).translate(0, 8.9, 0); palm.push(vc(f, k % 2 ? '#3f8a3a' : '#4f9a45')); }
-    const pm = instC(mergeGeometries(palm), PALM, true); if (pm) pm.material = VCOL;
-    for (const p of PALM) COLL.push({ x0: p.x - 0.3, x1: p.x + 0.3, z0: p.z - 0.3, z1: p.z + 0.3 });
     const bt = [vc(new THREE.CylinderGeometry(0.12, 0.17, 2, 6).translate(0, 1, 0), '#7a5a40')];
-    for (const [ox, oy, oz, rs] of [[0, 2.8, 0, 1.1], [0.7, 2.4, 0.3, 0.8], [-0.6, 2.5, -0.3, 0.85], [0.1, 3.4, -0.4, 0.75]]) bt.push(vc(new THREE.IcosahedronGeometry(rs, 0).translate(ox, oy, oz), '#ffffff'));
-    const bm = instC(mergeGeometries(bt), BLOSSOM, true); if (bm) bm.material = new THREE.MeshLambertMaterial({ vertexColors: true });   // 樹冠白色乘上每棵樹的粉紅色，樹幹是深色
-    for (const b of BLOSSOM) COLL.push({ x0: b.x - 0.25, x1: b.x + 0.25, z0: b.z - 0.25, z1: b.z + 0.25 });
+    for (const [ox, oy, oz, rs] of [[0, 2.8, 0, 1.1], [0.7, 2.4, 0.3, 0.8], [-0.6, 2.5, -0.3, 0.85], [0.1, 3.4, -0.4, 0.75], [0.6, 3.0, -0.6, 0.7], [-0.5, 3.1, 0.6, 0.72]]) bt.push(vc(new THREE.IcosahedronGeometry(rs, 1).translate(ox, oy, oz), '#ffffff'));
+    const bm = instC(mergeGeometries(bt), BLOSSOM, true); if (bm) bm.material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });   // 樹冠白色乘上每棵樹的粉紅色，樹幹是深色
+    for (const b of BLOSSOM) { COLL.push({ x0: b.x - 0.25, x1: b.x + 0.25, z0: b.z - 0.25, z1: b.z + 0.25 }); SHADE_EXTRA.push({ x: b.x, y: 0.036, z: b.z, ry: 0, s: [3.4 * b.s, 1, 3.4 * b.s] }); }
   }
   const r = rng(77), onPath = (x, z) => (x > a0 - 1.2 && x < a0 + pw + 1.2) || (x > a1 - pw - 1.2 && x < a1 + 1.2) || (z > b0 - 1.2 && z < b0 + pw + 1.2) || (z > b1 - pw - 1.2 && z < b1 + 1.2) || (Math.abs(x - cx) < 2.5 && z > pondZ);
-  const bad = (x, z) => BEDS.some(b => x > b.x0 - 0.6 && x < b.x1 + 0.6 && z > b.z0 - 0.6 && z < b.z1 + 0.6) || PALM.concat(BLOSSOM).some(p => Math.hypot(x - p.x, z - p.z) < 3) || onPath(x, z) || Math.hypot((x - cx) / (pr[0] + 2.5), (z - pondZ) / (pr[1] + 2.5)) < 1 || Math.hypot(x - pvx, z - pvz) < 5 || z > PK.z1 - 2.5;
-  let n = 0;
-  for (let k = 0; k < 400 && n < 34; k++) { const x = PK.x0 + 1.8 + r() * (W - 3.6), z = PK.z0 + 1.8 + r() * (D - 3.6); if (bad(x, z)) continue; const sc = 1 + r() * 0.6; instPush(INST.tree, x, 0, z, r() * 6, [sc, sc, sc]); COLL.push({ x0: x - 0.22, x1: x + 0.22, z0: z - 0.22, z1: z + 0.22 }); n++; }
-  const bx = PK.x0 + W * 0.74, bz = PK.z0 + D * 0.66; instPush(INST.tree, bx, 0, bz, 0, [2.6, 2.4, 2.6]); COLL.push({ x0: bx - 0.45, x1: bx + 0.45, z0: bz - 0.45, z1: bz + 0.45 });
+  const bad = (x, z) => BEDS.some(b => x > b.x0 - 0.6 && x < b.x1 + 0.6 && z > b.z0 - 0.6 && z < b.z1 + 0.6) || BLOSSOM.some(p => Math.hypot(x - p.x, z - p.z) < 3.4) || onPath(x, z) || Math.hypot((x - cx) / (pr[0] + 2.5), (z - pondZ) / (pr[1] + 2.5)) < 1 || Math.hypot(x - pvx, z - pvz) < 5 || z > PK.z1 - 2.5;
+  let n = 0; const TREES = [];
+  for (let k = 0; k < 500 && n < 30; k++) { const x = PK.x0 + 1.8 + r() * (W - 3.6), z = PK.z0 + 1.8 + r() * (D - 3.6); if (bad(x, z) || TREES.some(t => Math.hypot(x - t[0], z - t[1]) < 4.2)) continue; const sc = 1.12 + r() * 0.4; TREES.push([x, z]); instPush(INST.tree, x, 0, z, r() * 6, [sc, sc, sc], pick(['#ffffff', '#eef7e6', '#f6ffe9', '#e4efdc'], Math.floor(r() * 40))); COLL.push({ x0: x - 0.32, x1: x + 0.32, z0: z - 0.32, z1: z + 0.32 }); n++; }   // 公園的樹：比較高 (7 到 10 公尺)，樹冠大
+  const bx = PK.x0 + W * 0.74, bz = PK.z0 + D * 0.66; instPush(INST.tree, bx, 0, bz, 0.4, [2.5, 1.65, 2.5], '#e8f2dc'); COLL.push({ x0: bx - 0.7, x1: bx + 0.7, z0: bz - 0.7, z1: bz + 0.7 });   // 大榕樹：又寬又大的樹冠
+  { const rr = rng(404); for (let k = 0; k < 16; k++) { const a = rr() * 6.283, d0 = 1.2 + rr() * 3.8, h = 4.2 + rr() * 0.8, rt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, h, 5), new THREE.MeshLambertMaterial({ color: 0x5a4330 })); rt.position.set(bx + Math.cos(a) * d0, h / 2, bz + Math.sin(a) * d0); pavG.add(rt); } }   // 榕樹的氣根
   PARK.banyan = { x: bx, z: bz };
   mergeStatic(pavG);
   for (let t = 0; t < 1; t += 0.25) { instPush(INST.lamp, a0 + pw + 0.3, 0, b0 + (b1 - b0) * (t + 0.125), Math.PI / 2); instPush(INST.lamp, a1 - pw - 0.3, 0, b0 + (b1 - b0) * (t + 0.125), -Math.PI / 2); }
@@ -1316,10 +1444,12 @@ for (let u = 22; u < SPUR.len; u += 18) for (const sg of [1, -1]) { const q = sp
   buildInstanced(pole, MAT.metal, INST.lamp, false);
   const head = new THREE.BoxGeometry(0.4, 0.16, 1.1); head.translate(0, 6, 0.45);
   buildInstanced(head, MAT.lampHead, INST.lamp, false);
-  const trunk = new THREE.CylinderGeometry(0.12, 0.16, 2.4, 6); trunk.translate(0, 1.2, 0);
-  buildInstanced(trunk, MAT.trunk, INST.tree, false);
-  const crown = new THREE.IcosahedronGeometry(1.3, 0); crown.translate(0, 3.1, 0);
-  buildInstanced(crown, MAT.leaf, INST.tree, true);
+  buildInstanced(treeGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), INST.tree, true);
+  { // 樹蔭：每棵樹下面一圈淡淡的陰影 (手機沒有即時陰影時也看得出遮陰)
+    const sh = INST.tree.map(t => ({ x: t.x, y: 0.036, z: t.z, ry: 0, s: [5.6 * t.s[0], 1, 5.6 * t.s[2]] })).concat(SHADE_EXTRA);
+    const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
+    const m = buildInstanced(g, new THREE.MeshBasicMaterial({ map: SHADE_TEX, transparent: true, depthWrite: false, color: 0x0e1a0c, polygonOffset: true, polygonOffsetFactor: -2 }), sh, false); if (m) { m.receiveShadow = false; m.renderOrder = 1; }
+  }
   // 停在騎樓前的機車：車殼是白色頂點色 (會乘上每台不同的顏色)，輪子、座墊、龍頭是深色
   const part = (geo, hex, rx = 0) => { if (rx) geo.rotateX(rx); const c = new THREE.Color(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo.toNonIndexed(); };
   const W = 0x1d1f22, D = 0x2b2e33, Bc = 0xffffff;
@@ -1363,6 +1493,8 @@ const WALKERS = [];
 WALKERS.forEach(w => { w.off0 = Math.abs(w.off); w.offT = w.off; });
 const WALK_MESH = people(WALKERS.length);
 // 路人：沿著人行道走；走到有號誌的斑馬線時，約一半的人會過馬路：先走到路緣，等小綠人亮 (而且剩下的時間夠走完) 才過，過完繼續走
+// 路人轉角的曲線範圍：外側人行道 (off > 0) 要緊貼轉角繞過去 (曲線太大會切進馬路)，內側用比較大的範圍
+const walkW = off => off > 0 ? 0.8 : Math.abs(off) + 2;
 function walkerStep(w, dt) {
   const X = w.x, curb = L.road + 0.9, mv = (a, b, d) => a + clamp(b - a, -d, d);
   if (X) {
@@ -1371,7 +1503,8 @@ function walkerStep(w, dt) {
     else { w.off = mv(w.off, -X.from * curb, X.sp * dt); if (Math.abs(w.off + X.from * curb) < 0.01) { X.xw.ctrl.busy--; w.x = null; w.offT = -X.from * w.off0; } }
     return;
   }
-  w.s = modP(w.s + w.dir * w.v * dt / lanePt(w.s, w.off, Math.abs(w.off) + 2).k); w.off = mv(w.off, w.offT, 0.7 * dt);   // 轉角走曲線，速度不變
+  { const W = walkW(w.off), k0 = lanePt(w.s, w.off, W).k, ds = w.v * dt / k0, k1 = lanePt(w.s + w.dir * ds, w.off, W).k; w.s = modP(w.s + w.dir * w.v * dt * 2 / (k0 + k1)); }   // 轉角走曲線，速度不變 (用前後兩點的平均換算，進出轉角不會跳)
+  w.off = mv(w.off, w.offT, 0.7 * dt);
   for (const xw of XW) {
     if (!xw.ctrl) continue;
     const d = modP((xw.s - w.s) * w.dir);
@@ -1680,7 +1813,7 @@ function setDayTime(h, wet) {
   sun.intensity = (0.12 + 2.3 * dl) * (wet ? 0.55 : 1);
   hemi.intensity = 0.25 + 0.75 * dl; hemi.color.set(mixHex('#7d93c9', '#dfeeff', dl));
   NIGHT = 1 - dl;
-  for (const k of ['apt', 'aptB', 'aptM', 'aptK', 'aptO']) MAT[k].emissiveIntensity = 0.03 + 0.5 * Math.pow(NIGHT, 1.4);   // 背景公寓的窗戶
+  for (const k of ['apt', 'aptB', 'aptM', 'aptK', 'aptO', 'depot']) MAT[k].emissiveIntensity = 0.03 + 0.5 * Math.pow(NIGHT, 1.4);   // 背景公寓的窗戶
   UPSIGN_MAT.emissiveIntensity = 0.2 + 1.1 * NIGHT;
   MAT.lampHead.emissiveIntensity = NIGHT > 0.45 ? 2.4 : 0;
   PROXY_MAT.emissiveIntensity = 0.3 + 0.9 * NIGHT;
@@ -2237,7 +2370,7 @@ async function loadAssets() {
 /* ---------------- 每一格畫面的更新 ---------------- */
 const _fw = new THREE.Vector3();
 function worldUpdate(dt, T) {
-  planeUpdate(T); truckUpdate(dt); sigUpdate(dt);
+  planeUpdate(T); truckUpdate(dt); sigUpdate(dt); koiUpdate(T);
   // 移動
   let fi = 0, si = 0;
   if (keys.has('w') || keys.has('arrowup')) fi += 1; if (keys.has('s') || keys.has('arrowdown')) fi -= 1;
@@ -2340,7 +2473,12 @@ function worldUpdate(dt, T) {
     { const ds = Math.abs(v.s - Math.round(v.s / LAY.side) * LAY.side); if (ds < 14) want = Math.min(want, lerp(5.2, v.vmax, clamp((ds - 7) / 7, 0, 1))); }   // 轉角前減速，轉彎時約每秒 5 公尺
     if (me.d < L.road + 1 && Math.abs(me.off - v.off) < 1.5) { const ahead = modP((me.s - v.s) * v.dir); if (ahead < 7 && ahead > 0) want = 0; }
     for (const o of CARS) if (o !== v && o.dir === v.dir && Math.abs(o.off - v.off) < 1.2) { const ahead = modP((o.s - v.s) * v.dir); if (ahead < 6.5) want = Math.min(want, ahead < 4.5 ? 0 : o.v); }
-    v.v += (want - v.v) * Math.min(1, dt * (want < v.v ? 5 : 1.2)); v.v = Math.min(v.v, sigLimit(v)); v.s = modP(v.s + v.dir * v.v * dt / lanePt(v.s, v.off).k);
+    { // 貨櫃車預約了前面的路口：在路口外面等；同一個車道前面有貨櫃車：跟在後面
+      const [fx, fz, hx, hz] = carFront(v); let inside = false; v.boxLim = Infinity;
+      for (const B of XBOX) { const d = boxEntry(v, B); if (d === 0) inside = true; else if (B.res && d < Infinity) v.boxLim = Math.min(v.boxLim, Math.sqrt(2 * 5 * Math.max(0, d - 0.8))); }
+      for (const T of PORT.trucks) { if (T.st !== 'drive' || inside) continue; const lz = T.dir < 0 ? TRK.zW : TRK.zE; for (const k of TRK_PTS) { const dx = T.x + T.dir * k - fx, dz = lz - fz, fwd = dx * hx + dz * hz, lat = Math.abs(dx * hz - dz * hx); if (fwd > -0.5 && fwd < 10 && lat < 1.8) want = Math.min(want, Math.sqrt(2 * 5 * Math.max(0, fwd - 1.2))); } }   // 已經在路口裡的車先開出去 (貨櫃車會等)
+    }
+    v.v += (want - v.v) * Math.min(1, dt * (want < v.v ? 5 : 1.2)); v.v = Math.min(v.v, sigLimit(v), v.boxLim); v.s = modP(v.s + v.dir * v.v * dt / lanePt(v.s, v.off).k);
     const p = lanePt(v.s, v.off), ahead = lanePt(v.s + v.dir * 1.5, v.off); v.g.position.set(p.x, 0, p.z); v.g.rotation.y = Math.atan2(ahead.x - p.x, ahead.z - p.z);   // 轉角走曲線
     for (const w of v.g.userData.wheels) w.rotation.x += v.v * dt / (v.kind === 'car' ? 0.34 : 0.23);
   }
@@ -2350,8 +2488,8 @@ function worldUpdate(dt, T) {
     WALKERS.forEach((w, i) => {
       const p0 = w.p || ringPt(w.s, w.off); const near = Math.hypot(p0.x - ME.x, p0.z - ME.z) < 1.1 || (CHAT && CHAT.walker === i);
       if (!near) walkerStep(w, dt);
-      const X = w.x, p = X && X.st !== 'curb' ? ringPt(w.s, w.off) : lanePt(w.s, w.off, Math.abs(w.off) + 2), idle = near || (X && X.st === 'wait'); w.ph += dt * (idle ? 0 : 7);
-      let yaw; if (X && X.st !== 'curb') yaw = Math.atan2(-X.from * p.nx, -X.from * p.nz); else { const a = lanePt(w.s + w.dir, w.off, Math.abs(w.off) + 2); yaw = Math.atan2(a.x - p.x, a.z - p.z); }
+      const X = w.x, p = X && X.st !== 'curb' ? ringPt(w.s, w.off) : lanePt(w.s, w.off, walkW(w.off)), idle = near || (X && X.st === 'wait'); w.ph += dt * (idle ? 0 : 7);
+      let yaw; if (X && X.st !== 'curb') yaw = Math.atan2(-X.from * p.nx, -X.from * p.nz); else { const a = lanePt(w.s + w.dir, w.off, walkW(w.off)); yaw = Math.atan2(a.x - p.x, a.z - p.z); }
       w.near = near; w.idle = idle; w.p = p; w.yaw = yaw;
       Q.setFromEuler(E.set(0, yaw, Math.sin(w.ph) * 0.04)); M4.compose(V.set(p.x, 0.04 + Math.abs(Math.sin(w.ph)) * 0.04, p.z), Q, w.npc ? ZERO3 : S);
       WALK_MESH[0].setMatrixAt(i, M4); WALK_MESH[1].setMatrixAt(i, M4);
