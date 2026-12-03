@@ -2104,6 +2104,7 @@ function renderFrame(dt) {
   perfUpdate();
   SKY.position.copy(camera.position); if (!reduceMotion) CLOUDS.update(dt || 0);
   if (FX.composer) FX.composer.render(dt); else renderer.render(scene, camera);
+  if (typeof phoneAfterRender === 'function' && window.__phoneReady) phoneAfterRender();   // 手機相機的取景器與拍照 (要在畫完的同一格讀畫面)
 }
 
 /* ---------------- 鏡頭 ---------------- */
@@ -2131,13 +2132,16 @@ function updateCamera(dt) {
   camera.position.copy(fpPos).lerp(tpPos, ME.blend);
   camera.lookAt(fpLook.lerp(tpLook, ME.blend));
   AV.g.visible = ME.blend > 0.35;
+  if (window.__selfie) {   // 手機自拍：鏡頭在角色前面看回來
+    const f = [Math.sin(ME.face), Math.cos(ME.face)], rt = [-Math.cos(ME.face), Math.sin(ME.face)];
+    camera.position.set(ME.x + f[0] * 1.7 + rt[0] * 0.35, ME.y + 1.55 + (ME.sit ? -0.35 : 0), ME.z + f[1] * 1.7 + rt[1] * 0.35); camera.lookAt(ME.x, ME.y + 1.15 + (ME.sit ? -0.35 : 0), ME.z); AV.g.visible = true;
+  }
   const O = window.__camOverride; if (O) { camera.position.set(O[0], O[1], O[2]); camera.lookAt(O[3], O[4], O[5]); }   // 測試截圖用
 }
 function layoutView() {
-  const W = innerWidth, H = innerHeight, chat = document.getElementById('chat');
-  const mini = chat && chat.classList.contains('mini');
+  const W = innerWidth, H = innerHeight, off = document.body.classList.contains('phone-off');   // 手機收起來時，畫面中心回到正中間
   camera.aspect = W / H;
-  camera.setViewOffset(W, H, isDesk() ? 196 : 0, isDesk() ? 0 : Math.round(H * (mini ? 0.05 : 0.2)), W, H);
+  camera.setViewOffset(W, H, isDesk() && !off ? 196 : 0, isDesk() ? 0 : Math.round(H * (off ? 0.03 : 0.22)), W, H);
   camera.updateProjectionMatrix(); renderer.setSize(W, H);
   if (FX.composer) { FX.composer.setSize(W, H); }
 }
@@ -2534,7 +2538,7 @@ function charUpdate(dt) {
   else if (ME.y > 0.08) name = 'Jump_Loop';
   else if (ME.speed > 2.6) { name = 'Sprint_Loop'; ts = clamp(ME.speed / 6.5, 0.65, 1.6); }
   else if (ME.speed > 0.3) { name = 'Walk_Loop'; ts = clamp(ME.speed / 1.3, 0.6, 1.8); }
-  else if (CARD || CHAT) name = 'Idle_Talking_Loop';
+  else if (CARD || CHAT || window.__selfie) name = 'Idle_Talking_Loop';   // 自拍時點頭
   play(P, name, name === 'Jump_Loop' ? 0.1 : 0.22, ts);
   P.mixer.update(dt);
   if (ME.ride && P.bones.upperarm_l) {

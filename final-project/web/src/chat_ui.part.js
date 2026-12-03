@@ -612,7 +612,9 @@ function addBot(role, html, src) {
   const d = document.createElement('div'); d.className = 'msg bot';
   d.innerHTML = `<div class="who"><i style="background:${role[2]}">${role[1]}</i>${role[0]}</div><div class="body"></div>`;
   d.querySelector('.body').innerHTML = html + (src ? `<div class="src">${src}</div>` : '');
-  logEl.appendChild(d); scrollLog(); return d;
+  logEl.appendChild(d); scrollLog();
+  if (window.__phoneReady) phoneNotify(role[0], d.querySelector('.body').innerText.replace(/\s+/g, ' ').slice(0, 90));   // 手機收起來或在別的 App：跳通知
+  return d;
 }
 function addTyping() { const d = document.createElement('div'); d.className = 'msg bot'; d.innerHTML = '<div class="body typing" aria-label="思考中"><i></i><i></i><i></i></div>'; logEl.appendChild(d); scrollLog(); return d; }
 function slim(o, depth = 0) {
@@ -636,6 +638,7 @@ function traceEl(planJson, results, scene, role, check) {
 let busy = false;
 async function ask(q) {
   q = (q || '').trim(); if (!q || busy) return;
+  if (window.__phoneReady && !(PH.open && PH.app === 'chat')) openApp('chat');   // 問問題時打開手機的 ETF 助理
   if (replay) finishReplay(true);
   $('hud').hidden = true;
   busy = true; $('send').disabled = true; $('q').value = '';
@@ -739,7 +742,6 @@ $('mapClose').onclick = () => toggleMap(false);
 $('homeBtn').onclick = () => { closeCard(); goPlaza(); };
 $('walkSkip').onclick = () => finishAuto(true);
 $('near').onclick = () => { if (ME.sit) standUp(); else if (NEAR === '__seat') sitDown(nearSeat()); else if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__park') startSleep(); else if (NEAR === '__sleep') wakeUp(); else if (NEAR) openCard(NEAR); };
-$('chatMini').onclick = () => { const c = $('chat'), m = c.classList.toggle('mini'); $('chatMini').textContent = m ? '展開' : '收合'; $('chatMini').setAttribute('aria-expanded', String(!m)); setTimeout(layoutView, 280); };
 if (TOUCH) { $('joy').hidden = false; $('joyRow').hidden = false; }
 // 搖桿位置：左邊或右邊 (記在瀏覽器)
 function setJoySide(side) { document.body.classList.toggle('joy-right', side === 'right'); document.querySelectorAll('[data-joy]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.joy === side))); try { localStorage.setItem('etfcity.joy', side); } catch (e) {} }

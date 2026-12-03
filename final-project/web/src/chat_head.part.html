@@ -90,9 +90,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 #hud .legend span::before { content: ""; display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; background: currentColor; }
 
 /* chat dock */
-#chat { position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 384px; display: flex; flex-direction: column; overflow: hidden; }
-#chat header { padding: 12px 16px 10px; border-bottom: 1px solid var(--hair); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#chat { overflow: hidden; }   /* ETF 助理 App (在手機裡面，見下面的 #phone) */
+#chat header { padding: 10px 16px 10px; border-bottom: 1px solid var(--hair); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 #chat header b { font-size: 14px; }
 #chat header span { font-size: 11.5px; color: var(--muted); }
 #log { flex: 1; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
@@ -132,10 +131,10 @@ details.trace[open] summary::before { content: "▾"; }
 #miniCv { width: 170px; height: 170px; border-radius: 12px; border: 1px solid var(--hair); box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; display: block; }
 .tools { display: flex; gap: 6px; padding: 6px; }
 #rideBtn[aria-pressed="true"] { background: #18b3a0; color: #fff; border-color: #18b3a0; }
-#near { position: fixed; z-index: 5; left: calc(50% - 196px); transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--hair); background: var(--panel); color: var(--ink); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+#near { position: fixed; z-index: 5; left: calc(50% - var(--po)); transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--hair); background: var(--panel); color: var(--ink); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-radius: 999px; padding: 8px 14px; font: 14px var(--font-body); cursor: pointer; display: flex; gap: 8px; align-items: baseline; box-shadow: 0 6px 18px rgba(0,0,0,.2); white-space: nowrap; }
 #near .k { font-size: 12px; color: var(--muted); }
-#walkChip { position: fixed; z-index: 5; left: calc(50% - 196px); transform: translateX(-50%); top: calc(134px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; font-size: 13.5px; }
+#walkChip { position: fixed; z-index: 5; left: calc(50% - var(--po)); transform: translateX(-50%); top: calc(134px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; font-size: 13.5px; }
 #card { position: fixed; z-index: 6; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(76px + env(safe-area-inset-top, 0px)); width: 330px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .card-h b { font-size: 18px; }
@@ -158,9 +157,9 @@ details.trace[open] summary::before { content: "▾"; }
 #joy { position: fixed; z-index: 5; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(46% + 18px); width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55); touch-action: none; display: grid; place-items: center; }
 body.joy-right #joy { left: auto; right: max(18px, env(safe-area-inset-right, 0px)); }   /* 搖桿放右邊 (城市設定) */
 #joy i { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
-#chatMini { display: none; }
+#chatMini { display: none; }   /* 手機版：收起手機 */
 /* game: NPC talk, quests, tracker, toast */
-#talk { position: fixed; z-index: 6; left: calc(50% - 196px); transform: translateX(-50%); bottom: calc(104px + env(safe-area-inset-bottom, 0px)); width: min(500px, calc(100vw - 460px)); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+#talk { position: fixed; z-index: 6; left: calc(50% - var(--po)); transform: translateX(-50%); bottom: calc(104px + env(safe-area-inset-bottom, 0px)); width: min(500px, calc(100vw - 460px)); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 #talk .th { display: flex; align-items: center; gap: 8px; }
 #talk .av { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--hair); }
 #talk .tb { font-size: 14.5px; line-height: 1.7; }
@@ -182,12 +181,12 @@ body.joy-right #joy { left: auto; right: max(18px, env(safe-area-inset-right, 0p
 .q .bar i { display: block; height: 100%; background: var(--c); }
 .q button { align-self: flex-start; height: 28px; }
 .q button[aria-pressed="true"] { background: var(--c); color: #fff; border-color: var(--c); }
-#tracker { position: fixed; z-index: 5; left: calc(50% - 196px); transform: translateX(-50%); top: calc(88px + env(safe-area-inset-top, 0px)); border: 1px solid var(--hair); background: var(--panel); color: var(--ink); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+#tracker { position: fixed; z-index: 5; left: calc(50% - var(--po)); transform: translateX(-50%); top: calc(88px + env(safe-area-inset-top, 0px)); border: 1px solid var(--hair); background: var(--panel); color: var(--ink); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-radius: 999px; padding: 7px 14px; font: 13px var(--font-body); cursor: pointer; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
 #tracker .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 #tracker .sep { color: var(--muted); margin: 0 4px; }
 #tracker .go { margin-left: 8px; font-size: 12px; color: var(--focus); }
-#toast { position: fixed; z-index: 8; left: calc(50% - 196px); transform: translateX(-50%); top: calc(184px + env(safe-area-inset-top, 0px)); max-width: 420px; padding: 10px 16px; font-size: 14.5px; text-align: center; transition: opacity .4s, transform .4s; }
+#toast { position: fixed; z-index: 8; left: calc(50% - var(--po)); transform: translateX(-50%); top: calc(184px + env(safe-area-inset-top, 0px)); max-width: 420px; padding: 10px 16px; font-size: 14.5px; text-align: center; transition: opacity .4s, transform .4s; }
 #toast.out { opacity: 0; transform: translateX(-50%) translateY(-8px); }
 
 .lg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
@@ -211,13 +210,170 @@ dialog#pf::backdrop { background: rgba(0,0,0,.45); }
 #pfCanvas { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--hair); touch-action: none; cursor: crosshair; }
 button.link { border: 0; background: none; color: var(--focus); font: inherit; cursor: pointer; padding: 0 4px; }
 button.primary { border: 0; background: var(--bubble); color: var(--bubble-ink); border-radius: 10px; padding: 10px 16px; font: 700 14px var(--font-body); cursor: pointer; }
+/* ================= 手機 (三星 One UI 風格)：右邊一支手機，App 都在裡面，可以收起來 ================= */
+:root { --po: 196px; --ph-bg: #f4f4f7; --ph-card: #ffffff; --ph-ink: #15171a; --ph-sub: #6b7079; --ph-line: rgba(0,0,0,.08); --ph-acc: #2f6cf6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ph-bg: #000000; --ph-card: #17181b; --ph-ink: #eef0f3; --ph-sub: #9097a1; --ph-line: rgba(255,255,255,.1); --ph-acc: #5b8dff; } }
+:root[data-theme="dark"] { --ph-bg: #000000; --ph-card: #17181b; --ph-ink: #eef0f3; --ph-sub: #9097a1; --ph-line: rgba(255,255,255,.1); --ph-acc: #5b8dff; }
+body.phone-off { --po: 0px; }
+#phone { position: fixed; z-index: 6; top: calc(12px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: max(18px, env(safe-area-inset-right, 0px));
+  width: 368px; max-height: 820px; display: flex; transition: transform .38s cubic-bezier(.2,.85,.25,1), opacity .25s; }
+@media (min-height: 860px) { #phone { top: auto; height: 820px; bottom: calc(50vh - 410px); } }
+body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); opacity: 0; pointer-events: none; }
+.ph-frame { position: relative; flex: 1; display: flex; background: linear-gradient(160deg, #2a2d33, #0d0e10 40%); border-radius: 50px; padding: 9px; box-shadow: 0 0 0 1.5px #4a4e55, 0 24px 60px rgba(0,0,0,.5); }
+.ph-frame::before { content: ""; position: absolute; right: -4px; top: 150px; width: 4px; height: 64px; border-radius: 0 3px 3px 0; background: #3a3d43; box-shadow: 0 96px 0 #3a3d43; }   /* 音量鍵、電源鍵 */
+.ph-screen { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: 41px; overflow: hidden; background: var(--ph-bg); color: var(--ph-ink); font-family: var(--font-body); }
+.ph-status { flex: none; height: 36px; padding: 0 24px 0 28px; display: flex; align-items: center; justify-content: space-between; font: 600 13px var(--font-body); font-variant-numeric: tabular-nums; position: relative; z-index: 4; color: var(--ph-ink); }
+#phone.ph-light-status .ph-status { color: #fff; }
+.ph-status .hole { position: absolute; left: 50%; top: 10px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: #050505; box-shadow: inset 0 0 0 3px #17191c; }
+.ph-status .ic { display: flex; align-items: center; gap: 5px; }
+.ph-status svg { width: 15px; height: 15px; fill: currentColor; }
+.ph-batt { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; }
+.ph-batt i { width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; display: inline-block; }
+.ph-batt i::after { content: ""; position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; width: 70%; background: currentColor; border-radius: 1px; }
+.ph-body { position: relative; flex: 1; min-height: 0; }
+.ph-app { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--ph-bg); color: var(--ph-ink); }
+.ph-app.on { display: flex; animation: phIn .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes phIn { from { opacity: 0; transform: scale(.94); } }
+.ph-nav { flex: none; height: 44px; display: flex; justify-content: space-around; align-items: center; padding: 0 34px 2px; background: var(--ph-bg); position: relative; z-index: 4; }
+#phone.ph-home .ph-nav { background: transparent; }
+.ph-nav button { border: 0; background: none; color: var(--ph-ink); opacity: .72; width: 64px; height: 36px; display: grid; place-items: center; cursor: pointer; border-radius: 12px; }
+#phone.ph-light-status .ph-nav button { color: #fff; }
+.ph-nav button:hover { background: rgba(127,127,127,.15); }
+.ph-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#phClose { position: absolute; left: -16px; top: 46px; z-index: 6; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--hair); background: var(--panel-solid); color: var(--ink); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25); display: grid; place-items: center; font-size: 16px; }
+#phoneBtn { position: fixed; z-index: 6; right: max(22px, env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 18px; border: 0; cursor: pointer;
+  background: linear-gradient(160deg, #2f333a, #0e0f11); color: #fff; box-shadow: 0 10px 26px rgba(0,0,0,.4), 0 0 0 1.5px #4a4e55; display: grid; place-items: center; }
+#phoneBtn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#phoneBtn .badge, .ic-wrap .badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff3b30; color: #fff; font: 700 12px/20px var(--font-body); text-align: center; box-shadow: 0 0 0 2px var(--ph-bg); }
+#phNote { position: fixed; z-index: 9; right: 22px; bottom: 96px; width: 320px; max-width: calc(100vw - 32px); display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 22px; cursor: pointer;
+  background: color-mix(in srgb, var(--ph-card) 92%, transparent); color: var(--ph-ink); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 14px 36px rgba(0,0,0,.3); animation: noteIn .35s cubic-bezier(.2,.8,.2,1); }
+#phNote.in-phone { position: absolute; left: 10px; right: 10px; top: 40px; bottom: auto; width: auto; z-index: 5; }
+@keyframes noteIn { from { opacity: 0; transform: translateY(-14px) scale(.97); } }
+#phNote .ni { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+#phNote .ni svg { width: 20px; height: 20px; }
+#phNote b { font-size: 13.5px; } #phNote .nt { font-size: 12px; color: var(--ph-sub); } #phNote p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* 主畫面 */
+#phone.ph-home .ph-screen { background: radial-gradient(120% 60% at 20% 0%, #7aa8ff 0%, transparent 60%), radial-gradient(90% 55% at 100% 30%, #c38bff 0%, transparent 55%), linear-gradient(170deg, #3557c9, #1b2140 70%); }   /* 桌布 (延伸到狀態列和導覽列後面) */
+#app-home { background: transparent; color: #fff; }
+#phone.ph-dark .ph-screen, #phone.ph-dark .ph-nav { background: #090c11; }
+#phone.ph-black .ph-screen, #phone.ph-black .ph-nav { background: #000; }
+#app-home .hw { padding: 6px 18px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wg { border-radius: 24px; padding: 14px 16px; background: rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); min-height: 96px; cursor: pointer; border: 0; color: inherit; text-align: left; font: inherit; }
+.wg.wide { grid-column: span 2; }
+.wg .big { font: 300 44px/1 var(--font-body); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.wg .sm { font-size: 12.5px; opacity: .88; } .wg .md { font: 600 15px var(--font-body); }
+.wg .row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.wg .upc { color: #ffd0cc; } .wg .dnc { color: #c9ffd9; }
+.apps { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 16px 4px; padding: 18px 14px 6px; }
+.app-ic { border: 0; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font: 500 11.5px var(--font-body); text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.ic-wrap { position: relative; width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; box-shadow: 0 6px 14px rgba(0,0,0,.22); }
+.ic-wrap svg { width: 30px; height: 30px; }
+.app-ic:active .ic-wrap { transform: scale(.92); }
+.dock { margin: 0 12px 8px; padding: 10px 6px; border-radius: 28px; background: rgba(255,255,255,.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: grid; grid-template-columns: repeat(4, 1fr); }
+.dock .app-ic .lb { display: none; }
+.dots { display: flex; justify-content: center; gap: 6px; padding: 2px 0 10px; } .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); } .dots i.on { background: #fff; }
+/* App 共用：One UI 的大標題 */
+.app-h { flex: none; padding: 14px 18px 8px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.app-h h3 { margin: 0; font: 700 25px var(--font-body); letter-spacing: .5px; }
+.app-h .sub { font-size: 12px; color: var(--ph-sub); }
+.app-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 14px; overscroll-behavior: contain; scrollbar-width: thin; }
+.ph-card { background: var(--ph-card); border-radius: 22px; padding: 12px 14px; margin-bottom: 10px; }
+.ph-tabs { flex: none; display: flex; gap: 6px; padding: 2px 12px 8px; overflow-x: auto; scrollbar-width: none; }
+.ph-tabs button { flex: none; border: 0; border-radius: 999px; padding: 7px 14px; font: 600 13px var(--font-body); background: var(--ph-card); color: var(--ph-ink); cursor: pointer; }
+.ph-tabs button[aria-pressed="true"] { background: var(--ph-ink); color: var(--ph-bg); }
+.ph-btn { border: 0; border-radius: 999px; padding: 9px 16px; font: 600 13.5px var(--font-body); background: var(--ph-acc); color: #fff; cursor: pointer; }
+.ph-btn.ghost { background: var(--ph-card); color: var(--ph-ink); box-shadow: inset 0 0 0 1px var(--ph-line); }
+.ph-note { font-size: 11.5px; color: var(--ph-sub); line-height: 1.55; padding: 6px 4px; }
+.ph-back { border: 0; background: none; color: var(--ph-ink); font: 600 15px var(--font-body); cursor: pointer; padding: 6px 4px; display: inline-flex; align-items: center; gap: 4px; }
+/* ETF 助理 (原本的問城市) */
+#chat { background: var(--ph-bg); }
+#chat header { border-bottom: 0; padding: 10px 16px 6px; }
+#chat header b { font-size: 20px; }
+#chat #log { padding: 10px 12px 6px; }
+#chat .msg.bot .body { background: var(--ph-card); border-color: var(--ph-line); border-radius: 6px 18px 18px 18px; }
+#chat .msg.user .body { border-radius: 18px 18px 6px 18px; }
+#chat #ask { padding: 8px 12px 10px; }
+#chat #q { border-radius: 999px; padding: 10px 14px; background: var(--ph-card); border-color: var(--ph-line); }
+#chat #send { border-radius: 999px; width: 44px; padding: 0; }
+#chat .chipq { background: var(--ph-card); border-color: var(--ph-line); }
+/* 看盤 App (深色、紅漲綠跌) */
+#app-stock { background: #090c11; color: #e9eef5; --up: #ff4d4f; --down: #22c55e; }
+#app-stock .app-h .sub { color: #8a94a3; }
+#app-stock .ph-tabs button { background: #161b23; color: #c9d3df; } #app-stock .ph-tabs button[aria-pressed="true"] { background: #e9eef5; color: #090c11; }
+.qt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.qt th { font: 500 11.5px var(--font-body); color: #7f8a99; text-align: right; padding: 6px 6px; position: sticky; top: 0; background: #090c11; }
+.qt th:first-child, .qt td:first-child { text-align: left; }
+.qt td { padding: 9px 6px; text-align: right; border-bottom: 1px solid #151a22; font-size: 14.5px; }
+.qt tr { cursor: pointer; } .qt tr:hover td { background: #10151d; }
+.qt .nm { font-weight: 700; font-size: 14.5px; } .qt .cd { font-size: 11px; color: #7f8a99; }
+.qt .up { color: var(--up); } .qt .dn { color: var(--down); } .qt .fl { color: #c9d3df; }
+.qt .pc { display: inline-block; min-width: 64px; padding: 3px 6px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+.qt .pc.up { background: color-mix(in srgb, var(--up) 22%, transparent); } .qt .pc.dn { background: color-mix(in srgb, var(--down) 22%, transparent); }
+.sk-d .px { font: 700 40px var(--font-body); font-variant-numeric: tabular-nums; } .sk-d .ch { font: 600 16px var(--font-body); }
+.sk-card { background: #121821; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; }
+.sk-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 13px; } .sk-kv span { color: #8a94a3; } .sk-kv b { float: right; font-variant-numeric: tabular-nums; }
+.sk-bar { height: 10px; border-radius: 5px; background: #1d2430; overflow: hidden; display: flex; } .sk-bar i { display: block; height: 100%; }
+#app-stock .ph-note { color: #7f8a99; } #app-stock .ph-btn.ghost { background: #161b23; color: #e9eef5; box-shadow: none; }
+/* 新聞 */
+.nw { display: flex; flex-direction: column; gap: 6px; cursor: pointer; } .nw .tt { font: 600 15px/1.45 var(--font-body); } .nw .mt { font-size: 12px; color: var(--ph-sub); }
+.tag { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ph-acc) 14%, transparent); color: var(--ph-acc); margin-right: 4px; }
+.ph-search { flex: none; margin: 0 12px 8px; display: flex; align-items: center; gap: 8px; background: var(--ph-card); border-radius: 999px; padding: 8px 14px; }
+.ph-search input { flex: 1; border: 0; background: none; color: var(--ph-ink); font: 14px var(--font-body); outline: none; min-width: 0; }
+/* 相機 */
+#app-camera { background: #000; color: #fff; }
+.cam-top { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 6px 18px; font-size: 13px; }
+.cam-top button { border: 0; background: none; color: #fff; cursor: pointer; font: 600 13px var(--font-body); opacity: .9; }
+.cam-vf { position: relative; flex: 1; min-height: 0; margin: 0 6px; border-radius: 14px; overflow: hidden; background: #111; }
+.cam-vf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cam-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px); background-size: 33.34% 33.34%; background-position: -1px -1px; }
+.cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.cam-flash.go { animation: flash .35s ease-out; } @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+.cam-flt { flex: none; display: flex; gap: 8px; justify-content: center; padding: 10px 8px 4px; }
+.cam-flt button { border: 0; border-radius: 999px; padding: 5px 12px; font: 600 12px var(--font-body); background: rgba(255,255,255,.12); color: #fff; cursor: pointer; } .cam-flt button[aria-pressed="true"] { background: #ffd23f; color: #000; }
+.cam-ctl { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 26px 14px; }
+.cam-thumb { width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255,255,255,.7); background: #222 center/cover; cursor: pointer; }
+.cam-shot { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #fff; background: #fff; box-shadow: inset 0 0 0 4px #000; cursor: pointer; }
+.cam-shot:active { transform: scale(.92); }
+.cam-flip { justify-self: end; width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; display: grid; place-items: center; } .cam-flip svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; }
+/* 相簿 */
+.gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; } .gal button { border: 0; padding: 0; aspect-ratio: 1; background: #ccc center/cover; cursor: pointer; }
+.gal-v { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #000; color: #fff; }
+.gal-v img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.gal-a { display: flex; justify-content: space-around; padding: 10px; } .gal-a button, .gal-a a { border: 0; background: none; color: #fff; font: 600 13px var(--font-body); cursor: pointer; text-decoration: none; padding: 6px 10px; }
+/* 計算機 */
+.calc-d { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; padding: 10px 22px; font-variant-numeric: tabular-nums; }
+.calc-d .ex { font-size: 18px; color: var(--ph-sub); min-height: 24px; } .calc-d .v { font: 300 48px var(--font-body); word-break: break-all; text-align: right; }
+.calc-k { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 10px 16px 16px; }
+.calc-k button { aspect-ratio: 1.15; border: 0; border-radius: 999px; font: 500 22px var(--font-body); background: var(--ph-card); color: var(--ph-ink); cursor: pointer; }
+.calc-k button.op { color: #1f8f3a; } .calc-k button.eq { background: #1f8f3a; color: #fff; } .calc-k button.fn { color: #d6452f; }
+/* 最近使用的 App */
+#phRecent { position: absolute; inset: 0; z-index: 5; background: rgba(20,22,26,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+#phRecent .rc { display: flex; gap: 12px; overflow-x: auto; padding: 0 30px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+#phRecent .card { flex: none; width: 220px; height: 360px; border-radius: 26px; background: var(--ph-bg); color: var(--ph-ink); scroll-snap-align: center; padding: 14px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; border: 0; text-align: left; font: inherit; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+#phRecent .card .ic-wrap { width: 40px; height: 40px; border-radius: 12px; } #phRecent .card .ic-wrap svg { width: 22px; height: 22px; }
+#phRecent .empty { color: #fff; text-align: center; font-size: 14px; }
+#phRecent .clr { align-self: center; border: 0; border-radius: 999px; padding: 9px 20px; background: rgba(255,255,255,.9); color: #000; font: 600 13.5px var(--font-body); cursor: pointer; }
+.music-c { margin: 10px 12px; border-radius: 26px; padding: 18px; background: linear-gradient(150deg, #e5397b, #7b3fe4); color: #fff; display: flex; flex-direction: column; gap: 10px; }
+.music-c .art { aspect-ratio: 1; border-radius: 18px; background: radial-gradient(circle at 30% 30%, #ffd23f, transparent 40%), radial-gradient(circle at 70% 60%, #3fb2ff, transparent 45%), #2b1d4f; }
+.music-c .pl { align-self: center; width: 64px; height: 64px; border-radius: 50%; border: 0; background: #fff; color: #7b3fe4; font: 700 22px var(--font-body); cursor: pointer; }
+.map-a canvas { width: 100%; aspect-ratio: 1; border-radius: 18px; display: block; background: #eef1f4; cursor: pointer; }
 @media (max-width: 760px) {
   #chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
   .chipq { flex: none; white-space: nowrap; }
   #ask { padding-top: 6px; }
-  #chat { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 46%; border-radius: 16px 16px 0 0;
-    padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  #chat header { display: none; }
+  #phone { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 54%; max-height: none; transform: none; }
+  body.phone-off #phone { transform: translateY(105%); }
+  .ph-frame { border-radius: 26px 26px 0 0; padding: 6px 6px 0; }
+  .ph-frame::before { display: none; }
+  .ph-screen { border-radius: 21px 21px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  #phClose { display: none; }
+  .ph-status { height: 30px; } .app-h { padding-top: 6px; } .app-h h3 { font-size: 21px; }
+  .apps { gap: 10px 2px; padding-top: 10px; } .ic-wrap { width: 48px; height: 48px; border-radius: 15px; }
+  #app-home .hw { grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 2px; } .wg { min-height: 0; padding: 8px 12px; border-radius: 18px; } .wg .big { font-size: 26px; } .wg .sm:nth-child(n+3) { display: none; }
+  #app-home .wg:nth-child(2) div:nth-child(2) { font-size: 20px !important; } #app-home .wg.wide .row:nth-child(n+3) { display: none; }
+  #app-home .apps { grid-template-columns: repeat(6, 1fr); } .app-ic { font-size: 10.5px; } .dots { padding-bottom: 4px; } .dock { margin-bottom: 4px; padding: 6px; }
+  #phoneBtn { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 64px; height: 46px; border-radius: 16px; }
+  #phNote { left: 12px; right: 12px; width: auto; bottom: auto; top: calc(60px + env(safe-area-inset-top, 0px)); }
   #hud { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; transform: none; bottom: auto; top: calc(66px + env(safe-area-inset-top, 0px)); padding: 8px 12px; gap: 3px; }
   #hud canvas { height: 34px; }
   #hud .legend { display: none; }
@@ -229,25 +385,21 @@ button.primary { border: 0; background: var(--bubble); color: var(--bubble-ink);
   .tools { flex-direction: column; padding: 5px; }
   .tools .icon-btn { height: 30px; padding: 0 8px; font-size: 12px; }
   #near, #walkChip { left: 50%; }
-  #near { bottom: calc(46% + 14px); }
-  #chat.mini ~ #near { bottom: 86px; }
+  #near { bottom: calc(54% + 14px); }
+  body.phone-off #near { bottom: 76px; }
   #walkChip { top: calc(64px + env(safe-area-inset-top, 0px)); left: 12px; transform: none; }
   #card { left: 12px; right: 12px; width: auto; top: calc(62px + env(safe-area-inset-top, 0px)); max-height: 46%; overflow: auto; }
-  #mapDlg { left: 8px; right: 8px; width: auto; bottom: 47%; top: calc(8px + env(safe-area-inset-top, 0px)); }
-  #chatMini { display: block; position: absolute; top: 6px; right: 10px; z-index: 2; }
-  #talk { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(46% + 10px); max-height: 50%; overflow: auto; }
-  #chat.mini ~ #talk { bottom: 84px; }
-  #questDlg { left: 8px; right: 8px; width: auto; bottom: 47%; }
+  #mapDlg { left: 8px; right: 8px; width: auto; top: calc(8px + env(safe-area-inset-top, 0px)); }
+  #chatMini { display: block; position: absolute; top: 2px; right: 14px; z-index: 5; height: 26px; padding: 0 10px; font-size: 12px; border-radius: 999px; }
+  #talk { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(54% + 10px); max-height: 50%; overflow: auto; }
+  body.phone-off #talk { bottom: 76px; }
+  #questDlg { left: 8px; right: 8px; width: auto; }
   #tracker { left: 12px; transform: none; top: calc(108px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 110px); overflow: hidden; text-overflow: ellipsis; }
   #toast, #near { left: 50%; }
   #toast { top: calc(150px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 32px); }
-  #chat { transition: height .25s; }
-  #chat.mini { height: 74px; }
-  #chat.mini #log, #chat.mini #chips { display: none; }
-  #chat.mini #ask { padding-right: 84px; }
-  #chat.mini #chatMini { top: 50%; transform: translateY(-50%); }
-  #chat.mini ~ #joy { bottom: 92px; }
-  #log { padding-top: 34px; }
+  #joy { bottom: calc(54% + 18px); }
+  body.phone-off #joy { bottom: 84px; }
+  #mapDlg, #questDlg { bottom: 55%; }
 }
 @media (prefers-reduced-motion: reduce) { #log { scroll-behavior: auto; } .typing i { animation: none; } }
 </style>
@@ -301,9 +453,16 @@ button.primary { border: 0; background: var(--bubble); color: var(--bubble-ink);
   <div class="legend"><span style="color:var(--muted)">投入本金</span><span id="hudLeg" style="color:var(--up)">市值</span></div>
 </div>
 
-<section id="chat" class="panel" aria-label="問城市">
-  <header><div><b>問城市</b><span>點店家或走到店門口也能直接問</span></div><button type="button" class="icon-btn" id="pfBtn">我的持股</button></header>
-  <button type="button" class="icon-btn" id="chatMini" aria-expanded="true">收合</button>
+<div id="phone" aria-label="手機">
+ <button type="button" id="phClose" aria-label="收起手機 (P)" title="收起手機 (P)">✕</button>
+ <div class="ph-frame"><div class="ph-screen">
+  <div class="ph-status"><span id="phTime">14:30</span><i class="hole" aria-hidden="true"></i>
+    <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 20h3v-4H2zm5 0h3v-8H7zm5 0h3V8h-3zm5 0h3V4h-3z"/></svg><svg viewBox="0 0 24 24"><path d="M12 20l3.5-4.2a5 5 0 0 0-7 0zM4 11.6l1.8 2.1a9.6 9.6 0 0 1 12.4 0l1.8-2.1a12.4 12.4 0 0 0-16 0zM.5 7.4l1.8 2.1a15 15 0 0 1 19.4 0l1.8-2.1a17.8 17.8 0 0 0-23 0z"/></svg><span class="ph-batt"><i></i>87%</span></span>
+    <button type="button" class="icon-btn" id="chatMini" aria-expanded="true">收合</button></div>
+  <div class="ph-body" id="phBody">
+  <div class="ph-app on" id="app-home" aria-label="主畫面"></div>
+<section id="chat" class="ph-app" aria-label="ETF 助理">
+  <header><div><b>ETF 助理</b><span>問城市：點店家或走到店門口也能直接問</span></div><button type="button" class="icon-btn" id="pfBtn">我的持股</button></header>
   <div id="log" aria-live="polite"></div>
   <div id="chips"></div>
   <form id="ask" autocomplete="off">
@@ -311,6 +470,20 @@ button.primary { border: 0; background: var(--bubble); color: var(--bubble-ink);
     <button id="send" type="submit">問</button>
   </form>
 </section>
+  <div class="ph-app" id="app-stock" aria-label="看盤"></div>
+  <div class="ph-app" id="app-news" aria-label="財經新聞"></div>
+  <div class="ph-app" id="app-camera" aria-label="相機"></div>
+  <div class="ph-app" id="app-gallery" aria-label="相簿"></div>
+  <div class="ph-app" id="app-map" aria-label="地圖"></div>
+  <div class="ph-app" id="app-calc" aria-label="計算機"></div>
+  <div class="ph-app" id="app-music" aria-label="音樂"></div>
+  <div id="phRecent" hidden></div>
+  </div>
+  <div class="ph-nav"><button type="button" data-nav="recent" aria-label="最近使用的 App"><svg viewBox="0 0 24 24"><path d="M7 6v12M12 6v12M17 6v12"/></svg></button><button type="button" data-nav="home" aria-label="主畫面"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="5"/></svg></button><button type="button" data-nav="back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+ </div></div>
+</div>
+<button type="button" id="phoneBtn" hidden aria-label="拿出手機 (P)" title="拿出手機 (P)"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></button>
+<div id="phNote" hidden role="status"></div>
 <dialog id="pf" aria-labelledby="pfTitle">
   <form method="dialog" class="pf-in" onsubmit="return false">
     <div class="pf-head"><b id="pfTitle">我的持股</b><button type="button" class="icon-btn" id="pfClose">關閉</button></div>
