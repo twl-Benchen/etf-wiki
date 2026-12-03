@@ -1190,6 +1190,15 @@ const RUNWAY_LIGHT = new THREE.MeshBasicMaterial({ color: 0x8fa9ff, toneMapped: 
   }
 }
 // 飛機起降：每 80 秒一輪 (轉向 → 起飛往東 → 消失在遠方 → 從東邊進場降落 → 滑行到西端)
+// 噴水池：水珠的時間、水面波光慢慢漂、水幕往下流 (離遠了不更新)
+function fountainUpdate(dt, T) {
+  DROP_MAT.uniforms.time.value = T; DROP_MAT.uniforms.scale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
+  for (const F of FOUNTAINS) {
+    if (Math.hypot(camera.position.x - F.x, camera.position.z - F.z) > 90) continue;
+    F.mats.forEach((t, i) => { t.offset.set(Math.sin(T * 0.13 + i) * 0.08 + T * 0.01, Math.cos(T * 0.11 + i) * 0.08); t.rotation = Math.sin(T * 0.05 + i) * 0.15; t.center.set(0.5, 0.5); });
+    for (const c of F.curtains) c.offset.y = (c.offset.y + dt * 0.9) % 1;
+  }
+}
 // 錦鯉：沿著各自的橢圓游，身體跟著左右擺 (離公園遠就不更新)
 const _kM = new THREE.Matrix4(), _kQ = new THREE.Quaternion(), _kE = new THREE.Euler(), _kV = new THREE.Vector3(), _kS = new THREE.Vector3();
 function koiUpdate(T) {
@@ -1260,6 +1269,51 @@ function truckUpdate(dt) {
   }
 }
 
+/* ---------------- 長椅 (可以坐)：金屬椅腳、木頭座板與椅背。每張長椅有左右兩個座位，記在 SEATS ---------------- */
+const SEATS = [];
+function vcolGeo(g, hex) { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; }
+function benchParts(parts, x, z, ry) {   // ry：坐下來時面向的方向
+  const f = [Math.sin(ry), Math.cos(ry)], at = (o, d) => [x + f[0] * d + Math.cos(ry) * o, z + f[1] * d - Math.sin(ry) * o];
+  const bx = (w, h, d, o, y, dd, hex, rx = 0) => { const [px, pz] = at(o, dd), g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.rotateY(ry); g.translate(px, y, pz); parts.push(vcolGeo(g, hex)); };
+  for (const o of [-0.78, 0.78]) { bx(0.07, 0.46, 0.06, o, 0.23, 0.18, '#2f3338'); bx(0.07, 0.88, 0.06, o, 0.44, -0.2, '#2f3338'); bx(0.07, 0.06, 0.46, o, 0.46, 0, '#2f3338'); bx(0.06, 0.05, 0.4, o, 0.68, 0.02, '#2f3338'); }   // 椅腳與扶手
+  for (const d of [-0.16, -0.04, 0.08, 0.2]) bx(1.7, 0.045, 0.1, 0, 0.49, d, '#a7703f');   // 座板 (四條木板)
+  for (const y of [0.68, 0.82]) bx(1.7, 0.1, 0.035, 0, y, -0.24, '#9a6a3c', -0.12);   // 椅背
+  for (const o of [-0.42, 0.42]) { const [sx, sz] = at(o, 0); SEATS.push({ x: sx, z: sz, ry, h: 0.51, used: false }); }
+  const hx = Math.abs(Math.cos(ry)) * 0.9 + Math.abs(Math.sin(ry)) * 0.3, hz = Math.abs(Math.sin(ry)) * 0.9 + Math.abs(Math.cos(ry)) * 0.3; COLL.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
+}
+// 石材與水的貼圖 (噴水池用)
+const STONE_TEX = (() => { const cv = mkCanvas(128, 128), g = cv.getContext('2d'); g.fillStyle = '#c9c5bc'; g.fillRect(0, 0, 128, 128); speckle(g, 128, 128, 1400, ['#b8b3a8', '#d8d4cb', '#a9a49a', '#e2ded6', '#9d988e'], 41, 2); g.strokeStyle = 'rgba(110,104,95,.35)'; g.lineWidth = 1.5; for (const y of [0, 64]) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke(); } for (const x of [0, 42, 85]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); g.beginPath(); g.moveTo(x + 21, 64); g.lineTo(x + 21, 128); g.stroke(); } return canvasTex(cv, { rep: true }); })();
+const POOL_TEX = (() => { const cv = mkCanvas(128, 128), g = cv.getContext('2d'); g.fillStyle = '#20607e'; g.fillRect(0, 0, 128, 128); const cs = ['#2a7598', '#1f6788', '#3383a6', '#276f90', '#3c90b2']; for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) { g.fillStyle = cs[(x * 5 + y * 3) % 5]; g.fillRect(x + 1, y + 1, 7, 7); } return canvasTex(cv, { rep: true }); })();
+const WATER_TEX = (() => {   // 水面的波光：淡淡的亮線，靠貼圖位移與旋轉看起來在動
+  const cv = mkCanvas(256, 256), g = cv.getContext('2d'), r = rng(9); g.fillStyle = '#3f93c0'; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 70; k++) { const y0 = r() * 256, a = 2 + r() * 5, ph = r() * 6, len = 30 + r() * 70, x0 = r() * 256; g.strokeStyle = `rgba(220,245,255,${0.18 + r() * 0.35})`; g.lineWidth = 1 + r() * 1.6; g.beginPath(); for (let x = 0; x <= len; x += 4) { const px = (x0 + x) % 256; const py = y0 + Math.sin(x / 9 + ph) * a; x ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }
+  return canvasTex(cv, { rep: true });
+})();
+const CURTAIN_TEX = (() => {   // 從水盤邊緣流下來的水幕：一條一條直的水痕 (透明背景)
+  const cv = mkCanvas(128, 128), g = cv.getContext('2d'), r = rng(12);
+  for (let k = 0; k < 90; k++) { const x = r() * 128, w = 1 + r() * 2.5, y = r() * 128, h = 30 + r() * 90, a = 0.25 + r() * 0.5; const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(235,248,255,0)'); gr.addColorStop(0.3, `rgba(235,248,255,${a})`); gr.addColorStop(1, 'rgba(235,248,255,0)'); g.fillStyle = gr; g.fillRect(x, y, w, h); if (y + h > 128) g.fillRect(x, y - 128, w, h); }
+  return canvasTex(cv, { rep: true });
+})();
+function waterMat(rep = 1) { const t = WATER_TEX.clone(); t.needsUpdate = true; t.repeat.set(rep, rep); return new THREE.MeshPhongMaterial({ map: t, color: 0xbfe6ff, transparent: true, opacity: 0.86, shininess: 90, specular: 0x88aabb, emissive: 0x0c2a3a, emissiveIntensity: 0.6, depthWrite: false }); }
+// 水柱：每一顆水珠沿著拋物線飛，時間在 shader 裡算 (幾百顆水珠也不用每格更新)
+const DROP_MAT = new THREE.ShaderMaterial({
+  uniforms: { time: { value: 0 }, scale: { value: 400 }, color: { value: new THREE.Color(0xe8f6ff) } }, transparent: true, depthWrite: false,
+  vertexShader: 'attribute vec3 vel; attribute float phase; attribute float life; uniform float time; uniform float scale; varying float vA;\nvoid main() { float t = mod(time + phase * life, life); vec3 p = position + vel * t + vec3(0.0, -4.9 * t * t, 0.0); vA = 1.0 - smoothstep(0.8, 1.0, t / life);\n vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = 0.085 * scale / max(0.5, -mv.z); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform vec3 color; varying float vA;\nvoid main() { vec2 c = gl_PointCoord - 0.5; float d = dot(c, c); if (d > 0.25) discard; gl_FragColor = vec4(color, vA * (1.0 - d * 3.2) * 0.9);\n#include <colorspace_fragment>\n}',
+});
+function dropJet(list, o, v, landY, n, jitter, r) {   // 一道水柱：起點 o、速度 v，落到 landY 的高度為止
+  const a = 4.9, b = -v[1], c = landY - o[1], life = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+  for (let k = 0; k < n; k++) { const j = () => 1 + (r() - 0.5) * jitter; list.push({ o, v: [v[0] * j() + (r() - 0.5) * jitter * 0.6, v[1] * j(), v[2] * j() + (r() - 0.5) * jitter * 0.6], ph: k / n + r() * 0.02, life: life * (1 + (r() - 0.5) * 0.06) }); }
+}
+function dropPoints(list) {
+  const g = new THREE.BufferGeometry(), P = new Float32Array(list.length * 3), V = new Float32Array(list.length * 3), Ph = new Float32Array(list.length), Lf = new Float32Array(list.length);
+  list.forEach((d, i) => { P.set(d.o, i * 3); V.set(d.v, i * 3); Ph[i] = d.ph; Lf[i] = d.life; });
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('vel', new THREE.BufferAttribute(V, 3)); g.setAttribute('phase', new THREE.BufferAttribute(Ph, 1)); g.setAttribute('life', new THREE.BufferAttribute(Lf, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...list[0].o), 6);
+  const m = new THREE.Points(g, DROP_MAT); m.renderOrder = 3; return m;
+}
+const FOUNTAINS = [];   // 每格更新：水面波光、水幕往下流
+
 /* ---------------- ETF 廣場：大螢幕、ETF 站牌、噴水池、牌樓 ---------------- */
 const plazaG = new THREE.Group(); city.add(plazaG);
 flatRect(PL.x0, PL.z0, PL.x1, PL.z1 + 0.2, 0.03, MAT.plaza, (PL.x1 - PL.x0) / 3, (PL.z1 - PL.z0) / 3);
@@ -1286,15 +1340,39 @@ ETF_KEYS.forEach((k, i) => {
   STOPS[k] = { x, z, sign };
   COLL.push({ x0: x - 0.12, x1: x + 0.12, z0: z - 0.12, z1: z + 0.12 });
 });
-{ // 噴水池、樹、長椅
-  const fx = -11.6, fz = PL.z1 - 9;
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.6, 28), MAT.curb); basin.position.set(fx, 0.3, fz); plazaG.add(basin);
-  const wat = new THREE.Mesh(new THREE.CircleGeometry(2.15, 28), new THREE.MeshLambertMaterial({ color: 0x5aa6d6, emissive: 0x1a4a6a, emissiveIntensity: 0.3 })); wat.rotation.x = -Math.PI / 2; wat.position.set(fx, 0.62, fz); plazaG.add(wat);   // 水面要高過池子頂面 (0.6)，不然會被蓋住
-  const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.3, 1.4, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0xbfe3f7, emissive: 0x3a7aa6, emissiveIntensity: 0.25, transparent: true, opacity: 0.6, depthWrite: false })); jet.position.set(fx, 2.8, fz); plazaG.add(jet);
-  const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 1.8, 10), MAT.curb); sp.position.set(fx, 1.2, fz); plazaG.add(sp);
-  COLL.push({ x0: fx - 2.5, x1: fx + 2.5, z0: fz - 2.5, z1: fz + 2.5 });
-  for (const [x, z] of [[11, PL.z0 + 9], [11, PL.z0 + 17], [-11.5, PL.z0 + 9], [12.5, PL.z1 - 5]]) instPush(INST.tree, x, 0, z, x, [0.8, 0.8, 0.8]);
-  for (const x of [9, 12.5]) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 0.6), MAT.trunk); b.position.set(x, 0.45, PL.z0 + 13); plazaG.add(b); }
+{ // 噴水池 (石材池子、兩層水盤、從水盤流下來的水幕、池邊 8 道拋物線水柱)、樹、長椅 (圍著噴水池，可以坐)
+  const fx = -9.2, fz = PL.z1 - 9.6, G = new THREE.Group(); G.position.set(fx, 0, fz); plazaG.add(G);
+  const stone = new THREE.MeshLambertMaterial({ map: STONE_TEX }), lathe = (pts, mat, seg = 40) => { const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), mat); m.castShadow = m.receiveShadow = true; G.add(m); return m; };
+  lathe([[3.02, 0], [3.1, 0.06], [3.1, 0.44], [3.02, 0.56], [2.72, 0.58], [2.64, 0.5], [2.62, 0.12]], stone, 48);   // 池子：外牆、圓弧的池邊、內牆
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(2.64, 40), new THREE.MeshLambertMaterial({ map: POOL_TEX })); floor.material.map.repeat.set(3, 3); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.12; G.add(floor);   // 池底的馬賽克
+  lathe([[0.62, 0.12], [0.62, 0.26], [0.36, 0.36], [0.27, 0.62], [0.24, 1.25], [0.32, 1.4], [0.01, 1.42]], stone, 24);   // 下層柱子
+  lathe([[0.3, 1.36], [0.62, 1.42], [1.04, 1.52], [1.16, 1.62], [1.12, 1.69], [1.02, 1.63], [0.32, 1.56], [0.01, 1.56]], stone, 40);   // 下層水盤
+  lathe([[0.19, 1.55], [0.16, 2.0], [0.23, 2.2], [0.01, 2.21]], stone, 20);   // 上層柱子
+  lathe([[0.16, 2.18], [0.36, 2.22], [0.6, 2.36], [0.67, 2.45], [0.63, 2.5], [0.56, 2.44], [0.2, 2.4], [0.01, 2.4]], stone, 32);   // 上層水盤
+  lathe([[0.1, 2.39], [0.09, 2.6], [0.15, 2.68], [0.07, 2.8], [0.01, 2.83]], stone, 16);   // 頂端的噴頭
+  const w0 = new THREE.Mesh(new THREE.CircleGeometry(2.64, 48), waterMat(2.2)); w0.rotation.x = -Math.PI / 2; w0.position.y = 0.44; G.add(w0);
+  const w1 = new THREE.Mesh(new THREE.CircleGeometry(1.04, 32), waterMat(1)); w1.rotation.x = -Math.PI / 2; w1.position.y = 1.62; G.add(w1);
+  const w2 = new THREE.Mesh(new THREE.CircleGeometry(0.58, 24), waterMat(0.6)); w2.rotation.x = -Math.PI / 2; w2.position.y = 2.46; G.add(w2);
+  const curtain = (rTop, rBot, yTop, yBot) => { const t = CURTAIN_TEX.clone(); t.needsUpdate = true; t.repeat.set(Math.round(rTop * 6), 1); const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, yTop - yBot, 40, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, color: 0xd8eefa })); m.position.y = (yTop + yBot) / 2; m.renderOrder = 4; G.add(m); return t; };
+  const c1 = curtain(1.15, 1.3, 1.64, 0.44), c2 = curtain(0.665, 0.76, 2.47, 1.62);
+  // 水柱：池邊 8 個噴口往中間噴 (落在水幕外圈)，頂端往上噴一小段落回上層水盤
+  const drops = [], r = rng(31);
+  for (let k = 0; k < 8; k++) {
+    const a = k / 8 * Math.PI * 2, ox = Math.cos(a) * 2.58, oz = Math.sin(a) * 2.58, T = 0.75, d = 0.8, vy = (0.44 - 0.62 + 4.9 * T * T) / T;
+    const nz = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.12, 8), MAT.metal); nz.position.set(ox, 0.6, oz); G.add(nz);
+    dropJet(drops, [fx + ox, 0.64, fz + oz], [-Math.cos(a) * d / T, vy, -Math.sin(a) * d / T], 0.44, 42, 0.05, r);
+  }
+  for (let k = 0; k < 60; k++) { const a = r() * Math.PI * 2, sp = 0.25 + r() * 0.3; dropJet(drops, [fx, 2.84, fz], [Math.cos(a) * sp, 2.9 + r() * 0.4, Math.sin(a) * sp], 2.46, 1, 0.02, r); }
+  drops.forEach((d, i) => { if (i >= 8 * 42) d.ph = r(); });
+  plazaG.add(dropPoints(drops));
+  FOUNTAINS.push({ x: fx, z: fz, mats: [w0.material.map, w1.material.map, w2.material.map], curtains: [c1, c2] });
+  for (const [ox, oz, ox2, oz2] of [[-2.25, -2.25, 2.25, 2.25], [-3.15, -1.3, 3.15, 1.3], [-1.3, -3.15, 1.3, 3.15]]) COLL.push({ x0: fx + ox, x1: fx + ox2, z0: fz + oz, z1: fz + oz2 });   // 用三個方塊近似圓形
+  for (const [x, z] of [[11, PL.z0 + 9], [11, PL.z0 + 17], [-11.5, PL.z0 + 7], [12.5, PL.z1 - 5]]) instPush(INST.tree, x, 0, z, x, [0.8, 0.8, 0.8]);
+  // 長椅：兩張面向噴水池 (離池邊 1.8 公尺，不會穿模)，右邊樹下三張
+  const parts = [];
+  benchParts(parts, fx - 5.0, fz + 0.4, Math.PI / 2); benchParts(parts, fx + 0.3, fz + 4.95, Math.PI);
+  benchParts(parts, 9, PL.z0 + 13, 0); benchParts(parts, 12.6, PL.z0 + 13, 0); benchParts(parts, 13.2, PL.z1 - 9, -Math.PI / 2);
+  const bm = new THREE.Mesh(mergeGeometries(parts), VCOL); bm.castShadow = bm.receiveShadow = true; plazaG.add(bm);
 }
 // 牌樓 (跨過馬路或廣場入口的大招牌)
 function arch(cx, cz, ax, az, span, textA, textB, color = '#b3261e') {
@@ -1395,13 +1473,8 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   // 長椅 (木頭座板加椅背) 與樹籬：合成一個網格
   const parts = [], colr = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.toNonIndexed(); };
   const boxP = (w, h, d, x, yy, z, ry, hex) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, yy, z); parts.push(colr(g, hex)); };
-  const bench = (x, z, ry) => {   // ry：椅子面向的方向
-    const f = [Math.sin(ry), Math.cos(ry)], at = (o, yy, d) => [x + f[0] * d + Math.cos(ry) * o, yy, z + f[1] * d - Math.sin(ry) * o];
-    for (const o of [-0.75, 0.75]) { const [px, py, pz] = at(o, 0.22, 0); boxP(0.08, 0.44, 0.5, px, py, pz, ry, '#2f3338'); }
-    { const [px, py, pz] = at(0, 0.46, 0); boxP(1.8, 0.07, 0.5, px, py, pz, ry, '#9a6a3c'); }
-    { const [px, py, pz] = at(0, 0.78, -0.24); boxP(1.8, 0.36, 0.06, px, py, pz, ry, '#8a5d33'); }
-    const hx = Math.abs(Math.cos(ry)) * 0.9 + Math.abs(Math.sin(ry)) * 0.3, hz = Math.abs(Math.sin(ry)) * 0.9 + Math.abs(Math.cos(ry)) * 0.3; COLL.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
-  };
+  const bench = (x, z, ry) => benchParts(parts, x, z, ry);   // 長椅 (可以坐)，見 benchParts
+
   for (let t = 0.2; t < 0.9; t += 0.3) { bench(a0 - 0.9, b0 + (b1 - b0) * t, Math.PI / 2); bench(a1 + 0.9, b0 + (b1 - b0) * t + 4, -Math.PI / 2); }
   bench(cx - 5, b0 - 0.9, 0); bench(cx + 6, b0 - 0.9, 0);
   for (const [bx, bz, ry] of [[cx - 4, pondZ + pr[1] + 2.4, Math.PI], [cx + 4, pondZ + pr[1] + 2.4, Math.PI]]) bench(bx, bz, ry);
@@ -1487,6 +1560,8 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   COLL.push({ x0: sx - 0.2, x1: sx + 0.2, z0: sz - 0.2, z1: sz + 0.2 });
   // 公園裡的人 (離你近的會換成有動畫的人物)：涼亭下聊天、水池邊看魚
   for (const [x, z, ry] of [[pvx - 1, pvz + 0.9, Math.PI * 0.9], [pvx + 1.1, pvz - 0.6, -Math.PI * 0.4], [cx + 3, pondZ - pr[1] - 1.4, 0], [cx - 7.5, pondZ - 3, Math.PI / 2]]) shopkeepers.push({ x, z, ry, h: hashStr('park' + x), n: null });
+  // 坐在長椅上的人 (每張長椅只坐一邊，另一邊留給玩家)：池邊兩張、外圈步道一張、廣場一張
+  for (const k of [4, 14, 26, 28]) { const st = SEATS[k]; if (!st || st.used) continue; st.used = true; shopkeepers.push({ x: st.x, z: st.z, ry: st.ry, h: hashStr('sit' + k), n: null, sit: st }); }   // 廣場樹下一張、公園外圈步道一張、池邊兩張
 }
 
 /* ---------------- 路燈、行道樹、機車、柱子、屋頂雜物 (instanced) ---------------- */
@@ -1551,7 +1626,8 @@ function people(n) {
 const KEEP = people(shopkeepers.length);
 {
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
-  shopkeepers.forEach((k, i) => { Q.setFromEuler(E.set(0, k.ry, 0)); M4.compose(V.set(k.x, 0.04, k.z), Q, S); k.M = M4.clone(); KEEP[0].setMatrixAt(i, M4); KEEP[1].setMatrixAt(i, M4); KEEP[0].setColorAt(i, SHIRTS[k.h % SHIRTS.length]); });
+  shopkeepers.forEach((k, i) => { Q.setFromEuler(E.set(0, k.ry, 0)); M4.compose(V.set(k.x, 0.04, k.z), Q, k.sit ? new THREE.Vector3(0, 0, 0) : S); k.M = M4.clone();   // 坐著的人沒有簡易模型 (離遠了就不畫)
+    KEEP[0].setMatrixAt(i, M4); KEEP[1].setMatrixAt(i, M4); KEEP[0].setColorAt(i, SHIRTS[k.h % SHIRTS.length]); });
 }
 const WALKERS = [];
 { const r = rng(5); for (let i = 0; i < 40; i++) WALKERS.push({ s: r() * LAY.P, off: (r() < 0.5 ? 1 : -1) * (r() < 0.6 ? L.road + 1.25 + r() * 0.6 : L.front + 1.1 + r() * 1.2), dir: r() < 0.5 ? 1 : -1, v: 1 + r() * 0.6, ph: r() * 6 }); }
@@ -1761,6 +1837,7 @@ function planPath(x1, z1) {
 let onArrive = null;
 function walkToPoint(x, z, { face = null, label = '', then = null, fast = false } = {}) {
   if (ME.sleep) wakeUp();
+  if (ME.sit) standUp();
   const { pts, D } = planPath(x, z), dur = clamp(D / (fast ? 22 : 10), 0.5, fast ? 2.6 : 4);
   ME.auto = { pts, i: 0, v: Math.max(5, D / dur), face, stuck: 0, last: [ME.x, ME.z], label };
   onArrive = then; showWalkChip(label);
@@ -1774,6 +1851,7 @@ function walkToStore(name, { card = false, fast = true } = {}) {
 }
 function teleport(x, z, yaw) {
   if (ME.sleep) wakeUp(true);
+  if (ME.sit) standUp();
   ME.x = x; ME.z = z; ME.y = 0; ME.vy = 0; if (yaw != null) { ME.yaw = yaw; ME.face = yaw; } ME.auto = null; onArrive = null; showWalkChip(null); npcT = 0;
 }
 function teleportStore(name, card = true) { const c = CO[name]; if (!c || !c.front) return; const [x, z] = doorOf(c); teleport(x, z, storeFace(c)); ME.pitch = ME.view === 'fp' ? 0.28 : 0.12; if (card) openCard(name); }
@@ -1985,6 +2063,7 @@ const typing = e => { const t = e.target; return t && (t.tagName === 'INPUT' || 
 addEventListener('keydown', e => {
   if (typing(e) || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
+  if (ME.sit && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'f'].includes(k)) { e.preventDefault(); if (ME.sit.t > 0.5) standUp(); return; }   // 坐著：按方向鍵站起來
   if (ME.sleep && k === 'v') return;
   if (ME.sleep && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'e', 'enter', 'f'].includes(k)) { e.preventDefault(); if (ME.sleep.t > 0.8) wakeUp(); return; }   // 睡覺中：按方向鍵、空白鍵或 E 起床
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', ' '].includes(k)) { keys.add(k); if (k === ' ' || k.startsWith('arrow')) e.preventDefault(); }
@@ -1992,7 +2071,7 @@ addEventListener('keydown', e => {
   if (k === 'v') setView(ME.view === 'tp' ? 'fp' : 'tp');
   if (k === 'f') setRide(!ME.ride);
   if (k === 'm') toggleMap();
-  if (k === 'e' || k === 'enter') { if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__park') startSleep(); else if (NEAR) openCard(NEAR); }
+  if (k === 'e' || k === 'enter') { if (ME.sit) standUp(); else if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__seat') sitDown(nearSeat()); else if (NEAR === '__park') startSleep(); else if (NEAR) openCard(NEAR); }
   if (k === 'q') toggleQuests();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
@@ -2047,6 +2126,7 @@ function hoverPick(e) {
 }
 function setRide(on) {
   if (ME.sleep) wakeUp(true);
+  if (ME.sit) standUp();
   if (ME.ride !== on) window.SFX?.ride(on);
   ME.ride = on; ME.v = on ? Math.min(ME.speed, 6) : 0; ME.brake = ME.accS = ME.kp = ME.kv = 0; KICK.g.visible = on;
   const b = document.getElementById('rideBtn'); if (b) { b.textContent = on ? '下車' : '滑板車'; b.setAttribute('aria-pressed', String(on)); }
@@ -2117,10 +2197,32 @@ function wakeUp(silent) {
   if (S.view !== ME.view) setView(S.view);
   if (!silent && typeof toast === 'function') toast(typeof timeH === 'number' && timeH - S.h0 > 1 ? `<b>睡飽了！</b>一覺睡到 ${String(Math.floor(timeH)).padStart(2, '0')}:${String(Math.round((timeH % 1) * 60)).padStart(2, '0')}，起來走走吧。` : '<b>起床了！</b>', 2600);
 }
+/* ---------------- 坐長椅：靠近長椅按 E (手機點提示) 坐下，按方向鍵或 E 站起來 ---------------- */
+let SIT = null;   // 坐姿時臀部相對角色原點的高度與前後位置 (載入人物後量一次)
+function nearSeat() { let best = null, bd = 1.5; for (const s of SEATS) { if (s.used) continue; const d = Math.hypot(s.x - ME.x, s.z - ME.z); if (d < bd) { bd = d; best = s; } } return best; }
+function sitDown(seat) {
+  if (!seat || ME.sit || ME.sleep) return; if (ME.ride) setRide(false); cancelAuto(); closeCard();
+  const f = [Math.sin(seat.ry), Math.cos(seat.ry)], hipF = SIT ? SIT.fwd : 0, x = seat.x - f[0] * (hipF + 0.04), z = seat.z - f[1] * (hipF + 0.04);
+  ME.sit = { seat, t: 0, from: [ME.x, ME.z, ME.face], to: [x, z, seat.ry], y: seat.h - (SIT ? SIT.y : 0.26) }; seat.used = true; ME.speed = 0; ME.v = 0;
+  setNear(null, null);
+}
+function standUp() {
+  const S = ME.sit; if (!S) return; ME.sit = null; S.seat.used = false;
+  const f = [Math.sin(S.seat.ry), Math.cos(S.seat.ry)]; ME.x = S.seat.x + f[0] * 0.8; ME.z = S.seat.z + f[1] * 0.8; ME.y = 0;   // 站到長椅前面 (長椅本身會擋路)
+  AV.legs[0].rotation.x = AV.legs[1].rotation.x = 0;
+}
+function sitUpdate(dt) {
+  const S = ME.sit; S.t += dt; const k = Math.min(1, S.t / 0.45), e = k * k * (3 - 2 * k);
+  ME.x = lerp(S.from[0], S.to[0], e); ME.z = lerp(S.from[1], S.to[1], e); let df = S.to[2] - S.from[2]; df = Math.atan2(Math.sin(df), Math.cos(df)); ME.face = S.from[2] + df * e;
+  AV.g.position.set(ME.x, S.y * e, ME.z); AV.g.rotation.set(0, ME.face, 0);
+  if (!ASSET.player) { AV.legs[0].rotation.x = AV.legs[1].rotation.x = -1.45 * e; }   // 簡易模型：腳往前伸
+}
 function updateNear() {
   if (ME.auto) { setNear(null, null); return; }
   const w = ME.v > 4 ? null : nearWalker();
   if (w != null) setNear(null, w);
+  else if (ME.sit) setNear('__sitting', null);
+  else if (!ME.ride && !ME.sleep && ME.v < 4 && nearSeat()) setNear('__seat', null);
   else if (!ME.ride && inPark(ME.x, ME.z) && ME.z < PK.z1 - 1) setNear(ME.sleep ? '__sleep' : '__park', null);
   else setNear(nearestStore(), null);
 }
@@ -2129,6 +2231,7 @@ function setNear(name, npc) {
   if (name === NEAR && npc === NEAR_NPC && name !== '__park') return; NEAR = name; NEAR_NPC = npc; const el = document.getElementById('near'); if (!el) return;
   if (npc != null) { el.innerHTML = `<b>${WALKERS[npc].name}</b><span class="k">路人｜${TOUCH ? '點這裡聊天' : '按 E 聊天'}</span>`; el.hidden = !!CHAT; return; }
   if (!name || CARD === name) { el.hidden = true; return; }
+  if (name === '__seat' || name === '__sitting') { el.innerHTML = name === '__seat' ? `<b>長椅</b><span class="k">${TOUCH ? '點這裡坐下' : '按 E 坐下'}</span>` : `<b>坐著休息</b><span class="k">${TOUCH ? '推搖桿或點這裡站起來' : '按方向鍵或 E 站起來'}</span>`; el.hidden = false; return; }
   if (name === '__park' || name === '__sleep') { const h = parkHint(name === '__sleep'); if (el.innerHTML !== h) el.innerHTML = h; el.hidden = false; return; }   // 公園提示：大盤數字可能變了，每次都檢查
   const c = CO[name], v = chg[name] ?? 0;
   el.innerHTML = `<b>${c.name}</b> <span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${fmtPct(v)}</span><span class="k">${TOUCH ? '點這裡看店家' : '按 E 看店家'}</span>`;
@@ -2294,6 +2397,11 @@ function setupMinis(gl) {
   ASSET.mscale = 1.5 / h;   // Q 版人物身高 1.5 公尺 (頭大身體小)
   { let bm = null; first.traverse(o => { if (o.isSkinnedMesh && /body/i.test(o.name) && !bm) bm = o; }); const bb = measure(bm || body); ASSET.backD = Math.max(0.12, -bb.min.z * ASSET.mscale) + 0.06; }
   setPlayerModel(playerModel());
+  { // 量一次坐姿：臀部 (兩條腿的關節) 相對角色原點的高度與前後位置
+    const t = makeCharacter({ model: MINI_MODELS[0] }); play(t, 'sit', 0); t.mixer.update(0.6); t.holder.updateMatrixWorld(true);
+    const hip = t.bones['leg-left'].getWorldPosition(new THREE.Vector3()).add(t.bones['leg-right'].getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);
+    SIT = { y: hip.y - t.holder.position.y, fwd: hip.z - t.holder.position.z }; scene.remove(t.holder);
+  }
   // 路人與店長：離你近的才換成有動畫的模型 (每個人物很輕，可以多放幾個)
   const nW = isDesk() ? 20 : 10, nK = isDesk() ? 10 : 5;
   for (let i = 0; i < nW + nK; i++) {
@@ -2336,7 +2444,8 @@ function aimBone(bone, child, target) {   // 讓骨頭指向目標點 (簡單的
 function charUpdate(dt) {
   const P = ASSET.player; if (!P) return;
   let name = 'Idle_Loop', ts = 1;
-  if (ME.ride) name = 'Ride';   // 騎車時跳起來也維持握龍頭的姿勢 (不播跳躍動作，手不會張開)
+  if (ME.sit) name = 'sit';
+  else if (ME.ride) name = 'Ride';   // 騎車時跳起來也維持握龍頭的姿勢 (不播跳躍動作，手不會張開)
   else if (ME.y > 0.08) name = 'Jump_Loop';
   else if (ME.speed > 2.6) { name = 'Sprint_Loop'; ts = clamp(ME.speed / 6.5, 0.65, 1.6); }
   else if (ME.speed > 0.3) { name = 'Walk_Loop'; ts = clamp(ME.speed / 1.3, 0.6, 1.8); }
@@ -2364,7 +2473,7 @@ function npcPoolUpdate(dt) {
     };
     assign(WALKERS, pool.walk, w => w.p ? [w.p.x, w.p.z] : [ringPt(w.s, w.off).x, ringPt(w.s, w.off).z], 40, () => {}, (i, ch) => { ch.formal = i % 4 === 1; });
     assign(shopkeepers, pool.keep, k => [k.x, k.z], 26, i => { KEEP[0].setMatrixAt(i, shopkeepers[i].M); KEEP[1].setMatrixAt(i, shopkeepers[i].M); KEEP[0].instanceMatrix.needsUpdate = KEEP[1].instanceMatrix.needsUpdate = true; },
-      (i, ch) => { const k = shopkeepers[i], M = new THREE.Matrix4().makeScale(0, 0, 0); KEEP[0].setMatrixAt(i, M); KEEP[1].setMatrixAt(i, M); KEEP[0].instanceMatrix.needsUpdate = KEEP[1].instanceMatrix.needsUpdate = true; ch.holder.position.set(k.x, 0.04, k.z); ch.holder.rotation.y = k.ry; });
+      (i, ch) => { const k = shopkeepers[i], M = new THREE.Matrix4().makeScale(0, 0, 0); KEEP[0].setMatrixAt(i, M); KEEP[1].setMatrixAt(i, M); KEEP[0].instanceMatrix.needsUpdate = KEEP[1].instanceMatrix.needsUpdate = true; if (k.sit && SIT) { const f = [Math.sin(k.ry), Math.cos(k.ry)]; ch.holder.position.set(k.x - f[0] * (SIT.fwd + 0.04), k.sit.h - SIT.y, k.z - f[1] * (SIT.fwd + 0.04)); } else ch.holder.position.set(k.x, 0.04, k.z); ch.holder.rotation.y = k.ry; });
   }
   for (const ch of pool.walk) if (ch.who != null) {
     const w = WALKERS[ch.who]; if (!w.p) continue;
@@ -2376,7 +2485,7 @@ function npcPoolUpdate(dt) {
   }
   for (const ch of pool.keep) if (ch.who != null) {
     const k = shopkeepers[ch.who], talk = (CARD && CARD === k.n) || (CHAT && CHAT.store === k.n);
-    play(ch, talk ? 'Idle_Talking_Loop' : 'Idle_Loop'); ch.mixer.update(dt);
+    play(ch, talk ? 'Idle_Talking_Loop' : k.sit ? 'sit' : 'Idle_Loop'); ch.mixer.update(dt);
   }
 }
 let npcT = 0, CHAT = null;
@@ -2419,10 +2528,8 @@ function setupCitybits(gl) {
     if (Math.floor(s0 / 34) % 2 === 0 && !nearXW(s0, 1.5)) hyd.push({ x: q.x, y: 0.04, z: q.z, ry: Math.atan2(q.nx, q.nz), s: [1, 1, 1] });
   }
   void trash;
-  for (const [x, z, ry] of [[9, PL.z0 + 13, 0], [12.5, PL.z0 + 13, 0], [-12.5, PL.z0 + 15, Math.PI / 2], [12.5, PL.z1 - 9, -Math.PI / 2]]) bench.push({ x, y: 0.03, z, ry, s: [1, 1, 1] });
   for (let x = PL.x0 + 1.2; x < PL.x1 - 1; x += 2.4) if (Math.abs(x) > 14.4) bush.push({ x, y: 0.03, z: PL.z0 + 0.9, ry: x, s: [1, 1, 1] });
-  void lights; put('firehydrant', 0.8, hyd); put('bench', 0.9, bench); put('bush', 1.1, bush);   // 紅綠燈改用自己做的號誌 (會切換燈號)；trash_A 是黑色垃圾袋，台灣街上不常見，不放
-  plazaG.children.filter(o => o.isMesh && o.material === MAT.trunk && o.geometry.parameters && o.geometry.parameters.width === 2.2).forEach(o => o.visible = false);
+  void lights; put('firehydrant', 0.8, hyd); void bench; put('bush', 1.1, bush);   // 長椅改用自己做的 (可以坐)   // 紅綠燈改用自己做的號誌 (會切換燈號)；trash_A 是黑色垃圾袋，台灣街上不常見，不放
 }
 async function loadAssets() {
   try {
@@ -2435,13 +2542,14 @@ async function loadAssets() {
 /* ---------------- 每一格畫面的更新 ---------------- */
 const _fw = new THREE.Vector3();
 function worldUpdate(dt, T) {
-  planeUpdate(T); truckUpdate(dt); sigUpdate(dt); koiUpdate(T);
+  planeUpdate(T); truckUpdate(dt); sigUpdate(dt); koiUpdate(T); fountainUpdate(dt, T);
   // 移動
   let fi = 0, si = 0;
   if (keys.has('w') || keys.has('arrowup')) fi += 1; if (keys.has('s') || keys.has('arrowdown')) fi -= 1;
   if (keys.has('d') || keys.has('arrowright')) si += 1; if (keys.has('a') || keys.has('arrowleft')) si -= 1;
   if (JOY.on) { fi += -JOY.y; si += JOY.x; }
-  if (ME.sleep) { if (Math.hypot(fi, si) > 0.3 && ME.sleep.t > 0.8) wakeUp(); fi = 0; si = 0; }   // 睡覺中不能走 (推搖桿或按方向鍵會起床)
+  if (ME.sleep) { if (Math.hypot(fi, si) > 0.3 && ME.sleep.t > 0.8) wakeUp(); fi = 0; si = 0; }
+  if (ME.sit) { if (Math.hypot(fi, si) > 0.3 && ME.sit.t > 0.5) standUp(); fi = 0; si = 0; }   // 坐著不能走 (推搖桿會站起來)   // 睡覺中不能走 (推搖桿或按方向鍵會起床)
   const inputLen = Math.hypot(fi, si);
   if (inputLen > 0.05 && ME.auto) cancelAuto();
   const look = [Math.sin(ME.yaw), Math.cos(ME.yaw)], right = [-Math.cos(ME.yaw), Math.sin(ME.yaw)];
@@ -2503,6 +2611,7 @@ function worldUpdate(dt, T) {
     AV.legs[0].rotation.x = sn * sw; AV.legs[1].rotation.x = -sn * sw; AV.arms[0].rotation.x = -sn * sw * 0.9; AV.arms[1].rotation.x = sn * sw * 0.9;
     AV.g.position.set(ME.x, ME.y + Math.abs(Math.cos(ME.phase)) * 0.05 * Math.min(1, ME.speed / 3), ME.z); AV.g.rotation.set(0, ME.face, 0);
     if (ME.sleep) sleepUpdate(dt);
+    if (ME.sit) sitUpdate(dt);
   }
   charUpdate(dt);
   updateCamera(dt);
