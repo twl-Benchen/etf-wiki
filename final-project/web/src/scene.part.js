@@ -1061,6 +1061,89 @@ function depot({ fx, out, z0, z1, depth, H, doorW = 10, doorH = 6.4, y0 = 0, lab
 depot({ fx: TRK.doorW, out: 1, z0: -(RR + L.shop) + 0.02, z1: -(RR - L.cOut), depth: 26, H: 14.4, label: '都會物流中心', sub: '貨車出入口　請注意來車' });
 depot({ fx: TRK.doorE, out: -1, z0: -RR - 12, z1: -RR + 12, depth: 26, H: 16, y0: 0, label: '港區貨櫃集散站', sub: '貨櫃車進出　限速 10 公里', signBg: '#1f5a6b' });
 
+/* ---------------- 漁港魚市場：港區入口北側 (原本是一片空地)。有屋頂的市場，可以走進去逛；碼頭邊停著漁船 ---------------- */
+const MK = { x0: RR - 10, x1: RR + 11.5, z0: -RR - 27, z1: -RR - 9.4, boats: [] };
+{
+  const mc = (MK.x0 + MK.x1) / 2, W = MK.x1 - MK.x0, D = MK.z1 - MK.z0, G = new THREE.Group(); city.add(G);
+  const tex = (w, h, fn, rep = true) => { const cv = mkCanvas(w, h), g = cv.getContext('2d'); fn(g, w, h); return canvasTex(cv, { rep }); };
+  // 地板：濕濕的水泥地 (深色的水漬)
+  const floorT = tex(128, 128, (g) => { g.fillStyle = '#8e9192'; g.fillRect(0, 0, 128, 128); speckle(g, 128, 128, 600, ['#858889', '#999c9d', '#7d8081'], 77, 2); const r = rng(5); for (let k = 0; k < 7; k++) { g.fillStyle = 'rgba(40,52,60,.28)'; g.beginPath(); g.ellipse(r() * 128, r() * 128, 8 + r() * 16, 5 + r() * 10, r() * 3, 0, 7); g.fill(); } g.strokeStyle = 'rgba(60,60,60,.3)'; g.strokeRect(0, 0, 128, 128); });
+  flatRect(MK.x0 - 0.5, MK.z0 - 0.5, MK.x1 + 0.5, MK.z1 + 0.4, 0.045, new THREE.MeshLambertMaterial({ map: floorT }), (W + 1) / 4, (D + 1) / 4);
+  // 鋼柱、桁架、藍色浪板屋頂 (兩片斜屋頂)
+  const steel = new THREE.MeshLambertMaterial({ color: 0x5b6670 }), H = 6.2, ridge = 8.2;
+  for (const x of [MK.x0, MK.x0 + W / 3, MK.x0 + 2 * W / 3, MK.x1]) for (const z of [MK.z0, MK.z1]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.32, H, 0.32), steel); c.position.set(x, H / 2, z); G.add(c); COLL.push({ x0: x - 0.25, x1: x + 0.25, z0: z - 0.25, z1: z + 0.25 }); }
+  for (const x of [MK.x0, MK.x0 + W / 3, MK.x0 + 2 * W / 3, MK.x1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, D), steel); b.position.set(x, H, (MK.z0 + MK.z1) / 2); G.add(b); const k = new THREE.Mesh(new THREE.BoxGeometry(0.16, ridge - H, 0.16), steel); k.position.set(x, (H + ridge) / 2, (MK.z0 + MK.z1) / 2); G.add(k); }
+  for (const z of [MK.z0, MK.z1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 0.3, 0.22), steel); b.position.set(mc, H, z); G.add(b); }
+  const roofT = tex(64, 64, (g) => { for (let x = 0; x < 64; x += 8) { const gr = g.createLinearGradient(x, 0, x + 8, 0); gr.addColorStop(0, '#2f6aa3'); gr.addColorStop(0.5, '#4f8cc6'); gr.addColorStop(1, '#2a5f93'); g.fillStyle = gr; g.fillRect(x, 0, 8, 64); } });
+  const slope = Math.hypot(D / 2 + 0.8, ridge - H), ang = Math.atan2(ridge - H, D / 2 + 0.8);
+  for (const sg of [-1, 1]) { const rf = new THREE.Mesh(planeUV(W + 1.6, slope, (W + 1.6) / 1.2, 1), new THREE.MeshLambertMaterial({ map: roofT, side: THREE.DoubleSide, emissive: 0x3a5a7a, emissiveIntensity: 0.55 })); rf.material.map.wrapS = rf.material.map.wrapT = THREE.RepeatWrapping; rf.rotation.set(-Math.PI / 2 + sg * ang, 0, 0); rf.rotation.order = 'XYZ'; rf.position.set(mc, (H + ridge) / 2 + 0.1, (MK.z0 + MK.z1) / 2 + sg * (D / 4 + 0.4)); rf.castShadow = rf.receiveShadow = true; G.add(rf); }
+  // 招牌：屋簷下的大招牌、兩側的直式小招牌
+  const signT = tex(1024, 160, (g) => { g.fillStyle = '#b3261e'; g.fillRect(0, 0, 1024, 160); g.strokeStyle = '#f6d36b'; g.lineWidth = 8; g.strokeRect(8, 8, 1008, 144); g.fillStyle = '#fff6d8'; g.font = `900 96px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('漁港魚市場', 400, 84); g.font = `700 40px ${FONT}`; g.fillStyle = '#ffe08a'; g.fillText('現撈海鮮・每日直送', 820, 84); }, false);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.86, W * 0.86 * 160 / 1024), new THREE.MeshLambertMaterial({ map: signT, emissiveMap: signT, emissive: 0xffffff, emissiveIntensity: 0.25, side: THREE.DoubleSide })); sign.position.set(mc, H + 0.95, MK.z1 + 0.05); G.add(sign);
+  // 攤位：4 排 × 2 列，每個攤位是不鏽鋼檯子加一層碎冰，冰上擺魚、蝦、花枝；攤位上方吊著燈與分類牌
+  const iceT = tex(64, 64, (g) => { g.fillStyle = '#e9f4f8'; g.fillRect(0, 0, 64, 64); const r = rng(8); for (let k = 0; k < 140; k++) { g.fillStyle = pick(['#ffffff', '#d4e8f0', '#c3dde8', '#f6fbfd'], k); g.beginPath(); g.arc(r() * 64, r() * 64, 1.5 + r() * 2.5, 0, 7); g.fill(); } });
+  const iceM = new THREE.MeshLambertMaterial({ map: iceT }), STALLS = [], FISH = [], SHRIMP = [], SQUID = [], BOX = [], CRATE = [], r = rng(606);
+  const LABELS = ['鮮魚', '蝦蟹', '貝類', '生魚片', '鮮魚', '小卷', '鮮魚', '魚丸'];
+  const labelT = tex(512, 64, (g) => { LABELS.forEach((t, i) => { const x = i * 64; g.fillStyle = ['#c0392b', '#e08a1e', '#2b8a57', '#1f5fa8'][i % 4]; g.fillRect(x + 2, 2, 60, 60); g.fillStyle = '#fff'; g.font = `900 ${t.length > 2 ? 17 : 22}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + 32, 33); }); }, false);
+  const labels = [];
+  [MK.x0 + 2.6, MK.x0 + 8.0, MK.x1 - 8.0, MK.x1 - 2.6].forEach((sx, ci) => [MK.z1 - 5.2, MK.z1 - 12.2].forEach((sz, ri) => {
+    const k = ci * 2 + ri, w = 1.5, len = 4.4;
+    STALLS.push({ x: sx, z: sz });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w, 0.85, len), new THREE.MeshLambertMaterial({ color: 0xb9c2c8 })); base.position.set(sx, 0.43, sz); G.add(base);
+    const ice = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, 0.12, len - 0.1), iceM); ice.position.set(sx, 0.9, sz); ice.rotation.x = 0; G.add(ice);
+    COLL.push({ x0: sx - w / 2 - 0.1, x1: sx + w / 2 + 0.1, z0: sz - len / 2 - 0.1, z1: sz + len / 2 + 0.1 });
+    const kind = LABELS[k];
+    for (let a = 0; a < 14; a++) {   // 冰上擺的東西 (依攤位種類)
+      const x = sx + (r() - 0.5) * (w - 0.35), z = sz + (r() - 0.5) * (len - 0.4), ry = r() < 0.5 ? 0 : Math.PI, rot = r() * 0.5 - 0.25;
+      if (kind === '蝦蟹' || kind === '貝類') SHRIMP.push({ x, y: 0.99, z, ry: r() * 6, s: 0.9 + r() * 0.4, c: kind === '蝦蟹' ? pick(['#ff7a45', '#e85b2c', '#f08a5d'], a) : pick(['#3b3a3f', '#c9b38f', '#e6d7c3'], a) });
+      else if (kind === '小卷') SQUID.push({ x, y: 0.99, z, ry: rot, s: 0.9 + r() * 0.3, c: pick(['#f3e9e1', '#e9d2cc', '#f7efe8'], a) });
+      else if (kind === '魚丸') BOX.push({ x, y: 1.02, z, ry: 0, s: 0.5, c: pick(['#f2efe6', '#e9e2d0'], a) });
+      else FISH.push({ x, y: 0.99, z, ry: ry + Math.PI / 2 + rot, s: 0.8 + r() * 0.7, c: kind === '生魚片' ? pick(['#f07a5a', '#e8584a', '#f39a7a'], a) : pick(['#dfe7ec', '#c9d5dd', '#f0f4f6', '#a9bccb', '#ff6a55', '#f0c260'], a) });
+    }
+    labels.push({ x: sx, y: 3.2, z: sz, k });
+    for (let b = 0; b < 3; b++) CRATE.push({ x: sx + (b - 1) * 0.55, y: 0.17, z: sz + (ri ? -1 : 1) * (len / 2 + 0.45), ry: 0, s: 1, c: pick(['#2f6fd6', '#d9342b', '#2fa36b'], k + b) });
+    shopkeepers.push({ x: sx + (ci < 2 ? -1 : 1) * (w / 2 + 0.55), z: sz + (ri ? 0.8 : -0.8), ry: ci < 2 ? Math.PI / 2 : -Math.PI / 2, h: hashStr('mk' + k), n: null });   // 攤販
+  }));
+  // 分類牌與燈 (吊在攤位上方)
+  for (const L_ of labels) { const g = new THREE.PlaneGeometry(0.9, 0.9), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, (L_.k + uv.getX(i)) / LABELS.length); const lm = new THREE.MeshLambertMaterial({ map: labelT, emissiveMap: labelT, emissive: 0xffffff, emissiveIntensity: 0.2 }); for (const ry of [Math.PI / 2, -Math.PI / 2]) { const m = new THREE.Mesh(g, lm); m.position.set(L_.x + (ry > 0 ? 0.01 : -0.01), L_.y, L_.z); m.rotation.y = ry; G.add(m); }   // 兩面各一片，背面的字不會反過來
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, H - L_.y - 0.45), steel); wire.position.set(L_.x, (H + L_.y + 0.45) / 2, L_.z); G.add(wire); }
+  const bulbs = []; for (const st of STALLS) for (const dz of [-1.3, 1.3]) bulbs.push({ x: st.x, y: 2.55, z: st.z + dz });
+  { const m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 10, 8), MK.bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe2a8, toneMapped: false }), bulbs.length), M4 = new THREE.Matrix4(); bulbs.forEach((b, i) => { M4.makeTranslation(b.x, b.y, b.z); m.setMatrixAt(i, M4); }); G.add(m);
+    const sh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.28, 0.24, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0xc0392b, side: THREE.DoubleSide }), bulbs.length); bulbs.forEach((b, i) => { M4.makeTranslation(b.x, b.y + 0.12, b.z); sh.setMatrixAt(i, M4); }); G.add(sh);
+    const wr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.01, 0.01, H - 2.7), steel, bulbs.length); bulbs.forEach((b, i) => { M4.makeTranslation(b.x, (H + 2.7) / 2, b.z); wr.setMatrixAt(i, M4); }); G.add(wr); }
+  // 水族箱 (活蝦蟹)：玻璃箱裡有紅色的螃蟹
+  for (const [tx, tz] of [[MK.x0 + 0.9, MK.z0 + 3], [MK.x1 - 0.9, MK.z0 + 3]]) {
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 2.6), new THREE.MeshLambertMaterial({ color: 0x3b4148 })); stand.position.set(tx, 0.35, tz); G.add(stand);
+    const glassT = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.9, 2.5), new THREE.MeshLambertMaterial({ color: 0x7fc4e8, transparent: true, opacity: 0.45, depthWrite: false })); glassT.position.set(tx, 1.15, tz); glassT.renderOrder = 5; G.add(glassT);
+    for (let k = 0; k < 6; k++) { const cr = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshLambertMaterial({ color: 0xd2452a })); cr.scale.set(1.3, 0.5, 1); cr.position.set(tx + (r() - 0.5) * 0.8, 0.78, tz + (r() - 0.5) * 2); G.add(cr); }
+    COLL.push({ x0: tx - 0.7, x1: tx + 0.7, z0: tz - 1.35, z1: tz + 1.35 });
+  }
+  // 保麗龍箱堆在後面
+  for (let k = 0; k < 18; k++) BOX.push({ x: MK.x0 + 4 + (k % 9) * 1.6, y: 0.2 + Math.floor(k / 9) * 0.42, z: MK.z0 + 1.0, ry: 0, s: 1.4, c: '#f4f4f0' });
+  COLL.push({ x0: MK.x0 + 3, x1: MK.x0 + 18.5, z0: MK.z0 + 0.3, z1: MK.z0 + 1.7 });
+  const instV = (geo, items, shadow = false) => { if (!items.length) return; const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff }), items.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color(); items.forEach((it, i) => { M4.compose(V.set(it.x, it.y, it.z), Q.setFromEuler(E.set(0, it.ry, 0)), S.setScalar(it.s)); m.setMatrixAt(i, M4); m.setColorAt(i, C.set(it.c)); }); m.castShadow = shadow; m.receiveShadow = true; m.computeBoundingSphere(); G.add(m); };
+  instV(mergeGeometries([new THREE.SphereGeometry(1, 10, 6).scale(0.075, 0.035, 0.26), new THREE.ConeGeometry(0.06, 0.1, 5).rotateX(-Math.PI / 2).scale(1, 0.35, 1).translate(0, 0, -0.26)].map(g => g.toNonIndexed())), FISH);   // 魚
+  instV(new THREE.TorusGeometry(0.07, 0.022, 6, 10, Math.PI * 1.3).rotateX(Math.PI / 2), SHRIMP);   // 蝦子、貝類
+  instV(mergeGeometries([new THREE.ConeGeometry(0.045, 0.22, 8).rotateX(Math.PI / 2), new THREE.CylinderGeometry(0.008, 0.012, 0.12, 4).rotateX(Math.PI / 2).translate(0, 0, -0.16)].map(g => g.toNonIndexed())), SQUID);   // 小卷
+  instV(new THREE.BoxGeometry(0.42, 0.4, 0.3), BOX, true);   // 保麗龍箱、魚丸盒
+  instV(new THREE.BoxGeometry(0.5, 0.32, 0.36), CRATE, true);   // 塑膠籃
+  mergeStatic(G); G.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.castShadow = true; });
+  // 碼頭邊：繫船柱、輪胎，水上停著三艘漁船 (會隨著浪輕輕晃)
+  const qz = -RR - SEA_O;
+  for (let x = MK.x0 - 6; x < MK.x1 + 8; x += 4.5) { const bo = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.5, 10), MAT.dark); bo.position.set(x, 0.25, qz + 0.4); city.add(bo); const ty = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.1, 6, 12), MAT.dark); ty.position.set(x + 2.2, -0.05, qz + 0.06); city.add(ty); }
+  [[MK.x0 - 2, 0xd9342b], [mc + 1, 0x2f6fd6], [MK.x1 + 6, 0x2fa36b]].forEach(([bx, col], i) => {
+    const b = new THREE.Group(), hull = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.3, 9), new THREE.MeshLambertMaterial({ color: col })); hull.position.y = 0.3; b.add(hull);
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.6, 4, 1), new THREE.MeshLambertMaterial({ color: col })); bow.rotation.set(Math.PI / 2, Math.PI / 4, 0); bow.scale.set(1, 1, 0.55); bow.position.set(0, 0.3, 5.8); b.add(bow);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.1, 9), MAT.white); deck.position.y = 0.98; b.add(deck);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 2.4), MAT.white); cab.position.set(0, 1.8, -2); b.add(cab);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.5, 2.0), new THREE.MeshLambertMaterial({ color: 0x2b3b4a })); win.position.set(0, 2.15, -1.9); b.add(win);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.5), MAT.metal); mast.position.set(0, 3.2, 0.6); b.add(mast);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.45), new THREE.MeshLambertMaterial({ color: [0xffd23f, 0xff7a1a, 0xffffff][i], side: THREE.DoubleSide })); flag.position.set(0.36, 5.2, 0.6); b.add(flag);
+    for (const z of [-3.6, 2.6]) { const lt = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshLambertMaterial({ color: 0xffe8a0 })); lt.position.set(0, 3.0, z); b.add(lt); }   // 集魚燈
+    b.position.set(bx, 0, qz - 3.2); b.rotation.y = Math.PI / 2 + (i - 1) * 0.08; city.add(mergeStatic(b)); MK.boats.push({ g: b, ph: i * 2.1 });
+  });
+}
+
 /* ---------------- 港區：碼頭的貨櫃堆；機場：跑道、停機坪、航廈、塔台、飛機 ---------------- */
 // 飛機機身：一排小窗、兩扇機門、窗戶下方的色帶、淺灰色的機腹 (圓柱的 u 沿著圓周，v 沿著機身)
 function fuselageTex(c2) {
@@ -1793,7 +1876,8 @@ const keys = new Set(), JOY = { x: 0, y: 0, on: false };
 
 function inPlaza(x, z) { return x > PL.x0 + 0.4 && x < PL.x1 - 0.4 && z > PL.z0 + 0.5 && z < PL.z1 + 1; }
 function inPark(x, z) { return x > PK.x0 + 0.7 && x < PK.x1 - 0.7 && z > PK.z0 + 0.7 && z < PK.z1 + 0.8; }
-function walkable(x, z) { const q = ringS(x, z); if (q.d <= L.band || inPlaza(x, z) || inPark(x, z)) return true; const s = spurU(x, z); return !!s && s.d <= L.band; }
+function inMarket(x, z) { return x > MK.x0 + 0.3 && x < MK.x1 - 0.3 && z > MK.z0 + 0.3 && z < MK.z1 + 0.5; }   // 魚市場裡面可以走
+function walkable(x, z) { const q = ringS(x, z); if (q.d <= L.band || inPlaza(x, z) || inPark(x, z) || inMarket(x, z)) return true; const s = spurU(x, z); return !!s && s.d <= L.band; }
 function hitColl(x, z, r = 0.32) { for (const b of COLL) if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) return true; return false; }
 const blocked = (x, z) => hitColl(x, z) || !walkable(x, z);
 function moveBy(dx, dz) {
@@ -2282,6 +2366,7 @@ function drawMap(cv, full) {
   { g.strokeStyle = dk ? '#4a5563' : '#9aa3ad'; g.lineWidth = 2 * L.road * T.s; g.beginPath(); const [a, b] = f(RR, -RR), [c, d] = f(RR + SPUR.len + L.road, -RR); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }   // 港區大道
   g.strokeStyle = dk ? '#4a5563' : '#9aa3ad'; g.lineWidth = 2 * L.road * T.s; const [a0, a1] = f(-RR, -RR); g.strokeRect(a0, a1, 2 * RR * T.s, 2 * RR * T.s);
   g.fillStyle = dk ? '#3d4a5a' : '#d8cfbd'; { const [x0, y0] = f(PL.x0, PL.z0), [x1, y1] = f(PL.x1, PL.z1); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  { const [x0, y0] = f(MK.x0, MK.z0), [x1, y1] = f(MK.x1, MK.z1); g.fillStyle = dk ? '#3a4c66' : '#c3d4ea'; g.fillRect(x0, y0, x1 - x0, y1 - y0); if (full) { g.font = `700 12px ${FONT}`; g.textAlign = 'center'; g.fillStyle = dk ? '#cfe0f2' : '#1f4e8c'; g.fillText('魚市場', (x0 + x1) / 2, (y0 + y1) / 2 + 4); } }   // 漁港魚市場
   { const [x0, y0] = f(PK.x0, PK.z0), [x1, y1] = f(PK.x1, PK.z1); g.fillStyle = dk ? '#26402c' : '#bfd9b0'; g.fillRect(x0, y0, x1 - x0, y1 - y0); const q = PARK.pond, [px, py] = f(q.x, q.z); g.fillStyle = dk ? '#1d3a55' : '#9cc6e3'; g.beginPath(); g.ellipse(px, py, q.rx * T.s, q.rz * T.s, 0, 0, 7); g.fill();
     if (full) { g.font = `700 13px ${FONT}`; g.textAlign = 'center'; g.fillStyle = dk ? '#cfe3c4' : '#2f5a35'; g.fillText('市民公園', (x0 + x1) / 2, y0 + (y1 - y0) * 0.75); } }   // 市民公園
   const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach((p, i) => { const [x, y] = f(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } };
@@ -2543,6 +2628,7 @@ async function loadAssets() {
 const _fw = new THREE.Vector3();
 function worldUpdate(dt, T) {
   planeUpdate(T); truckUpdate(dt); sigUpdate(dt); koiUpdate(T); fountainUpdate(dt, T);
+  for (const B_ of MK.boats) { B_.g.position.y = Math.sin(T * 0.9 + B_.ph) * 0.12 - 0.1; B_.g.rotation.z = Math.sin(T * 0.7 + B_.ph) * 0.03; }   // 漁船隨浪晃
   // 移動
   let fi = 0, si = 0;
   if (keys.has('w') || keys.has('arrowup')) fi += 1; if (keys.has('s') || keys.has('arrowdown')) fi -= 1;
