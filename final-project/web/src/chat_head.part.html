@@ -181,6 +181,11 @@ body.joy-right #joy { left: auto; right: max(18px, env(safe-area-inset-right, 0p
 .q .bar i { display: block; height: 100%; background: var(--c); }
 .q button { align-self: flex-start; height: 28px; }
 .q button[aria-pressed="true"] { background: var(--c); color: #fff; border-color: var(--c); }
+.q.on { box-shadow: 0 0 0 2px var(--c); }
+.q .qa { display: flex; gap: 6px; flex-wrap: wrap; }
+.q .qa .primary { padding: 6px 14px; font-size: 13px; background: var(--c); }
+.q .riddle { margin: 4px 0; padding: 8px 10px; border-radius: 8px; background: var(--code-bg); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.55; }
+#tracker { max-width: min(720px, calc(100vw - 480px)); overflow: hidden; text-overflow: ellipsis; }
 #tracker { position: fixed; z-index: 5; left: calc(50% - var(--po)); transform: translateX(-50%); top: calc(88px + env(safe-area-inset-top, 0px)); border: 1px solid var(--hair); background: var(--panel); color: var(--ink); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-radius: 999px; padding: 7px 14px; font: 13px var(--font-body); cursor: pointer; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
 #tracker .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
@@ -240,7 +245,10 @@ body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); o
 #phone.ph-light-status .ph-nav button { color: #fff; }
 .ph-nav button:hover { background: rgba(127,127,127,.15); }
 .ph-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#phClose { position: absolute; left: -16px; top: 46px; z-index: 6; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--hair); background: var(--panel-solid); color: var(--ink); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25); display: grid; place-items: center; font-size: 16px; }
+#phClose { position: absolute; left: -30px; top: 50%; transform: translateY(-50%); z-index: 6; width: 30px; height: 92px; border-radius: 14px 0 0 14px; border: 0; background: #1f6fd6; color: #fff; cursor: pointer;
+  box-shadow: -4px 4px 14px rgba(0,0,0,.25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 600 11px/1.15 var(--font-body); writing-mode: vertical-rl; letter-spacing: 2px; }   /* 手機左邊的拉環：收起手機 */
+#phClose b { writing-mode: horizontal-tb; font-size: 16px; line-height: 1; }
+#phClose:hover { background: #1858ad; }
 #phoneBtn { position: fixed; z-index: 6; right: max(22px, env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 18px; border: 0; cursor: pointer;
   background: linear-gradient(160deg, #2f333a, #0e0f11); color: #fff; box-shadow: 0 10px 26px rgba(0,0,0,.4), 0 0 0 1.5px #4a4e55; display: grid; place-items: center; }
 #phoneBtn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
@@ -433,11 +441,11 @@ body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); o
   <div id="joyRow" hidden><h2 id="h-joy">搖桿位置 (手機)</h2>
   <div class="seg" role="group" aria-labelledby="h-joy" style="margin-top:8px"><button type="button" data-joy="left" aria-pressed="true">左邊</button><button type="button" data-joy="right" aria-pressed="false">右邊</button></div></div>
   <h2 id="h-time">時間</h2>
-  <div class="time-row"><input id="time" type="range" min="8" max="22" step="0.25" value="14.5" aria-labelledby="h-time"><output id="timeOut" for="time">14:30</output></div>
+  <div class="time-row"><input id="time" type="range" min="5" max="23" step="0.25" value="14.5" aria-labelledby="h-time"><output id="timeOut" for="time">14:30</output></div>
   <label class="check"><input id="allLabels" type="checkbox"> 顯示漲跌最大的 12 家店的標籤</label>
   <div class="note" id="dataNote"></div>
   <h2 id="h-snd">聲音 <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false">靜音</button></h2>
-  <label class="check"><input id="sfxOn" type="checkbox" checked> 音效 (腳步、滑板車、雨聲、煙火、蓋章)</label>
+  <label class="check"><input id="sfxOn" type="checkbox" checked> 音效 (腳步、滑板車、雨聲、煙火、任務)</label>
   <label class="check"><input id="ambOn" type="checkbox" checked> 環境音 (車子經過、公園鳥叫)</label>
   <label class="check"><input id="musicOn" type="checkbox" checked> 背景音樂</label>
   <div class="time-row"><input id="vol" type="range" min="0" max="100" step="5" value="70" aria-labelledby="h-snd" aria-label="音量"><output>音量</output></div>
@@ -454,7 +462,7 @@ body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); o
 </div>
 
 <div id="phone" aria-label="手機">
- <button type="button" id="phClose" aria-label="收起手機 (P)" title="收起手機 (P)">✕</button>
+ <button type="button" id="phClose" aria-label="收起手機 (P 或 Esc)" title="收起手機 (P 或 Esc)"><b>›</b>收起</button>
  <div class="ph-frame"><div class="ph-screen">
   <div class="ph-status"><span id="phTime">14:30</span><i class="hole" aria-hidden="true"></i>
     <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 20h3v-4H2zm5 0h3v-8H7zm5 0h3V8h-3zm5 0h3V4h-3z"/></svg><svg viewBox="0 0 24 24"><path d="M12 20l3.5-4.2a5 5 0 0 0-7 0zM4 11.6l1.8 2.1a9.6 9.6 0 0 1 12.4 0l1.8-2.1a12.4 12.4 0 0 0-16 0zM.5 7.4l1.8 2.1a15 15 0 0 1 19.4 0l1.8-2.1a17.8 17.8 0 0 0-23 0z"/></svg><span class="ph-batt"><i></i>87%</span></span>
@@ -522,7 +530,7 @@ body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); o
 <div id="talk" class="panel" hidden role="dialog" aria-label="和路人聊天"></div>
 <div id="questDlg" class="panel" hidden role="dialog" aria-label="任務">
   <div class="map-h"><div><b>任務</b> <span class="note" id="questSum"></span></div><button type="button" class="icon-btn" id="questClose">關閉</button></div>
-  <div class="note">走到店門口就會自動蓋章；按「追蹤」會在還沒蓋章的店頭上出現星星。進度存在這台瀏覽器。</div>
+  <div class="note">完成任務可以拿到都會幣，累積都會幣會升級稱號。一次進行一個任務，進度存在這台瀏覽器。</div>
   <div id="questList"></div>
 </div>
 <button type="button" id="tracker" hidden></button>

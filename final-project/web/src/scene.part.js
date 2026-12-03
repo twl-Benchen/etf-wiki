@@ -355,7 +355,9 @@ const MAT = {
   aptO: new THREE.MeshLambertMaterial({ map: FAC.office.map, emissiveMap: FAC.office.emi, emissive: 0xffe0a0, emissiveIntensity: 0, vertexColors: true }),
   depot: new THREE.MeshLambertMaterial({ map: FAC.metal.map, emissiveMap: FAC.metal.emi, emissive: 0xffe0a0, emissiveIntensity: 0, color: 0xc9d2d6 }),
 };
-const VCOL = new THREE.MeshLambertMaterial({ vertexColors: true });   // 頂點顏色的共用材質 (合成的網格)
+const VCOL = new THREE.MeshLambertMaterial({ vertexColors: true });
+const LAMP_POOL = new THREE.MeshBasicMaterial({ map: (() => { const cv = mkCanvas(64, 64), g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(0.45, 'rgba(255,200,130,.45)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return canvasTex(cv); })(),
+  transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 });   // 路燈的光圈   // 頂點顏色的共用材質 (合成的網格)
 // 把一個物件底下「沒有貼圖、不透明、不發光」的零件合成一個網格 (顏色寫進頂點)：外觀不變，draw call 從零件數變成 1。只用在不會個別動的零件
 function mergeStatic(root) {
   root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), geos = [], kill = [];
@@ -1667,6 +1669,11 @@ for (let u = 22; u < SPUR.len; u += 18) for (const sg of [1, -1]) { const q = sp
   buildInstanced(pole, MAT.metal, INST.lamp, false);
   const head = new THREE.BoxGeometry(0.4, 0.16, 1.1); head.translate(0, 6, 0.45);
   buildInstanced(head, MAT.lampHead, INST.lamp, false);
+  { // 路燈照在地上的光圈 (晚上才看得到)：每支路燈一片加亮的圓，比真的點光源便宜很多
+    const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
+    const pools = INST.lamp.map(l => ({ x: l.x + Math.sin(l.ry) * 1.1, y: 0.09, z: l.z + Math.cos(l.ry) * 1.1, ry: 0, s: [9, 1, 9] }));
+    const m = buildInstanced(g, LAMP_POOL, pools, false); if (m) { m.receiveShadow = false; m.renderOrder = 2; }
+  }
   buildInstanced(treeGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), INST.tree, true);
   { // 樹蔭：每棵樹下面一圈淡淡的陰影 (手機沒有即時陰影時也看得出遮陰)
     const sh = INST.tree.map(t => ({ x: t.x, y: 0.036, z: t.z, ry: 0, s: [5.6 * t.s[0], 1, 5.6 * t.s[2]] })).concat(SHADE_EXTRA);
@@ -2036,9 +2043,10 @@ function setDayTime(h, wet) {
   CLOUDS.tone(wet ? mixHex('#3c434d', '#a7afb8', dl) : mixHex('#2c3650', '#ffffff', clamp(dl * 1.3, 0, 1)), wet ? 0.92 : 0.55 + 0.27 * dl);   // 雲：白天白、黃昏與晚上變暗，下雨時變灰變厚
   scene.fog.color.set(bot); scene.fog.near = wet ? 45 : 70; scene.fog.far = wet ? 230 : 330;
   const az = (h - 6) / 12 * Math.PI; SUNDIR.set(Math.cos(az) * 0.8, Math.max(0.12, Math.sin(az)), 0.55).normalize();
-  sun.color.set(mixHex('#ffffff', '#ffb070', 1 - clamp((dl - 0.15) / 0.5, 0, 1)));
-  sun.intensity = (0.12 + 2.3 * dl) * (wet ? 0.55 : 1);
-  hemi.intensity = 0.25 + 0.75 * dl; hemi.color.set(mixHex('#7d93c9', '#dfeeff', dl));
+  // 晚上 (2026-12-03 調亮)：月光 (偏藍的平行光) 加上比較亮的天光，路燈下面有一圈暖色的光，不會暗到看不清楚
+  sun.color.set(dl < 0.2 ? mixHex('#9fb6ff', '#ffb070', dl / 0.2) : mixHex('#ffffff', '#ffb070', 1 - clamp((dl - 0.15) / 0.5, 0, 1))); sun.intensity = (0.55 * (1 - dl) + 2.3 * dl) * (wet ? 0.55 : 1);
+  hemi.intensity = 0.95 - 0.2 * dl; hemi.color.set(mixHex('#93a9e0', '#dfeeff', dl)); hemi.groundColor.set(mixHex('#4a4658', '#5a5446', dl));
+  LAMP_POOL.opacity = clamp((1 - dl - 0.35) / 0.4, 0, 1) * 0.32;
   NIGHT = 1 - dl;
   for (const k of ['apt', 'aptB', 'aptM', 'aptK', 'aptO', 'depot']) MAT[k].emissiveIntensity = 0.03 + 0.5 * Math.pow(NIGHT, 1.4);   // 背景公寓的窗戶
   UPSIGN_MAT.emissiveIntensity = 0.2 + 1.1 * NIGHT;
@@ -2046,7 +2054,7 @@ function setDayTime(h, wet) {
   PROXY_MAT.emissiveIntensity = 0.1 + 1.0 * NIGHT;
   RUNWAY_LIGHT.color.setRGB(0.45 + 1.1 * NIGHT, 0.55 + 1.1 * NIGHT, 0.75 + 1.4 * NIGHT);
   for (const v of CARS) v.g.userData.hl.emissiveIntensity = NIGHT > 0.45 ? 2.5 : 0;
-  renderer.toneMappingExposure = 1.0 + 0.18 * NIGHT;
+  renderer.toneMappingExposure = 1.0 + 0.32 * NIGHT;
   if (FX.bloom) bloomTune();
   for (const b of Object.values(B)) lightStore(b); for (const b of BF) lightStore(b);
 }
@@ -2273,17 +2281,31 @@ function sleepUpdate(dt) {
   S.under.scale.setScalar(clamp(S.t / 0.35, 0.2, 1)); S.blanket.visible = S.t > 0.7;
   const hx = ME.x - Math.sin(ME.face) * 1.3, hz = ME.z - Math.cos(ME.face) * 1.3;
   for (const z of S.zs) { const p = ((S.t * 0.35 + z.userData.ph) % 1); z.visible = S.t > 1; z.position.set(hx + p * 0.5, 0.6 + p * 1.6, hz + Math.sin(p * 6) * 0.15); z.scale.setScalar(0.25 + p * 0.35); z.material.opacity = Math.sin(p * Math.PI); }
-  // 睡著時時間過得比較快 (最晚到晚上 10 點)
-  S.tick -= dt; if (S.t > 1.5 && S.tick <= 0 && typeof applyTime === 'function' && timeH < 22) { S.tick = 0.4; applyTime(Math.min(22, timeH + 0.18)); }
+  // 睡著時時間過得很快 (每秒約 1.6 小時)，一路睡到隔天早上：到 23 點畫面慢慢變黑，跳到清晨 5 點再亮起來，7 點自己醒來
+  S.tick -= dt;
+  if (S.t > 1.2 && S.tick <= 0 && typeof applyTime === 'function') {
+    S.tick = 0.1;
+    if (!S.night && timeH < 23) applyTime(Math.min(23, timeH + 0.16));
+    else if (!S.night) { S.night = 1; S.fade = 0; }
+    else if (S.night === 2 && timeH < 7) applyTime(Math.min(7, timeH + 0.12));
+    else if (S.night === 2 && timeH >= 7 && !S.woke) { S.woke = true; S.morning = true; setTimeout(() => wakeUp(), 600); }
+  }
+  if (S.night === 1) {   // 天黑到天亮之間：黑幕淡入、換時間、淡出
+    S.fade += dt; const el = sleepVeil(); el.style.opacity = String(Math.min(1, S.fade / 1.1));
+    if (S.fade > 1.5 && !S.jumped) { S.jumped = true; applyTime(5); el.querySelector('b').textContent = '隔天清晨'; }
+    if (S.fade > 2.6) { S.night = 2; el.style.transition = 'opacity 1.2s'; el.style.opacity = '0'; }
+  }
   S.snore -= dt; if (S.snore <= 0) { S.snore = 2.8; window.SFX?.snore?.(); }
 }
+function sleepVeil() { let el = document.getElementById('sleepVeil'); if (!el) { el = document.createElement('div'); el.id = 'sleepVeil'; el.innerHTML = '<b>呼…呼…</b>'; el.style.cssText = 'position:fixed;inset:0;z-index:7;background:#05070c;color:#cfd8ff;display:grid;place-items:center;font:700 22px var(--font-body);opacity:0;pointer-events:none;'; document.body.appendChild(el); } return el; }
 function wakeUp(silent) {
   const S = ME.sleep; if (!S) return; ME.sleep = null;
+  { const v = document.getElementById('sleepVeil'); if (v) v.remove(); }
   scene.remove(S.under, S.blanket); for (const z of S.zs) { scene.remove(z); z.material.dispose(); }
   S.under.geometry.dispose(); S.blanket.geometry.dispose(); S.mat.map.dispose(); S.mat.dispose();
   AV.g.rotation.set(0, ME.face, 0); AV.g.position.y = 0; ME.pitch = 0.16;
   if (S.view !== ME.view) setView(S.view);
-  if (!silent && typeof toast === 'function') toast(typeof timeH === 'number' && timeH - S.h0 > 1 ? `<b>睡飽了！</b>一覺睡到 ${String(Math.floor(timeH)).padStart(2, '0')}:${String(Math.round((timeH % 1) * 60)).padStart(2, '0')}，起來走走吧。` : '<b>起床了！</b>', 2600);
+  if (!silent && typeof toast === 'function') toast(S.morning ? '<b>早安！</b>在公園睡了一整晚，一覺到天亮。起來走走吧，城市的新聞和行情還是同一天的資料。' : S.jumped ? '<b>起床了！</b>天快亮了。' : '<b>起床了！</b>', 4000);
 }
 /* ---------------- 坐長椅：靠近長椅按 E (手機點提示) 坐下，按方向鍵或 E 站起來 ---------------- */
 let SIT = null;   // 坐姿時臀部相對角色原點的高度與前後位置 (載入人物後量一次)

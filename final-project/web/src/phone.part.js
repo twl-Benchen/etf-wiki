@@ -16,7 +16,7 @@ const ICON = {   // App 圖示：圓角方塊的漸層底色加上白色線條�
   music: ['linear-gradient(140deg,#e5397b,#7b3fe4)', '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'],
   settings: ['linear-gradient(140deg,#8a94a6,#566073)', '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'],
 };
-const APPS = [['chat', 'ETF 助理'], ['stock', '看盤'], ['news', '財經新聞'], ['camera', '相機'], ['gallery', '相簿'], ['map', '地圖'], ['quest', '任務'], ['calc', '計算機'], ['music', '音樂'], ['settings', '設定']];
+const APPS = [['chat', 'ETF 助理'], ['stock', '看盤'], ['news', '財經新聞'], ['camera', '相機'], ['gallery', '相簿'], ['map', '地圖'], ['calc', '計算機'], ['music', '音樂']];
 const APP_NAME = Object.fromEntries(APPS);
 const icHTML = (id, size) => `<span class="ic-wrap" style="background:${ICON[id][0]}${size ? `;width:${size}px;height:${size}px` : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[id][1]}</svg>${id === 'chat' ? '<b class="badge" data-badge hidden></b>' : ''}</span>`;
 const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,8 +32,6 @@ function phoneShow(on) {
   setTimeout(layoutView, 400); layoutView();
 }
 function openApp(id) {
-  if (id === 'quest') { toggleQuests(true); return; }
-  if (id === 'settings') { toggleSettings(true); return; }
   if (PH.app === 'camera' && id !== 'camera') camLeave();
   PH.app = id; $('phRecent').hidden = true;
   for (const el of phBody.querySelectorAll('.ph-app')) el.classList.toggle('on', el.id === (id === 'chat' ? 'chat' : 'app-' + id));
@@ -58,6 +56,12 @@ function showRecent() {
 }
 phoneEl.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => ({ home: () => openApp('home'), back: phoneBack, recent: showRecent })[b.dataset.nav]()));
 $('phClose').onclick = () => phoneShow(false);
+// 收起手機的手勢：在狀態列或導覽列往右 (或往下) 滑；按 Esc (沒有其他視窗開著時) 也會收起
+{ let sx = null, sy = 0; for (const el of [phoneEl.querySelector('.ph-status'), phoneEl.querySelector('.ph-nav')]) {
+    el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+    el.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if ((DESK() && dx > 60 && Math.abs(dy) < 50) || (!DESK() && dy > 60)) phoneShow(false); });
+  } }
+addEventListener('keydown', e => { if (e.key !== 'Escape' || !PH.open || typing(e)) return; const busy = ['settings', 'card', 'mapDlg', 'talk', 'questDlg'].some(id => { const x = $(id); return x && !x.hidden; }) || !$('phRecent').hidden || document.querySelector('dialog[open]'); if (!busy) phoneShow(false); }, true);
 $('phoneBtn').onclick = () => phoneShow(true);
 $('chatMini').onclick = () => phoneShow(!PH.open);
 addEventListener('keydown', e => { if (typing(e) || document.querySelector('dialog[open]')) return; if (e.key.toLowerCase() === 'p') phoneShow(!PH.open); });
@@ -252,7 +256,11 @@ function phoneAfterRender() {
     const photo = { id: Date.now(), t: new Date().toISOString(), place: placeLabel(), city: hhmmCity(), data: _vfTmp.toDataURL('image/jpeg', 0.86) };
     PH.photos.unshift(photo); galSave(photo); camThumb();
     const f = $('app-camera').querySelector('.cam-flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-    window.SFX?.shutter?.(); if (typeof toast === 'function') toast('<b>已存到相簿</b>' + escH(photo.place), 1600);
+    window.SFX?.shutter?.();
+    // 攝影任務：目標點投影到畫面上，落在取景器裁切的範圍內就算拍到
+    const inFrame = p => { const v = new THREE.Vector3(p[0], p[1], p[2]).project(camera); if (v.z > 1 || v.z < -1) return false; const px = (v.x + 1) / 2 * SW, py = (1 - v.y) / 2 * SH; return px > sx + sw * 0.08 && px < sx + sw * 0.92 && py > sy + sh * 0.08 && py < sy + sh * 0.92; };
+    const hits = typeof window.gameOnPhoto === 'function' ? window.gameOnPhoto(inFrame, PH.cam.facing === 'front') : [];
+    if (!hits.length && typeof toast === 'function') toast('<b>已存到相簿</b>' + escH(photo.place), 1600);
   }
 }
 
