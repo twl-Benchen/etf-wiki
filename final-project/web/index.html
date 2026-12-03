@@ -293,6 +293,7 @@ button.primary { border: 0; background: var(--bubble); color: var(--bubble-ink);
   <div class="note" id="dataNote"></div>
   <h2 id="h-snd">聲音 <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false">靜音</button></h2>
   <label class="check"><input id="sfxOn" type="checkbox" checked> 音效 (腳步、滑板車、雨聲、煙火、蓋章)</label>
+  <label class="check"><input id="ambOn" type="checkbox" checked> 環境音 (車子經過、公園鳥叫)</label>
   <label class="check"><input id="musicOn" type="checkbox" checked> 背景音樂</label>
   <div class="time-row"><input id="vol" type="range" min="0" max="100" step="5" value="70" aria-labelledby="h-snd" aria-label="音量"><output>音量</output></div>
   <h2>後端 (LLM Agent)</h2>
@@ -2124,7 +2125,7 @@ rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
 const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xbfd3e6, transparent: true, opacity: 0.5 })); rain.visible = false; rain.frustumCulled = false; scene.add(rain);
 const bursts = [];
 function spawnBurst(x, y, z) {
-  window.SFX?.pop();
+  window.SFX?.pop(Math.hypot(x - camera.position.x, z - camera.position.z));
   const n = 70, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), vel = [], col = new THREE.Color().setHSL(Math.random(), 0.9, 0.62);
   for (let i = 0; i < n; i++) { pos.set([x, y, z], i * 3); const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.4, Math.random() - 0.5).normalize().multiplyScalar(5 + Math.random() * 3); vel.push(v); }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -2974,7 +2975,7 @@ function worldUpdate(dt, T) {
   // 大跌的店招牌閃爍；大漲的店偶爾放煙火
   for (const b of Object.values(B)) {
     if (b.state === 'crash') { b.flick -= dt; if (b.flick <= 0) { b.flick = 0.05 + Math.random() * 0.6; b.fasM.emissiveIntensity = Math.random() < 0.3 ? 0.02 : (0.32 + 0.5 * NIGHT) * 0.7; } }
-    else if (b.state === 'boom' && !replayingNow()) { b.nextBurst -= dt; if (b.nextBurst <= 0) { b.nextBurst = 1.4 + Math.random() * 2; const [x, z] = worldOf(b.c, 0, -2); if (Math.hypot(x - ME.x, z - ME.z) < 90) spawnBurst(x + (Math.random() - 0.5) * 3, b.H + 7 + Math.random() * 4, z); } }
+    else if (b.state === 'boom' && !replayingNow()) { b.nextBurst -= dt; if (b.nextBurst <= 0) { b.nextBurst = 3 + Math.random() * 4; const [x, z] = worldOf(b.c, 0, -2); if (Math.hypot(x - ME.x, z - ME.z) < 70) spawnBurst(x + (Math.random() - 0.5) * 3, b.H + 7 + Math.random() * 4, z); } }
   }
   // 光柱與標籤
   for (const b of Object.values(B)) {
@@ -4249,13 +4250,15 @@ Object.assign(window.__city, { game: () => JSON.parse(JSON.stringify(GS)), walke
 const SND = (() => {
   const P = (() => { try { return JSON.parse(localStorage.getItem('etfcity.sound') || 'null') || {}; } catch (e) { return {}; } })();
   const S = { sfx: P.sfx ?? true, music: P.music ?? true, vol: P.vol ?? 0.7, ctx: null, master: null, sfxBus: null, musicBus: null, amb: null, rainG: null, ride: null, noise: null,
-    lastPhase: 0, air: false, ambOn: true, nextNote: 0, step: 0, chord: 0 };
-  const save = () => { try { localStorage.setItem('etfcity.sound', JSON.stringify({ sfx: S.sfx, music: S.music, vol: S.vol })); } catch (e) {} };
+    lastPhase: 0, air: false, ambOn: P.amb ?? true, nextNote: 0, step: 0, chord: 0 };
+  const save = () => { try { localStorage.setItem('etfcity.sound', JSON.stringify({ sfx: S.sfx, music: S.music, vol: S.vol, amb: S.ambOn })); } catch (e) {} };
   const AC = window.AudioContext || window.webkitAudioContext, GAIN = 2.5;   // 合成的聲音偏小，整體放大
 
   function noiseBuf(ctx, sec = 2, brown = false) {
     const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0); let last = 0;
     for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+    // 迴圈接縫：最後 0.2 秒和開頭交叉淡化，循環播放時不會每隔幾秒「喀」一聲
+    const n = Math.floor(ctx.sampleRate * 0.2); for (let i = 0; i < n; i++) { const t = i / n, j = d.length - n + i; d[j] = d[j] * (1 - t) + d[i] * t; }
     return b;
   }
   function loopNoise(brown, type, freq, q = 0.7) {
@@ -4271,11 +4274,12 @@ const SND = (() => {
     S.sfxBus = ctx.createGain(); S.sfxBus.gain.value = S.sfx ? 1 : 0; S.sfxBus.connect(S.master);
     S.musicBus = ctx.createGain(); S.musicBus.gain.value = S.music ? 0.32 : 0; S.musicBus.connect(S.master);
     S.noise = noiseBuf(ctx, 1);
-    S.amb = loopNoise(true, 'lowpass', 380);          // 城市低鳴 (遠處車流)
+    // 環境音 (2026-12-03 改)：原本是一直開著的低頻雜訊 (小喇叭聽起來像電流聲)，改成只有車子從旁邊經過時才有的「咻」聲，白天在公園有鳥叫
+    S.amb = loopNoise(false, 'bandpass', 700, 0.6);   // 車子經過的風切聲 (依最近一台車的距離調大小)
     S.rainG = loopNoise(false, 'bandpass', 3200, 0.5); // 雨聲
     // 滑板車：兩個振盪器 (馬達的嗡嗡聲) 加上輪子的摩擦聲
     const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), mf = ctx.createBiquadFilter(), mg = ctx.createGain();
-    o1.type = 'sawtooth'; o2.type = 'triangle'; mf.type = 'lowpass'; mf.frequency.value = 620; mg.gain.value = 0;
+    o1.type = 'triangle'; o2.type = 'sine'; mf.type = 'lowpass'; mf.frequency.value = 500; mg.gain.value = 0;   // 柔和的馬達聲 (原本鋸齒波聽起來像電流聲)
     o1.connect(mf); o2.connect(mf); mf.connect(mg).connect(S.sfxBus); o1.start(); o2.start();
     // 煞車：輪子摩擦的沙沙聲 (帶通雜訊) 加上很小聲的煞車皮尖音
     const sq = ctx.createOscillator(), sqg = ctx.createGain(); sq.type = 'sine'; sq.frequency.value = 2300; sqg.gain.value = 0; sq.connect(sqg).connect(S.sfxBus); sq.start();
@@ -4307,13 +4311,17 @@ const SND = (() => {
     requestAnimationFrame(loop);
     if (!S.ctx || S.ctx.state !== 'running') return;
     const night = typeof timeH === 'number' && (timeH >= 19 || timeH < 6);
-    ramp(S.amb.g.gain, S.sfx && S.ambOn ? (night ? 0.035 : 0.055) : 0, 0.8);
+    let near = 1e9, nv = 0; if (typeof CARS !== 'undefined') for (const c of CARS) { const d = Math.hypot(c.g.position.x - ME.x, c.g.position.z - ME.z); if (d < near) { near = d; nv = c.v; } }
+    const pass = Math.max(0, 1 - near / 14) * Math.min(1, nv / 6);
+    ramp(S.amb.g.gain, S.sfx && S.ambOn ? 0.014 * pass * pass : 0, 0.25); ramp(S.amb.f.frequency, 500 + 600 * pass, 0.3);
+    // 白天在公園裡偶爾有鳥叫
+    if (S.sfx && S.ambOn && !night && typeof inPark === 'function' && inPark(ME.x, ME.z) && Math.random() < 0.004) { const f0 = 2600 + Math.random() * 1400; for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++) tone(f0 * (1 + k * 0.04), { at: k * 0.11, dur: 0.09, gain: 0.03, to: f0 * 1.35 }); }
     ramp(S.rainG.g.gain, S.sfx && rain.visible ? 0.04 : 0, 0.6);
     const riding = ME.ride && ME.y <= 0.001, v = riding ? ME.speed : 0;
     // 滑板車 (2026-12-01 調小聲)：煞車時馬達斷電變小聲，換成摩擦聲；速度越快摩擦越大聲
     const br = riding ? ME.brake : 0, rub = br * Math.min(1, v / 6);
-    ramp(S.ride.o1.frequency, 70 + v * 11, 0.1); ramp(S.ride.o2.frequency, 140 + v * 22, 0.1);
-    ramp(S.ride.g.gain, riding ? Math.min(0.02, 0.003 + v * 0.0011) * (1 - 0.75 * br) : 0, 0.12);
+    ramp(S.ride.o1.frequency, 120 + v * 14, 0.1); ramp(S.ride.o2.frequency, 240 + v * 28, 0.1);
+    ramp(S.ride.g.gain, riding && v > 0.3 ? Math.min(0.016, v * 0.0011) * (1 - 0.75 * br) : 0, 0.15);   // 停著的時候不出聲
     ramp(S.ride.wheel.g.gain, riding ? Math.min(0.022, v * 0.0015) : 0, 0.12);
     ramp(S.ride.rub.g.gain, 0.05 * rub, 0.06); ramp(S.ride.rub.f.frequency, 900 + v * 70, 0.1);
     ramp(S.ride.sqg.gain, v > 3 ? 0.004 * rub : 0, 0.08); ramp(S.ride.sq.frequency, 1900 + v * 45, 0.1);
@@ -4354,13 +4362,14 @@ const SND = (() => {
     unlock,
     level() { if (!S.an) return 0; const a = new Float32Array(S.an.fftSize); S.an.getFloatTimeDomainData(a); return a.reduce((m, x) => Math.max(m, Math.abs(x)), 0); },
     _ambient(on) { S.ambOn = on; },   // 測試用：暫時關掉環境音
+    setAmb(on) { S.ambOn = on; save(); syncUi(); },
     setSfx(on) { S.sfx = on; save(); if (S.sfxBus) ramp(S.sfxBus.gain, on ? 1 : 0, 0.05); syncUi(); },
     setMusic(on) { S.music = on; save(); if (S.musicBus) ramp(S.musicBus.gain, on ? 0.32 : 0, 0.3); syncUi(); },
     setVol(v) { S.vol = Math.max(0, Math.min(1, v)); save(); if (S.master) ramp(S.master.gain, S.vol * GAIN, 0.05); syncUi(); },
-    pop() {   // 煙火：一聲爆開加上一串劈啪聲
-      if (!S.ctx) return; const at = 0.05 + Math.random() * 0.25;
-      burst({ freq: 180, type: 'lowpass', dur: 0.5, gain: 0.8, at });
-      for (let i = 0; i < 7; i++) burst({ freq: 3000 + Math.random() * 3000, type: 'highpass', dur: 0.05, gain: 0.12, at: at + 0.25 + Math.random() * 0.6 });
+    pop(dist = 0) {   // 煙火：一聲悶悶的爆開加上幾下輕的劈啪聲，越遠越小聲 (2026-12-03：原本的高頻劈啪聲聽起來像電流雜音)
+      if (!S.ctx) return; const k = Math.max(0, 1 - dist / 60); if (k <= 0.02) return; const at = 0.05 + Math.random() * 0.25;
+      burst({ freq: 160, type: 'lowpass', dur: 0.45, gain: 0.45 * k, at });
+      for (let i = 0; i < 3; i++) burst({ freq: 1400 + Math.random() * 900, type: 'bandpass', q: 1.2, dur: 0.06, gain: 0.04 * k, at: at + 0.25 + Math.random() * 0.5 });
     },
     stamp() { tone(784, { dur: 0.3, gain: 0.3, type: 'triangle' }); tone(1046.5, { at: 0.13, dur: 0.55, gain: 0.3, type: 'triangle' }); },
     card() { tone(1318.5, { dur: 0.3, gain: 0.14 }); tone(1760, { at: 0.05, dur: 0.35, gain: 0.1 }); },
@@ -4370,11 +4379,12 @@ const SND = (() => {
     ride(on) { tone(on ? 330 : 440, { dur: 0.15, gain: 0.08, type: 'square', to: on ? 440 : 330 }); },
   };
   function syncUi() {
-    const a = document.getElementById('sfxOn'), m = document.getElementById('musicOn'), v = document.getElementById('vol');
-    if (a) a.checked = S.sfx; if (m) m.checked = S.music; if (v) v.value = String(Math.round(S.vol * 100));
+    const a = document.getElementById('sfxOn'), m = document.getElementById('musicOn'), v = document.getElementById('vol'), am = document.getElementById('ambOn');
+    if (am) am.checked = S.ambOn; if (a) a.checked = S.sfx; if (m) m.checked = S.music; if (v) v.value = String(Math.round(S.vol * 100));
     const b = document.getElementById('muteBtn'); if (b) { const off = !S.sfx && !S.music; b.textContent = off ? '開聲音' : '靜音'; b.setAttribute('aria-pressed', String(off)); }
   }
   document.getElementById('sfxOn')?.addEventListener('change', e => { unlock(); api.setSfx(e.target.checked); });
+  document.getElementById('ambOn')?.addEventListener('change', e => { unlock(); api.setAmb(e.target.checked); });
   document.getElementById('musicOn')?.addEventListener('change', e => { unlock(); api.setMusic(e.target.checked); });
   document.getElementById('vol')?.addEventListener('input', e => { unlock(); api.setVol(+e.target.value / 100); });
   document.getElementById('muteBtn')?.addEventListener('click', () => { unlock(); const off = !S.sfx && !S.music; api.setSfx(off); api.setMusic(off); });

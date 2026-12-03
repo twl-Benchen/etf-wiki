@@ -1604,7 +1604,7 @@ rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
 const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xbfd3e6, transparent: true, opacity: 0.5 })); rain.visible = false; rain.frustumCulled = false; scene.add(rain);
 const bursts = [];
 function spawnBurst(x, y, z) {
-  window.SFX?.pop();
+  window.SFX?.pop(Math.hypot(x - camera.position.x, z - camera.position.z));
   const n = 70, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), vel = [], col = new THREE.Color().setHSL(Math.random(), 0.9, 0.62);
   for (let i = 0; i < n; i++) { pos.set([x, y, z], i * 3); const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.4, Math.random() - 0.5).normalize().multiplyScalar(5 + Math.random() * 3); vel.push(v); }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -2454,7 +2454,7 @@ function worldUpdate(dt, T) {
   // 大跌的店招牌閃爍；大漲的店偶爾放煙火
   for (const b of Object.values(B)) {
     if (b.state === 'crash') { b.flick -= dt; if (b.flick <= 0) { b.flick = 0.05 + Math.random() * 0.6; b.fasM.emissiveIntensity = Math.random() < 0.3 ? 0.02 : (0.32 + 0.5 * NIGHT) * 0.7; } }
-    else if (b.state === 'boom' && !replayingNow()) { b.nextBurst -= dt; if (b.nextBurst <= 0) { b.nextBurst = 1.4 + Math.random() * 2; const [x, z] = worldOf(b.c, 0, -2); if (Math.hypot(x - ME.x, z - ME.z) < 90) spawnBurst(x + (Math.random() - 0.5) * 3, b.H + 7 + Math.random() * 4, z); } }
+    else if (b.state === 'boom' && !replayingNow()) { b.nextBurst -= dt; if (b.nextBurst <= 0) { b.nextBurst = 3 + Math.random() * 4; const [x, z] = worldOf(b.c, 0, -2); if (Math.hypot(x - ME.x, z - ME.z) < 70) spawnBurst(x + (Math.random() - 0.5) * 3, b.H + 7 + Math.random() * 4, z); } }
   }
   // 光柱與標籤
   for (const b of Object.values(B)) {
