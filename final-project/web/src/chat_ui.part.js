@@ -743,11 +743,18 @@ $('homeBtn').onclick = () => { closeCard(); goPlaza(); };
 $('walkSkip').onclick = () => finishAuto(true);
 $('near').onclick = () => { if (ME.sit) standUp(); else if (NEAR === '__seat') sitDown(nearSeat()); else if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__park') startSleep(); else if (NEAR === '__sleep') wakeUp(); else if (NEAR) openCard(NEAR); };
 if (TOUCH) { $('joy').hidden = false; $('joyRow').hidden = false; }
-// 搖桿位置：左邊或右邊 (記在瀏覽器)
-function setJoySide(side) { document.body.classList.toggle('joy-right', side === 'right'); document.querySelectorAll('[data-joy]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.joy === side))); try { localStorage.setItem('etfcity.joy', side); } catch (e) {} }
-{ let j = 'left'; try { j = localStorage.getItem('etfcity.joy') || 'left'; } catch (e) {} setJoySide(j === 'right' ? 'right' : 'left'); }
-document.querySelectorAll('[data-joy]').forEach(b => b.addEventListener('click', () => setJoySide(b.dataset.joy)));
-$('tip').textContent = TOUCH ? '左下搖桿走路・拖曳轉頭・點店家走過去・右上可以騎滑板車' : 'WASD 走路・拖曳轉頭・Shift 跑步 (加速)・F 滑板車・V 切換視角・M 導覽圖・點店家走過去';
+// 搖桿位置：預設右邊，城市設定可以改成左邊 (使用者自己選過才記在瀏覽器；舊的 etfcity.joy 是開機時自動存的 left，不採用)
+let JOY_SIDE = 'right';
+const joyTxt = () => JOY_SIDE === 'right' ? '右下' : '左下';
+function setJoySide(side, save) {
+  JOY_SIDE = side === 'left' ? 'left' : 'right';
+  document.body.classList.toggle('joy-right', JOY_SIDE === 'right'); document.querySelectorAll('[data-joy]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.joy === JOY_SIDE)));
+  if (save) try { localStorage.setItem('etfcity.joySide', JOY_SIDE); } catch (e) {}
+  document.querySelectorAll('.joy-txt').forEach(el => { el.textContent = joyTxt(); });   // 歡迎訊息裡的「右下 / 左下」
+  $('tip').textContent = TOUCH ? `${joyTxt()}搖桿走路・拖曳轉頭・點店家走過去・右上可以騎滑板車` : 'WASD 走路・拖曳轉頭・Shift 跑步 (加速)・F 滑板車・V 切換視角・M 導覽圖・點店家走過去';
+}
+{ let j = null; try { j = localStorage.getItem('etfcity.joySide'); } catch (e) {} setJoySide(j || 'right', false); }
+document.querySelectorAll('[data-joy]').forEach(b => b.addEventListener('click', () => setJoySide(b.dataset.joy, true)));
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
@@ -755,6 +762,8 @@ function tick() {
   const dt = Math.min(clock.getDelta(), 0.05), T = clock.elapsedTime;
   if (replay) { replay.acc += dt; while (replay && replay.acc >= replay.step) { replay.acc -= replay.step; replayStep(); } }
   worldUpdate(dt, T);
+  // 城市設定只在角色停著時顯示：開始走路、跑步、騎車或自動走過去就收起來
+  if (!setPanel.hidden && (ME.speed > 0.5 || ME.auto)) { const inside = setPanel.contains(document.activeElement); toggleSettings(false); if (inside) setBtn.focus({ preventScroll: true }); }
   renderFrame(dt);
   requestAnimationFrame(tick);
 }
@@ -770,7 +779,7 @@ applyScenario(REAL ? 'real' : 'mixed');
 resetCity();
 setView('tp');
 addBot(ROLE.guide, '歡迎來到 ETF 都會商店街。每家店是一家上市公司 (市值前 100 大)，同產業的店在同一條街，<b>店面越寬，市值越大</b>。每檔 ETF 有一條彩色的<b>導引線</b>，平常不顯示：點下面的 ETF 名稱、廣場的站牌，或在導覽圖選 ETF，地上才會出現它的線，跟著線走會經過它的前十大成分股。櫥窗上的貼紙寫著哪幾檔 ETF 持有這家店。今天的漲跌決定店的樣子：跑馬燈紅色是漲、綠色是跌，大漲的店掛彩帶，大跌的店鐵捲門拉下一半。' +
-  (TOUCH ? '用左下的搖桿走路，拖曳畫面轉頭，點店家會自動走過去；店很多，可以按右上的「滑板車」移動得快一點。' : '用 WASD 走路、拖曳畫面轉頭，按 V 切換背後視角和眼睛視角，按 M 看導覽圖，點店家會自動走過去；店很多，可以按 F 騎滑板車 (Shift 加速)。') + (TOUCH ? '<br>想玩的話按右上的「任務」：' : '<br>想玩的話按 <b>Q</b> (或工具列的「任務」)：') + '城市偵探 (看謎題找店)、外送挑戰、滑板車計時賽、用手機相機拍照，完成可以拿都會幣升級。路上的人也可以聊天，他們會聊最近的新聞。' +
+  (TOUCH ? `用<span class="joy-txt">${joyTxt()}</span>的搖桿走路，拖曳畫面轉頭，點店家會自動走過去；店很多，可以按右上的「滑板車」移動得快一點。` : '用 WASD 走路、拖曳畫面轉頭，按 V 切換背後視角和眼睛視角，按 M 看導覽圖，點店家會自動走過去；店很多，可以按 F 騎滑板車 (Shift 加速)。') + (TOUCH ? '<br>想玩的話按右上的「任務」：' : '<br>想玩的話按 <b>Q</b> (或工具列的「任務」)：') + '城市偵探 (看謎題找店)、外送挑戰、滑板車計時賽、用手機相機拍照，完成可以拿都會幣升級。路上的人也可以聊天，他們會聊最近的新聞。' +
   `<div class="lg" aria-label="點 ETF 名稱看它的導引線">${Object.entries(ETFS).map(([k, e]) => `<button type="button" data-k="${k}" aria-pressed="false" style="--c:${e.color}">${k} ${e.name}</button>`).join('')}</div>`,
   '本系統只說明資料，不提供投資建議，也不預測漲跌。報酬是價格報酬 (未含息)，持股只計前十大。');
 setChips(START_CHIPS);

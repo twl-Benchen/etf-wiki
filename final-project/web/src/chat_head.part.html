@@ -155,7 +155,8 @@ details.trace[open] summary::before { content: "▾"; }
 .map-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
 .map-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
 #joy { position: fixed; z-index: 5; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(46% + 18px); width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55); touch-action: none; display: grid; place-items: center; }
-body.joy-right #joy { left: auto; right: max(18px, env(safe-area-inset-right, 0px)); }   /* 搖桿放右邊 (城市設定) */
+body.joy-right #joy { left: auto; right: max(18px, env(safe-area-inset-right, 0px)); }   /* 搖桿預設在右邊，城市設定可以改成左邊 */
+body.joy-right:not(.phone-off) #joy { right: calc(404px + env(safe-area-inset-right, 0px)); }   /* 寬畫面：手機拿出來時搖桿移到手機左邊，不會被蓋住 */
 #joy i { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 #chatMini { display: none; }   /* 手機版：收起手機 */
 /* game: NPC talk, quests, tracker, toast */
@@ -369,45 +370,38 @@ body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); o
   #chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
   .chipq { flex: none; white-space: nowrap; }
   #ask { padding-top: 6px; }
-  #phone { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 54%; max-height: none; transform: none; }
+  #phone { z-index: 8; top: 0; left: 0; right: 0; bottom: 0; width: auto; height: auto; max-height: none; transform: none; }   /* 手機版：拿出手機就佔滿整個畫面 */
   body.phone-off #phone { transform: translateY(105%); }
-  .ph-frame { border-radius: 26px 26px 0 0; padding: 6px 6px 0; }
+  .ph-frame { border-radius: 0; padding: 0; box-shadow: none; background: var(--ph-bg); }
   .ph-frame::before { display: none; }
-  .ph-screen { border-radius: 21px 21px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .ph-screen { border-radius: 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   #phClose { display: none; }
-  .ph-status { height: 30px; } .app-h { padding-top: 6px; } .app-h h3 { font-size: 21px; }
-  .apps { gap: 10px 2px; padding-top: 10px; } .ic-wrap { width: 48px; height: 48px; border-radius: 15px; }
-  #app-home .hw { grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 2px; } .wg { min-height: 0; padding: 8px 12px; border-radius: 18px; } .wg .big { font-size: 26px; } .wg .sm:nth-child(n+3) { display: none; }
-  #app-home .wg:nth-child(2) div:nth-child(2) { font-size: 20px !important; } #app-home .wg.wide .row:nth-child(n+3) { display: none; }
-  #app-home .apps { grid-template-columns: repeat(6, 1fr); } .app-ic { font-size: 10.5px; } .dots { padding-bottom: 4px; } .dock { margin-bottom: 4px; padding: 6px; }
+  .ph-status { padding-right: 86px; }   /* 右上留給「收合」按鈕 (全螢幕的手機有完整高度，主畫面不用再縮小) */
   #phoneBtn { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 64px; height: 46px; border-radius: 16px; }
   #phNote { left: 12px; right: 12px; width: auto; bottom: auto; top: calc(60px + env(safe-area-inset-top, 0px)); }
   #hud { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; transform: none; bottom: auto; top: calc(66px + env(safe-area-inset-top, 0px)); padding: 8px 12px; gap: 3px; }
   #hud canvas { height: 34px; }
   #hud .legend { display: none; }
   #brand .sub { display: none; }
-  #settings { width: auto; right: max(16px, env(safe-area-inset-right, 0px)); max-height: calc(54dvh - 70px); }
+  #settings { width: auto; right: max(16px, env(safe-area-inset-right, 0px)); max-height: calc(100dvh - 278px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }   /* 下面留給搖桿：推搖桿走路時設定會收起來 */
   #tip { display: none; }
   #walkbar { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); bottom: auto; top: calc(66px + env(safe-area-inset-top, 0px)); }
   #miniCv { display: none; }
   .tools { flex-direction: column; padding: 5px; }
   .tools .icon-btn { height: 30px; padding: 0 8px; font-size: 12px; }
   #near, #walkChip { left: 50%; }
-  #near { bottom: calc(54% + 14px); }
-  body.phone-off #near { bottom: 76px; }
+  #near { bottom: 76px; }
   #walkChip { top: calc(64px + env(safe-area-inset-top, 0px)); left: 12px; transform: none; }
   #card { left: 12px; right: 12px; width: auto; top: calc(62px + env(safe-area-inset-top, 0px)); max-height: 46%; overflow: auto; }
   #mapDlg { left: 8px; right: 8px; width: auto; top: calc(8px + env(safe-area-inset-top, 0px)); }
-  #chatMini { display: block; position: absolute; top: 2px; right: 14px; z-index: 5; height: 26px; padding: 0 10px; font-size: 12px; border-radius: 999px; }
-  #talk { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(54% + 10px); max-height: 50%; overflow: auto; }
-  body.phone-off #talk { bottom: 76px; }
+  #chatMini { display: block; position: absolute; top: 5px; right: 14px; z-index: 5; height: 26px; padding: 0 10px; font-size: 12px; border-radius: 999px; }
+  #talk { left: 8px; right: 8px; width: auto; transform: none; bottom: 76px; max-height: 50%; overflow: auto; }
   #questDlg { left: 8px; right: 8px; width: auto; }
   #tracker { left: 12px; transform: none; top: calc(108px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 110px); overflow: hidden; text-overflow: ellipsis; }
   #toast, #near { left: 50%; }
   #toast { top: calc(150px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 32px); }
-  #joy { bottom: calc(54% + 18px); }
-  body.phone-off #joy { bottom: 84px; }
-  #mapDlg, #questDlg { bottom: 55%; }
+  #joy, body.joy-right:not(.phone-off) #joy { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  body.joy-right:not(.phone-off) #joy { right: max(18px, env(safe-area-inset-right, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { #log { scroll-behavior: auto; } .typing i { animation: none; } }
 </style>
@@ -439,7 +433,7 @@ body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); o
   </div>
   <label class="check"><input id="autoPerf" type="checkbox" checked> 畫面卡的時候自動降低解析度與遠處細節</label>
   <div id="joyRow" hidden><h2 id="h-joy">搖桿位置 (手機)</h2>
-  <div class="seg" role="group" aria-labelledby="h-joy" style="margin-top:8px"><button type="button" data-joy="left" aria-pressed="true">左邊</button><button type="button" data-joy="right" aria-pressed="false">右邊</button></div></div>
+  <div class="seg" role="group" aria-labelledby="h-joy" style="margin-top:8px"><button type="button" data-joy="right" aria-pressed="true">右邊</button><button type="button" data-joy="left" aria-pressed="false">左邊</button></div></div>
   <h2 id="h-time">時間</h2>
   <div class="time-row"><input id="time" type="range" min="5" max="23" step="0.25" value="14.5" aria-labelledby="h-time"><output id="timeOut" for="time">14:30</output></div>
   <label class="check"><input id="allLabels" type="checkbox"> 顯示漲跌最大的 12 家店的標籤</label>

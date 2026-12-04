@@ -2149,7 +2149,7 @@ function updateCamera(dt) {
 function layoutView() {
   const W = innerWidth, H = innerHeight, off = document.body.classList.contains('phone-off');   // 手機收起來時，畫面中心回到正中間
   camera.aspect = W / H;
-  camera.setViewOffset(W, H, isDesk() && !off ? 196 : 0, isDesk() ? 0 : Math.round(H * (off ? 0.03 : 0.22)), W, H);
+  camera.setViewOffset(W, H, isDesk() && !off ? 196 : 0, isDesk() ? 0 : Math.round(H * 0.03), W, H);   // 手機版的手機是全螢幕，城市畫面不用往上讓
   camera.updateProjectionMatrix(); renderer.setSize(W, H);
   if (FX.composer) { FX.composer.setSize(W, H); }
 }

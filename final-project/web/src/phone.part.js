@@ -351,6 +351,6 @@ function musicRender() {
 renderHome();
 openApp('home');
 window.__phoneReady = true;
-phoneShow(true);
+phoneShow(DESK());   // 手機版拿出手機會佔滿整個畫面，所以一開始先收起來，打開網頁看到的是整個城市
 setTimeout(() => phoneNotify('城市導覽員', '歡迎來到 ETF 都會！打開「ETF 助理」看城市怎麼玩、問任何 ETF 的問題。'), 900);
 Object.assign(window.__city, { phone: () => ({ open: PH.open, app: PH.app, unread: PH.unread, photos: PH.photos.length, view: Object.fromEntries(Object.entries(PH.view).map(([k, v]) => [k, v.length])) }), openApp, phoneShow, phoneBack, calcKey, shoot: () => { PH.cam.shoot = true; } });
