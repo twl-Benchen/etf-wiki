@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ETF 都會</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link rel="preload" href="assets/minis.glb" as="fetch" crossorigin>
+<link rel="preload" href="assets/citybits.glb" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap">
@@ -408,6 +412,23 @@ body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); o
   #joy, body.joy-right:not(.phone-off) #joy { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
   body.joy-right:not(.phone-off) #joy { right: max(18px, env(safe-area-inset-right, 0px)); }
 }
+/* 很矮的寬畫面 (手機橫拿、小筆電視窗)：手機縮小、主畫面只留指數小工具，小地圖隱藏、工具列變小，搖桿放在左下不和手機重疊 */
+@media (min-width: 761px) and (max-height: 520px) {
+  #phone { width: min(300px, 40vw); top: 6px; bottom: 6px; max-height: none; }
+  .ph-frame { border-radius: 30px; padding: 6px; } .ph-frame::before { display: none; } .ph-screen { border-radius: 25px; }
+  .ph-status { height: 24px; font-size: 11.5px; padding: 0 18px; } .ph-status .hole { top: 6px; width: 11px; height: 11px; margin-left: -5.5px; }
+  .ph-nav { height: 32px; } .app-h { padding: 6px 14px 4px; } .app-h h3 { font-size: 18px; }
+  #app-home .hw { padding-top: 2px; } #app-home .wg:not(.wide) { display: none; } .wg { min-height: 0; padding: 8px 12px; border-radius: 16px; } .wg.wide .row:nth-child(n+3) { display: none; }
+  .apps { gap: 8px 2px; padding: 8px 10px 2px; } .ic-wrap { width: 42px; height: 42px; border-radius: 13px; } .ic-wrap svg { width: 24px; height: 24px; } .app-ic { font-size: 10.5px; gap: 3px; }
+  .dots { display: none; } .dock { margin: 0 10px 4px; padding: 6px 4px; border-radius: 20px; }
+  #phClose { height: 72px; width: 26px; left: -26px; }
+  #brand { top: 6px; padding: 4px 8px 4px 10px; } #brand h1 { font-size: 17px; } #brand .sub { display: none; }
+  #miniCv { display: none; } #walkbar { bottom: 8px; } .tools { padding: 4px; gap: 4px; } .tools .icon-btn { height: 28px; padding: 0 8px; font-size: 12px; } #tip { display: none; }
+  #joy { width: 96px; height: 96px; bottom: 52px; } body.joy-right #joy { right: 18px; } body.joy-right:not(.phone-off) #joy { right: auto; left: 18px; }
+  #settings { max-height: calc(100dvh - 60px); } #questDlg, #mapDlg { top: 6px; bottom: 6px; }
+  #phoneBtn { width: 48px; height: 48px; top: 6px; bottom: auto; right: 14px; border-radius: 15px; }   /* 右下留給搖桿 */
+  #phNote { bottom: auto; top: 60px; }
+}
 @media (prefers-reduced-motion: reduce) { #log { scroll-behavior: auto; } .typing i { animation: none; } }
 </style>
 
@@ -556,6 +577,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+performance.mark('city:start');   // 啟動時間標記 (效能量測用)
 /* ---------------- helpers ---------------- */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -752,7 +774,7 @@ const LIT = { boom: 1, up: 0.8, flat: 0.6, down: 0.32, crash: 0.12 };
 
 /* ---------------- renderer / camera / lights ---------------- */
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });   // 不保留畫面緩衝區、不透明的畫布 (天空是場景裡的球)：手機的顯示卡比較省；相機 App 在畫完的同一格就複製畫面，所以不需要 preserveDrawingBuffer
 renderer.setPixelRatio(Math.min(devicePixelRatio, isDesk() ? 2 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = isDesk();
@@ -1586,6 +1608,7 @@ function buildStore(c) {
 STORES.forEach(buildStore);
 buildDetails();
 buildBodies();
+performance.mark('city:stores');
 const PICK = [...Object.values(B).flatMap(b => b.pick), ...Object.values(BODY).map(l => l.mesh)];
 
 // 貨櫃：浪板 (一條一條的凸起)、角柱、上下橫樑；尾端是門 (門閂與編號)。白色貼圖乘上頂點顏色，所有貨櫃共用一張
@@ -3341,7 +3364,8 @@ function setupCitybits(gl) {
 async function loadAssets() {
   try {
     const [mini, kit] = await Promise.all([loadGLB('assets/minis.glb'), loadGLB('assets/citybits.glb')]);
-    setupCitybits(kit); setupMinis(mini); ASSET.ready = true;
+    performance.mark('city:glb'); setupCitybits(kit); setupMinis(mini); ASSET.ready = true; performance.mark('city:assets');
+    renderer.compileAsync?.(scene, camera).catch(() => {});   // 先把著色器編譯好，第一次轉頭看到新東西時不會卡一下
   } catch (e) { console.warn('3D 素材載入失敗，改用簡易模型：', e && (e.stack || e.message)); }
   window.__assets = ASSET.ready ? 'ok' : 'fallback';
 }
@@ -3550,6 +3574,7 @@ let replayingNow = () => false;
     list.forEach(o => city.remove(o)); city.add(m);
   }
 }
+performance.mark('city:scene');
 loadAssets();
 
 /* ================= chat-driven city ================= */
@@ -4528,11 +4553,12 @@ setChips(START_CHIPS);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lg [data-k]'); if (!b) return; const k = b.dataset.k, s = new Set(focusLines || []); s.has(k) ? s.delete(k) : s.add(k); setFocus(s); });
 $('dataNote').textContent = `成分股為前十大 (${CITY.holdings_meta && CITY.holdings_meta.as_of ? '資料日 ' + CITY.holdings_meta.as_of : '初始資料'})；店家是上市公司市值前 100 大 (${MCAP.provided ? MCAP.provided + ' 提供的排行' : '市值排行'})；ETF 價格到 ${Object.values(CITY.prices_as_of || {})[0] || ''}，報酬為價格報酬 (未含息)。` + (REAL ? `個股漲跌為 ${CITY.daily.date} 收盤行情。` : '個股今日漲跌目前是示意行情。');
 initApi();
-window.__ready = true;
+window.__ready = true; performance.mark('city:ready');
 const _v = new THREE.Vector3();
 window.__city = { get online() { return online; }, connectApi, runScene, ask, planner, extract, TOOLS, numberCheck, get busy() { return busy; }, get replaying() { return !!replay; }, fastReplay() { if (replay) replay.step = 0.001; },
   walkTo: n => walkToStore(n, { card: false, fast: true }), teleport: n => teleportStore(n, false), card: n => openCard(n), view: v => setView(v), map: o => toggleMap(o), home: () => goPlaza(), me: () => ({ x: ME.x, z: ME.z, yaw: ME.yaw, view: ME.view, auto: !!ME.auto, ride: ME.ride, v: ME.v, brake: ME.brake, sleep: !!ME.sleep, near: NEAR }), park: () => ({ ...PK, banyan: PARK.banyan, pond: PARK.pond }), idx: () => idxNow, scenario: k => applyScenario(k), walkXY: (x, z) => walkToPoint(x, z, { fast: true }),
   lodStat: () => { let s = 0, m = 0, l = 0; for (const b of ALLB) { s += b.detS.visible; m += b.det.visible; l += b.detL.visible; } const cam = camera.position; const hi = CARS.filter(v => v.g.userData.hi && v.g.userData.hi.visible).length, lo = CARS.filter(v => v.g.userData.riderLo && v.g.userData.riderLo.visible).length; return { s, m, l, hi, lo, cam: [cam.x, cam.y, cam.z] }; }, perf: () => ({ on: PERF.on, pr: PERF.pr, pr0: PERF.pr0, lod: PERF.lod, ema: PERF.ema }), perfTest(ms) { PERF.on = true; PERF.ema = ms; PERF.t = 1600; PERF.last = performance.now(); perfUpdate(); PERF.on = false; return { pr: PERF.pr, lod: PERF.lod }; },
+  programs: () => renderer.info.programs.length,
   info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
   planeAt: t => { planeUpdate(t); PORT.plane.updateMatrixWorld(true); return [PORT.plane.position.x, PORT.plane.position.y]; },
   planeHits() {   // 測試用：飛機飛過的路線上 (機身中線與兩邊翼尖)，前方 6 公尺內有沒有碰到建築
@@ -5199,7 +5225,7 @@ function camApply() {
   const b = $('app-camera').querySelector('[data-face]'); if (b) b.textContent = front ? '自拍' : '後鏡頭';
 }
 function camLeave() { if (window.__selfie == null && PH.prevView == null) return; window.__selfie = false; if (PH.prevView != null) { setView(PH.prevView); PH.prevView = null; } }
-function camThumb() { const t = $('app-camera').querySelector('.cam-thumb'); if (t) t.style.backgroundImage = PH.photos.length ? `url(${PH.photos[0].data})` : 'none'; }
+function camThumb() { const t = $('app-camera').querySelector('.cam-thumb'); if (t) t.style.backgroundImage = PH.photos.length ? `url(${PH.photos[0].thumb || PH.photos[0].data})` : 'none'; }
 function placeLabel() {
   if (typeof inPark === 'function' && inPark(ME.x, ME.z)) return '市民公園';
   if (typeof inMarket === 'function' && inMarket(ME.x, ME.z)) return '漁港魚市場';
@@ -5226,7 +5252,9 @@ function phoneAfterRender() {
     t.filter = FILTERS[PH.cam.filter][1]; t.drawImage(src, sx, sy, sw, sh, 0, 0, W, H); t.filter = 'none';
     t.fillStyle = 'rgba(255,255,255,.85)'; t.font = `600 ${Math.round(W / 34)}px ${FONT}`; t.textAlign = 'right'; t.fillText(`ETF 都會・${placeLabel()}・${hhmmCity()}`, W - 24, H - 24);   // 照片右下角的浮水印
     const photo = { id: Date.now(), t: new Date().toISOString(), place: placeLabel(), city: hhmmCity(), data: _vfTmp.toDataURL('image/jpeg', 0.86) };
+    { const tc = mkCanvas(240, Math.round(240 / ar)); tc.getContext('2d').drawImage(_vfTmp, 0, 0, tc.width, tc.height); photo.thumb = tc.toDataURL('image/jpeg', 0.7); }   // 縮圖 (相簿格狀列表用，比原圖小很多)
     PH.photos.unshift(photo); galSave(photo); camThumb();
+    while (PH.photos.length > PHOTO_MAX) galDel(PH.photos.at(-1).id);   // 最多保留 PHOTO_MAX 張，多的刪最舊的
     const f = $('app-camera').querySelector('.cam-flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
     window.SFX?.shutter?.();
     // 攝影任務：目標點投影到畫面上，落在取景器裁切的範圍內就算拍到
@@ -5237,7 +5265,7 @@ function phoneAfterRender() {
 }
 
 /* ---------- 相簿 App：照片存在這台瀏覽器 (IndexedDB)，可以下載、分享、刪除 ---------- */
-let galDB = null, galLoaded = false;
+let galDB = null, galLoaded = false; const PHOTO_MAX = 60;
 function galOpenDB() { return new Promise(res => { try { const rq = indexedDB.open('etfcity', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('photos', { keyPath: 'id' }); rq.onsuccess = () => res(galDB = rq.result); rq.onerror = () => res(null); } catch (e) { res(null); } }); }
 async function galLoad() {
   if (galLoaded) return; galLoaded = true;
@@ -5259,8 +5287,8 @@ async function galRender() {
     const sh = el.querySelector('[data-share]'); if (sh) sh.onclick = async () => { try { const blob = await (await fetch(p.data)).blob(), file = new File([blob], `ETF都會-${p.id}.jpg`, { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'ETF 都會' }); else await navigator.share({ title: 'ETF 都會', text: p.place }); } catch (e) {} };
     return;
   }
-  el.innerHTML = `<div class="app-h"><div><h3>相簿</h3><div class="sub">${PH.photos.length} 張照片・存在這台瀏覽器</div></div><button type="button" class="ph-btn ghost" data-cam>拍照</button></div>
-    <div class="app-scroll">${PH.photos.length ? `<div class="gal">${PH.photos.map(p => `<button type="button" data-id="${p.id}" style="background-image:url(${p.data})" aria-label="${escH(p.place)}"></button>`).join('')}</div>` : '<div class="ph-card" style="text-align:center">還沒有照片。打開「相機」拍城市的樣子吧 (也可以自拍)。</div>'}</div>`;
+  el.innerHTML = `<div class="app-h"><div><h3>相簿</h3><div class="sub">${PH.photos.length} 張照片・存在這台瀏覽器 (最多 ${PHOTO_MAX} 張)</div></div><button type="button" class="ph-btn ghost" data-cam>拍照</button></div>
+    <div class="app-scroll">${PH.photos.length ? `<div class="gal">${PH.photos.map(p => `<button type="button" data-id="${p.id}" style="background-image:url(${p.thumb || p.data})" aria-label="${escH(p.place)}"></button>`).join('')}</div>` : '<div class="ph-card" style="text-align:center">還沒有照片。打開「相機」拍城市的樣子吧 (也可以自拍)。</div>'}</div>`;
   el.querySelector('[data-cam]').onclick = () => openApp('camera');
   el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { v.push(+b.dataset.id); galRender(); });
 }
@@ -5323,7 +5351,7 @@ function musicRender() {
 renderHome();
 openApp('home');
 window.__phoneReady = true;
-phoneShow(DESK());   // 手機版拿出手機會佔滿整個畫面，所以一開始先收起來，打開網頁看到的是整個城市
+phoneShow(DESK() && innerHeight > 520);   // 橫拿的手機 (很矮的畫面) 也先收起來；手機版拿出手機會佔滿整個畫面，所以一開始先收起來，打開網頁看到的是整個城市
 setTimeout(() => phoneNotify('城市導覽員', '歡迎來到 ETF 都會！打開「ETF 助理」看城市怎麼玩、問任何 ETF 的問題。'), 900);
 Object.assign(window.__city, { phone: () => ({ open: PH.open, app: PH.app, unread: PH.unread, photos: PH.photos.length, view: Object.fromEntries(Object.entries(PH.view).map(([k, v]) => [k, v.length])) }), openApp, phoneShow, phoneBack, calcKey, shoot: () => { PH.cam.shoot = true; } });
 </script>

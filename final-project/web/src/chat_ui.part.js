@@ -787,11 +787,12 @@ setChips(START_CHIPS);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lg [data-k]'); if (!b) return; const k = b.dataset.k, s = new Set(focusLines || []); s.has(k) ? s.delete(k) : s.add(k); setFocus(s); });
 $('dataNote').textContent = `成分股為前十大 (${CITY.holdings_meta && CITY.holdings_meta.as_of ? '資料日 ' + CITY.holdings_meta.as_of : '初始資料'})；店家是上市公司市值前 100 大 (${MCAP.provided ? MCAP.provided + ' 提供的排行' : '市值排行'})；ETF 價格到 ${Object.values(CITY.prices_as_of || {})[0] || ''}，報酬為價格報酬 (未含息)。` + (REAL ? `個股漲跌為 ${CITY.daily.date} 收盤行情。` : '個股今日漲跌目前是示意行情。');
 initApi();
-window.__ready = true;
+window.__ready = true; performance.mark('city:ready');
 const _v = new THREE.Vector3();
 window.__city = { get online() { return online; }, connectApi, runScene, ask, planner, extract, TOOLS, numberCheck, get busy() { return busy; }, get replaying() { return !!replay; }, fastReplay() { if (replay) replay.step = 0.001; },
   walkTo: n => walkToStore(n, { card: false, fast: true }), teleport: n => teleportStore(n, false), card: n => openCard(n), view: v => setView(v), map: o => toggleMap(o), home: () => goPlaza(), me: () => ({ x: ME.x, z: ME.z, yaw: ME.yaw, view: ME.view, auto: !!ME.auto, ride: ME.ride, v: ME.v, brake: ME.brake, sleep: !!ME.sleep, near: NEAR }), park: () => ({ ...PK, banyan: PARK.banyan, pond: PARK.pond }), idx: () => idxNow, scenario: k => applyScenario(k), walkXY: (x, z) => walkToPoint(x, z, { fast: true }),
   lodStat: () => { let s = 0, m = 0, l = 0; for (const b of ALLB) { s += b.detS.visible; m += b.det.visible; l += b.detL.visible; } const cam = camera.position; const hi = CARS.filter(v => v.g.userData.hi && v.g.userData.hi.visible).length, lo = CARS.filter(v => v.g.userData.riderLo && v.g.userData.riderLo.visible).length; return { s, m, l, hi, lo, cam: [cam.x, cam.y, cam.z] }; }, perf: () => ({ on: PERF.on, pr: PERF.pr, pr0: PERF.pr0, lod: PERF.lod, ema: PERF.ema }), perfTest(ms) { PERF.on = true; PERF.ema = ms; PERF.t = 1600; PERF.last = performance.now(); perfUpdate(); PERF.on = false; return { pr: PERF.pr, lod: PERF.lod }; },
+  programs: () => renderer.info.programs.length,
   info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
   planeAt: t => { planeUpdate(t); PORT.plane.updateMatrixWorld(true); return [PORT.plane.position.x, PORT.plane.position.y]; },
   planeHits() {   // 測試用：飛機飛過的路線上 (機身中線與兩邊翼尖)，前方 6 公尺內有沒有碰到建築

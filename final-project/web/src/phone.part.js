@@ -227,7 +227,7 @@ function camApply() {
   const b = $('app-camera').querySelector('[data-face]'); if (b) b.textContent = front ? '自拍' : '後鏡頭';
 }
 function camLeave() { if (window.__selfie == null && PH.prevView == null) return; window.__selfie = false; if (PH.prevView != null) { setView(PH.prevView); PH.prevView = null; } }
-function camThumb() { const t = $('app-camera').querySelector('.cam-thumb'); if (t) t.style.backgroundImage = PH.photos.length ? `url(${PH.photos[0].data})` : 'none'; }
+function camThumb() { const t = $('app-camera').querySelector('.cam-thumb'); if (t) t.style.backgroundImage = PH.photos.length ? `url(${PH.photos[0].thumb || PH.photos[0].data})` : 'none'; }
 function placeLabel() {
   if (typeof inPark === 'function' && inPark(ME.x, ME.z)) return '市民公園';
   if (typeof inMarket === 'function' && inMarket(ME.x, ME.z)) return '漁港魚市場';
@@ -254,7 +254,9 @@ function phoneAfterRender() {
     t.filter = FILTERS[PH.cam.filter][1]; t.drawImage(src, sx, sy, sw, sh, 0, 0, W, H); t.filter = 'none';
     t.fillStyle = 'rgba(255,255,255,.85)'; t.font = `600 ${Math.round(W / 34)}px ${FONT}`; t.textAlign = 'right'; t.fillText(`ETF 都會・${placeLabel()}・${hhmmCity()}`, W - 24, H - 24);   // 照片右下角的浮水印
     const photo = { id: Date.now(), t: new Date().toISOString(), place: placeLabel(), city: hhmmCity(), data: _vfTmp.toDataURL('image/jpeg', 0.86) };
+    { const tc = mkCanvas(240, Math.round(240 / ar)); tc.getContext('2d').drawImage(_vfTmp, 0, 0, tc.width, tc.height); photo.thumb = tc.toDataURL('image/jpeg', 0.7); }   // 縮圖 (相簿格狀列表用，比原圖小很多)
     PH.photos.unshift(photo); galSave(photo); camThumb();
+    while (PH.photos.length > PHOTO_MAX) galDel(PH.photos.at(-1).id);   // 最多保留 PHOTO_MAX 張，多的刪最舊的
     const f = $('app-camera').querySelector('.cam-flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
     window.SFX?.shutter?.();
     // 攝影任務：目標點投影到畫面上，落在取景器裁切的範圍內就算拍到
@@ -265,7 +267,7 @@ function phoneAfterRender() {
 }
 
 /* ---------- 相簿 App：照片存在這台瀏覽器 (IndexedDB)，可以下載、分享、刪除 ---------- */
-let galDB = null, galLoaded = false;
+let galDB = null, galLoaded = false; const PHOTO_MAX = 60;
 function galOpenDB() { return new Promise(res => { try { const rq = indexedDB.open('etfcity', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('photos', { keyPath: 'id' }); rq.onsuccess = () => res(galDB = rq.result); rq.onerror = () => res(null); } catch (e) { res(null); } }); }
 async function galLoad() {
   if (galLoaded) return; galLoaded = true;
@@ -287,8 +289,8 @@ async function galRender() {
     const sh = el.querySelector('[data-share]'); if (sh) sh.onclick = async () => { try { const blob = await (await fetch(p.data)).blob(), file = new File([blob], `ETF都會-${p.id}.jpg`, { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'ETF 都會' }); else await navigator.share({ title: 'ETF 都會', text: p.place }); } catch (e) {} };
     return;
   }
-  el.innerHTML = `<div class="app-h"><div><h3>相簿</h3><div class="sub">${PH.photos.length} 張照片・存在這台瀏覽器</div></div><button type="button" class="ph-btn ghost" data-cam>拍照</button></div>
-    <div class="app-scroll">${PH.photos.length ? `<div class="gal">${PH.photos.map(p => `<button type="button" data-id="${p.id}" style="background-image:url(${p.data})" aria-label="${escH(p.place)}"></button>`).join('')}</div>` : '<div class="ph-card" style="text-align:center">還沒有照片。打開「相機」拍城市的樣子吧 (也可以自拍)。</div>'}</div>`;
+  el.innerHTML = `<div class="app-h"><div><h3>相簿</h3><div class="sub">${PH.photos.length} 張照片・存在這台瀏覽器 (最多 ${PHOTO_MAX} 張)</div></div><button type="button" class="ph-btn ghost" data-cam>拍照</button></div>
+    <div class="app-scroll">${PH.photos.length ? `<div class="gal">${PH.photos.map(p => `<button type="button" data-id="${p.id}" style="background-image:url(${p.thumb || p.data})" aria-label="${escH(p.place)}"></button>`).join('')}</div>` : '<div class="ph-card" style="text-align:center">還沒有照片。打開「相機」拍城市的樣子吧 (也可以自拍)。</div>'}</div>`;
   el.querySelector('[data-cam]').onclick = () => openApp('camera');
   el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { v.push(+b.dataset.id); galRender(); });
 }
@@ -351,6 +353,6 @@ function musicRender() {
 renderHome();
 openApp('home');
 window.__phoneReady = true;
-phoneShow(DESK());   // 手機版拿出手機會佔滿整個畫面，所以一開始先收起來，打開網頁看到的是整個城市
+phoneShow(DESK() && innerHeight > 520);   // 橫拿的手機 (很矮的畫面) 也先收起來；手機版拿出手機會佔滿整個畫面，所以一開始先收起來，打開網頁看到的是整個城市
 setTimeout(() => phoneNotify('城市導覽員', '歡迎來到 ETF 都會！打開「ETF 助理」看城市怎麼玩、問任何 ETF 的問題。'), 900);
 Object.assign(window.__city, { phone: () => ({ open: PH.open, app: PH.app, unread: PH.unread, photos: PH.photos.length, view: Object.fromEntries(Object.entries(PH.view).map(([k, v]) => [k, v.length])) }), openApp, phoneShow, phoneBack, calcKey, shoot: () => { PH.cam.shoot = true; } });

@@ -9,6 +9,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+performance.mark('city:start');   // 啟動時間標記 (效能量測用)
 /* ---------------- helpers ---------------- */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -56,7 +57,7 @@ const LIT = { boom: 1, up: 0.8, flat: 0.6, down: 0.32, crash: 0.12 };
 
 /* ---------------- renderer / camera / lights ---------------- */
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });   // 不保留畫面緩衝區、不透明的畫布 (天空是場景裡的球)：手機的顯示卡比較省；相機 App 在畫完的同一格就複製畫面，所以不需要 preserveDrawingBuffer
 renderer.setPixelRatio(Math.min(devicePixelRatio, isDesk() ? 2 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = isDesk();
@@ -890,6 +891,7 @@ function buildStore(c) {
 STORES.forEach(buildStore);
 buildDetails();
 buildBodies();
+performance.mark('city:stores');
 const PICK = [...Object.values(B).flatMap(b => b.pick), ...Object.values(BODY).map(l => l.mesh)];
 
 // 貨櫃：浪板 (一條一條的凸起)、角柱、上下橫樑；尾端是門 (門閂與編號)。白色貼圖乘上頂點顏色，所有貨櫃共用一張
@@ -2645,7 +2647,8 @@ function setupCitybits(gl) {
 async function loadAssets() {
   try {
     const [mini, kit] = await Promise.all([loadGLB('assets/minis.glb'), loadGLB('assets/citybits.glb')]);
-    setupCitybits(kit); setupMinis(mini); ASSET.ready = true;
+    performance.mark('city:glb'); setupCitybits(kit); setupMinis(mini); ASSET.ready = true; performance.mark('city:assets');
+    renderer.compileAsync?.(scene, camera).catch(() => {});   // 先把著色器編譯好，第一次轉頭看到新東西時不會卡一下
   } catch (e) { console.warn('3D 素材載入失敗，改用簡易模型：', e && (e.stack || e.message)); }
   window.__assets = ASSET.ready ? 'ok' : 'fallback';
 }
@@ -2854,4 +2857,5 @@ let replayingNow = () => false;
     list.forEach(o => city.remove(o)); city.add(m);
   }
 }
+performance.mark('city:scene');
 loadAssets();
