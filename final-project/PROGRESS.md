@@ -281,6 +281,13 @@
   - `api.part.js`：`?api=` 只接受空字串 (離線版，測試用)、預設後端、同源和 localhost (`apiAllowed`)；網址參數帶來的後端不再寫進 localStorage
   - 城市設定裡手動輸入的後端網址照舊可用
 
+### 已完成 (2026-12-11)
+- [x] 每天收盤後自動更新資料：原本的 `update-data.yml` 放在 `final-project/.github/`，GitHub 不會執行，所以資料一直停在手動更新的日期。搬到 repo 根目錄 `.github/workflows/`，並改成：
+  - 台灣時間平日 16:00、19:00、22:00、隔天 08:30 各跑一次 (證交所 OpenAPI 有時較晚更新；沒有新資料不 commit)，也可以手動 Run workflow
+  - 補上重建 `web/index.html` 等網頁 (資料是寫進 index.html 的，原本只更新 city.json 網頁不會變)
+  - 後端測試通過才存回 main；commit 訊息「final-project | 資料自動更新 (行情 日期)」
+  - 在乾淨的虛擬環境用 workflow 裝的套件跑過：抓不到資料時不會覆蓋舊資料、重建結果不變、後端 51 個測試全過。實際連證交所要等 GitHub 第一次執行才看得到
+
 ## 待辦清單 (依序)
 1. ~~申請 Groq 金鑰，跑 `scripts/check_groq.py`，依結果調整 prompt~~ (2026-11-26 完成)
 2. ~~部署後端~~ (2026-11-28 改用 Render 完成，城市已預設連線)
