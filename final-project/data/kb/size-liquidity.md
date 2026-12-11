@@ -2,9 +2,9 @@
 title: 規模與流動性
 summary: ETF 規模太小可能下市，成交量太低則不容易用合理的價格買賣。
 aliases: [規模, 流動性, 成交量, 下市, 清算, 受益人數]
-source_name: 專案自編，待核對
-source_urls: [https://www.twse.com.tw/zh/ETFortune/index]
-status: 待核對
+source_name: 證交所 ETF 簡介 (ETF 風險)、ETF 交易規則
+source_urls: [https://www.twse.com.tw/zh/products/securities/etf/overview/introduction.html, https://www.twse.com.tw/zh/products/securities/etf/overview/rules.html]
+status: 已核對 (2026-12-12)
 ---
 
 # 規模與流動性
@@ -15,7 +15,6 @@ status: 待核對
 
 ## 白話說明
 
-- 規模太小的 ETF，固定成本分攤到每單位比較高，也可能因為規模低於門檻而清算下市。下市時投資人會依當時的淨值拿回資金，不會歸零。
-- 流動性不好的 ETF，買賣價差比較大，市價也比較容易偏離淨值，出現折溢價。
-- 受益人數可以當作參考，但人數多不代表適合自己。
-- 造市商會持續報出買價和賣價，協助維持流動性。
+- 終止上市風險：證交所說明，投信可能因為 ETF 資產規模太小、單位淨值過低等信託契約規定的情況，報請主管機關核准終止信託契約並申請下市。
+- 流動性風險：ETF 由流動量提供者負責提供買賣報價，方便投資人買賣；每檔 ETF 至少有一個流動量提供者。如果流動量提供者失責或停止報價，投資人可能買不到或賣不掉。
+- 折溢價風險：ETF 的市價由市場供需決定，可能高於或低於淨值，產生溢價或折價。
