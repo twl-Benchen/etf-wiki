@@ -75,12 +75,15 @@ python web/build.py                 # 產生 index.html、table.html、study.htm
 - 當日行情：`python scripts/fetch_daily.py` (證交所與櫃買 OpenAPI)，寫出 `data/daily.json` 後，城市的「真實」行情按鈕才會出現
 - 跑完記得 `python scripts/build_site_data.py && python web/build.py`
 
-`.github/workflows/update-data.yml` 會在平日收盤後自動做上面的事，但 GitHub Actions 只讀 repo 根目錄的 `.github/`，所以要等專案搬到獨立的 repo 後才會生效。在那之前請在自己的電腦或 Colab 手動執行。
+自動更新：repo 根目錄的 `.github/workflows/update-data.yml` (GitHub Actions 只讀根目錄的 `.github/`) 在台灣時間平日 16:00、19:00、22:00 與隔天 08:30 各跑一次 (GitHub 排程常會晚幾分鐘到一小時)：抓當日行情、歷史價格、配息、新聞，重建 `web/data/city.json` 與 `index.html` 等網頁，後端測試通過才 commit 回 main (沒有新資料就不 commit)。GitHub Pages 與 Render 會跟著 main 更新。
+- 手動更新：GitHub 的 Actions 分頁 → 「更新資料 (ETF 都會)」→ Run workflow。
+- 金鑰：證交所與櫃買不需要金鑰；FinMind 可在 repo 的 Settings → Secrets and variables → Actions 新增 `FINMIND_TOKEN` (沒設也能跑，只是每小時額度較少)。
+- 要確認 Settings → Actions → General 沒有停用 Actions。
 
 ## 6. 搬到獨立的 repo (第十週作業評分後)
 
 1. 在 GitHub 建立 `etf-metropolis`。
-2. 把 `final-project/` 的內容複製到新 repo 的根目錄 (`.github/` 也要一起)。
+2. 把 `final-project/` 的內容複製到新 repo 的根目錄，再把 etf-wiki 根目錄的 `.github/workflows/update-data.yml` 複製過去 (拿掉 `working-directory: final-project`，路徑去掉 `final-project/` 前綴)。
 3. 知識庫：新 repo 沒有上層的 `wiki/`，改成 `git clone https://github.com/twl-Benchen/etf-wiki` 後執行 `python scripts/import_wiki.py <etf-wiki 路徑>`。
 4. 開啟新 repo 的 GitHub Pages (來源選 main，資料夾選 `/web` 不行的話選根目錄，再把網址改成 `/web/`)。
 5. 確認 Actions 有權限寫回 repo (Settings → Actions → Workflow permissions → Read and write)。

@@ -1,0 +1,76 @@
+# ETF 都會 (final-project/) 每日資料更新：平日收盤後抓證交所、櫃買的收盤行情與 FinMind 的價格、配息、新聞，
+# 重建 city.json 與網頁，後端測試通過才存回 main。GitHub Pages 與 Render 會跟著 main 更新。
+name: 更新資料 (ETF 都會)
+on:
+  schedule:
+    # GitHub 的排程用 UTC，而且常常會晚幾分鐘到一小時才開始；沒有新資料時不會 commit，所以多跑幾次沒關係。
+    - cron: "0 8 * * 1-5"     # 台灣時間平日 16:00 (證交所 13:30 收盤，盤後資料約 14:30 後公布)
+    - cron: "0 11 * * 1-5"    # 台灣時間平日 19:00 (補抓：證交所 OpenAPI 有時較晚更新)
+    - cron: "0 14 * * 1-5"    # 台灣時間平日 22:00 (補抓)
+    - cron: "30 0 * * 2-6"    # 台灣時間隔天 08:30 (最後補抓前一個交易日)
+  workflow_dispatch:           # Actions 頁面可以按「Run workflow」手動更新
+  push:
+    branches: [main]
+    paths: ["final-project/scripts/fetch_*.py", "final-project/scripts/finmind.py", ".github/workflows/update-data.yml"]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: final-project
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests numpy pydantic fastapi python-multipart faiss-cpu opencc-python-reimplemented yfinance pytest httpx
+      - name: 當日行情 (證交所、櫃買 OpenAPI，不需要金鑰)
+        run: python scripts/fetch_daily.py
+        continue-on-error: true
+      - name: 歷史價格 (FinMind，資料來自證交所；失敗時用 Yahoo Finance)
+        run: python scripts/fetch_prices.py
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+      - name: 配息 (FinMind)
+        run: python scripts/fetch_dividends.py
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+      - name: 新聞標題 (FinMind)
+        run: python scripts/fetch_news.py
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+      - name: 前端資料與網頁 (資料會寫進 index.html，所以兩個都要重建)
+        run: |
+          python scripts/build_site_data.py
+          python web/build.py
+      - name: 後端測試 (沒通過就不存回，避免壞資料上線)
+        run: python -m pytest -q
+        working-directory: final-project/backend
+      - name: 存回 repo
+        id: save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data web/index.html web/table.html web/study.html web/data
+          if git diff --cached --quiet; then echo "沒有新資料，不用 commit"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          DAY=$(python -c "import json;print(json.load(open('data/daily.json'))['date'])")
+          git commit -m "final-project | 資料自動更新 (行情 ${DAY})"
+          git pull --rebase --autostash
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: 重新部署 GitHub Pages (保險起見；Pages 本來就會跟著 main 更新)
+        if: steps.save.outputs.changed == 'true'
+        continue-on-error: true
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
