@@ -3581,7 +3581,8 @@ loadAssets();
 const HIST = {}; for (const k of ETF_KEYS) if (CITY.monthly && CITY.monthly[k]) HIST[k] = { m: CITY.monthly[k], last: CITY.last[k] };
 const demoTag = () => scenarioKey === 'real' ? '' : ' (示意行情)';
 const dailySrc = () => scenarioKey === 'real' ? `資料：${CITY.daily.source || '證交所每日行情'} (${CITY.daily.date})` : '資料：今日漲跌為示意行情，不是真實報價';
-const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeColor = (c, d = '#435369') => /^#[0-9a-f]{3,8}$/i.test(String(c)) ? c : d;   // 後端給的顏色只接受色碼，避免塞進 style
 const $ = id => document.getElementById(id);
 const DESK = () => innerWidth > 760;
 const r1 = v => Math.round(v * 10) / 10;
@@ -4188,7 +4189,7 @@ function addUser(text) {
 function addBot(role, html, src) {
   window.SFX?.msg();
   const d = document.createElement('div'); d.className = 'msg bot';
-  d.innerHTML = `<div class="who"><i style="background:${role[2]}">${role[1]}</i>${role[0]}</div><div class="body"></div>`;
+  d.innerHTML = `<div class="who"><i style="background:${safeColor(role[2])}">${esc(role[1])}</i>${esc(role[0])}</div><div class="body"></div>`;
   d.querySelector('.body').innerHTML = html + (src ? `<div class="src">${src}</div>` : '');
   logEl.appendChild(d); scrollLog();
   if (window.__phoneReady) phoneNotify(role[0], d.querySelector('.body').innerText.replace(/\s+/g, ' ').slice(0, 90));   // 手機收起來或在別的 App：跳通知
@@ -4316,10 +4317,10 @@ function setMode() {
   const st = $('apiState'); if (st) st.textContent = online ? `已連線：${API}` : waking ? `喚醒中：${API} (免費伺服器休眠後約要等 1 分鐘)` : API ? `連不上：${API}` : '未設定，使用離線示範模式';
   const pb = $('pfParse'); if (pb) pb.disabled = !online;
 }
-async function connectApi(url) {
+async function connectApi(url, keep = true) {
   API = (url || '').trim().replace(/\/+$/, ''); online = false; apiInfo = null;
   if (API && !/^https?:\/\//.test(API)) API = 'https://' + API;
-  LS.set('etfcity.api', API);
+  if (keep) LS.set('etfcity.api', API);   // 網址參數帶來的後端只用這次，不記住
   const seq = ++apiSeq; waking = null; setMode();
   if (!API) return false;
   // 先快速試一次；沒回應代表伺服器可能在休眠，改成每隔一段時間再試，直到 WAKE_MS 為止
@@ -4343,12 +4344,21 @@ async function connectApi(url) {
   if (seq === apiSeq) { waking = null; setMode(); }
   return ok;
 }
+// 網址上的 ?api= 只接受白名單：空字串 (離線版，測試用)、預設後端、同源、本機開發。
+// 別人給的連結不能把城市接到陌生的後端，也不會被記到 localStorage。
+function apiAllowed(u) {
+  if (u === '') return true;
+  let o; try { o = new URL(/^https?:\/\//.test(u) ? u : 'https://' + u); } catch (e) { return false; }
+  const ok = [API_DEFAULT, CITY.api_default].filter(Boolean).map(x => { try { return new URL(x).origin; } catch (e) { return null; } });
+  return ok.includes(o.origin) || o.origin === location.origin || ['localhost', '127.0.0.1'].includes(o.hostname);
+}
 function initApi() {
-  const qs = new URLSearchParams(location.search).get('api');
+  let qs = new URLSearchParams(location.search).get('api');
+  if (qs != null && !apiAllowed(qs.trim().replace(/\/+$/, ''))) qs = null;
   const url = qs ?? LS.get('etfcity.api') ?? (CITY.api_default || API_DEFAULT);
   if ($('apiUrl')) $('apiUrl').value = url;
   setMode();
-  if (url) connectApi(url);
+  if (url) connectApi(url, qs == null);
 }
 
 /* ---------- 後端回答的呈現 ---------- */

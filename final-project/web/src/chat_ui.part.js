@@ -3,7 +3,8 @@
 const HIST = {}; for (const k of ETF_KEYS) if (CITY.monthly && CITY.monthly[k]) HIST[k] = { m: CITY.monthly[k], last: CITY.last[k] };
 const demoTag = () => scenarioKey === 'real' ? '' : ' (示意行情)';
 const dailySrc = () => scenarioKey === 'real' ? `資料：${CITY.daily.source || '證交所每日行情'} (${CITY.daily.date})` : '資料：今日漲跌為示意行情，不是真實報價';
-const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeColor = (c, d = '#435369') => /^#[0-9a-f]{3,8}$/i.test(String(c)) ? c : d;   // 後端給的顏色只接受色碼，避免塞進 style
 const $ = id => document.getElementById(id);
 const DESK = () => innerWidth > 760;
 const r1 = v => Math.round(v * 10) / 10;
@@ -610,7 +611,7 @@ function addUser(text) {
 function addBot(role, html, src) {
   window.SFX?.msg();
   const d = document.createElement('div'); d.className = 'msg bot';
-  d.innerHTML = `<div class="who"><i style="background:${role[2]}">${role[1]}</i>${role[0]}</div><div class="body"></div>`;
+  d.innerHTML = `<div class="who"><i style="background:${safeColor(role[2])}">${esc(role[1])}</i>${esc(role[0])}</div><div class="body"></div>`;
   d.querySelector('.body').innerHTML = html + (src ? `<div class="src">${src}</div>` : '');
   logEl.appendChild(d); scrollLog();
   if (window.__phoneReady) phoneNotify(role[0], d.querySelector('.body').innerText.replace(/\s+/g, ' ').slice(0, 90));   // 手機收起來或在別的 App：跳通知

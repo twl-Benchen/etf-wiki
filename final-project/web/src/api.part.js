@@ -17,10 +17,10 @@ function setMode() {
   const st = $('apiState'); if (st) st.textContent = online ? `已連線：${API}` : waking ? `喚醒中：${API} (免費伺服器休眠後約要等 1 分鐘)` : API ? `連不上：${API}` : '未設定，使用離線示範模式';
   const pb = $('pfParse'); if (pb) pb.disabled = !online;
 }
-async function connectApi(url) {
+async function connectApi(url, keep = true) {
   API = (url || '').trim().replace(/\/+$/, ''); online = false; apiInfo = null;
   if (API && !/^https?:\/\//.test(API)) API = 'https://' + API;
-  LS.set('etfcity.api', API);
+  if (keep) LS.set('etfcity.api', API);   // 網址參數帶來的後端只用這次，不記住
   const seq = ++apiSeq; waking = null; setMode();
   if (!API) return false;
   // 先快速試一次；沒回應代表伺服器可能在休眠，改成每隔一段時間再試，直到 WAKE_MS 為止
@@ -44,12 +44,21 @@ async function connectApi(url) {
   if (seq === apiSeq) { waking = null; setMode(); }
   return ok;
 }
+// 網址上的 ?api= 只接受白名單：空字串 (離線版，測試用)、預設後端、同源、本機開發。
+// 別人給的連結不能把城市接到陌生的後端，也不會被記到 localStorage。
+function apiAllowed(u) {
+  if (u === '') return true;
+  let o; try { o = new URL(/^https?:\/\//.test(u) ? u : 'https://' + u); } catch (e) { return false; }
+  const ok = [API_DEFAULT, CITY.api_default].filter(Boolean).map(x => { try { return new URL(x).origin; } catch (e) { return null; } });
+  return ok.includes(o.origin) || o.origin === location.origin || ['localhost', '127.0.0.1'].includes(o.hostname);
+}
 function initApi() {
-  const qs = new URLSearchParams(location.search).get('api');
+  let qs = new URLSearchParams(location.search).get('api');
+  if (qs != null && !apiAllowed(qs.trim().replace(/\/+$/, ''))) qs = null;
   const url = qs ?? LS.get('etfcity.api') ?? (CITY.api_default || API_DEFAULT);
   if ($('apiUrl')) $('apiUrl').value = url;
   setMode();
-  if (url) connectApi(url);
+  if (url) connectApi(url, qs == null);
 }
 
 /* ---------- 後端回答的呈現 ---------- */
