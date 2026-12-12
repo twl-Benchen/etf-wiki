@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-11",
- "updated": "2026-12-12T13:23:52+00:00",
+ "updated": "2026-12-12T14:52:01+00:00",
  "news": {
   "2330": [
    {
@@ -577,6 +577,12 @@
     "source": "經濟日報",
     "title": "台塑四寶11月營收1,585億元 南亞創新高 台塑、台化、台塑化月減",
     "link": "https://money.udn.com/money/story/5710/9927614"
+   },
+   {
+    "date": "2026-12-11 08:00",
+    "source": "經濟日報",
+    "title": "台塑四寶11月營收 兩位數跳增 年成長55% 衝上1,585億",
+    "link": "https://money.udn.com/money/story/5612/9928390"
    }
   ],
   "1216": [
@@ -1369,6 +1375,12 @@
   ],
   "2610": [
    {
+    "date": "2026-12-11 19:54",
+    "source": "永豐金證券",
+    "title": "創國籍航空首例！華航明年元旦起停賣機上免稅品｜新聞快訊｜豐雲學堂",
+    "link": "https://www.sinotrade.com.tw/richclub/news/6b1d3749fa07162da50c4a10"
+   },
+   {
     "date": "2026-12-11 06:37",
     "source": "永豐金證券",
     "title": "2026 航空股有哪些？營收再創同期新高？國際油價回落、AI 伺服器空運需求升溫，華航、長榮航與星宇航空等概念股一次看",
@@ -1379,12 +1391,6 @@
     "source": "CMoney投資網誌",
     "title": "【即時新聞】華航(2610)營收創同期新高翻黑，這「3檔概念股」賣壓出籠該跑嗎？",
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-62d0ff5e-f511-11f1-959c-847ad0d9cc63"
-   },
-   {
-    "date": "2026-12-11 03:05",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】華航(2610)簽25億貸款難擋賣壓，這「4檔概念股」同步遭調節！",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-b89ee584-f50f-11f1-bf19-b9224e5504d4"
    }
   ]
  }
