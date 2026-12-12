@@ -10,6 +10,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 performance.mark('city:start');   // 啟動時間標記 (效能量測用)
+window.__loadStep?.('3D 引擎下載完成，正在蓋商店街…', 45);
 /* ---------------- helpers ---------------- */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -27,6 +28,7 @@ function shade(hex, amt) { const c = new THREE.Color(hex); return '#' + c.lerp(n
 
 try { await Promise.race([Promise.all([document.fonts.load('700 22px "Noto Sans TC"'), document.fonts.load('900 64px "Noto Serif TC"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
 
+window.__loadStep?.('蓋商店街：101 家店、五條街、港口與機場…', 62);
 __DATA_PART__
 /* ---------------- 今日行情 (真實或示意) ---------------- */
 const SCN = {
