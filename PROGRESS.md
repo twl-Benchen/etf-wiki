@@ -343,6 +343,13 @@
   - 實驗一：重新評分後 `report.md` 完全不變；k09、k10、k13、k14 檢索第一篇仍是標準文件
   - 後端 51 個測試通過；重建 `web/data/city.json` 與 `web/index.html`、`table.html` (只有 kb 與持股來源說明改變)
 
+### 已完成 (2026-12-12 載入畫面與新手說明)
+- [x] 載入畫面 (`chat_head.part.html` 的 `#loader` 與一段一般 script)：標題、進度條、步驟 (`window.__loadStep`)、小知識輪播；`intro.part.js` 結尾呼叫 `__loadDone` 淡出
+  - 失敗處理：沒有 WebGL、three.js 下載失敗 (捕獲階段的 error 事件)、啟動時例外，顯示原因加「重新整理」「改用表格版」；30 秒還沒好提示可以再等
+- [x] 第一次來的說明 `dialog#intro` (`web/src/intro.part.js`)：四張比喻卡片加操作說明，記在 localStorage `etfcity.introSeen`；左上「說明」或 H 鍵再開；`?intro=1` 強制顯示、`?intro=0` 不顯示；自動化測試時不自動顯示
+- [x] `web/tests/smoke_node.mjs`：沒有瀏覽器時用 node 跑整個主程式 (真的 three.js、假的 DOM 與 WebGL) 抓例外；`SMOKE_SCRIPT=檔案.mjs` 可以加自訂的操作腳本
+  - 這次的雲端機器沒有瀏覽器，沒有截圖；下次有瀏覽器時跑 `tour.py` 看載入畫面與說明對話框
+
 ## 待辦清單 (依序)
 1. ~~申請 Groq 金鑰，跑 `scripts/check_groq.py`，依結果調整 prompt~~ (2026-11-26 完成)
 2. ~~部署後端~~ (2026-11-28 改用 Render 完成，城市已預設連線)
