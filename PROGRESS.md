@@ -361,6 +361,15 @@
 - 入口：`?tour=1` (可加 `&step=N`)、說明視窗「看自動導覽」、城市設定「Demo」。Esc、WASD 或「結束導覽」停止。`?tour=1` 時不跳出第一次說明。
 - 測試 API：`__city.tour.start(i)/stop()/on/step/speed`。
 
+### 已完成 (2026-12-12 問答 agent 情境測試與強化)
+- [x] 144 題情境測試 `backend/tests/agent_eval/` (一般、時間、口語模糊、超出範圍、錯誤輸入、惡意引導、不該拒答)，報告在 `docs/agent-test-report.md`
+  - 修正前規則版 114/144，修正後 144/144；另外 5 種 LLM 故障模擬 (429、timeout、garbage、inject、groq429) 也全過
+  - `tests/test_agent_eval.py` 把 6 種模式放進 pytest (每天的資料更新也會跑)；`tests/test_robustness.py` 測 Groq 限流與逾時、這次找到的問題
+- [x] 修正：金額被當成年份 (每月2000元…)、年份範圍、未來起始月份、近十年、壞掉的 context 讓後端當掉 (`clean_context`)、全形數字 (`normalize_question`)、漏掉與多出的拒答、沒收錄的 ETF (例如 00940) 直接說明、城市事件改走行情、比較題標示未含息、超過兩檔的比較、知識庫門檻 0.15
+- [x] `checker.policy_check`：LLM 寫出沒有數字的買賣建議或系統設定也會被退回
+- [x] `llm.py`：429 不再乾等 (Retry-After 4 秒內才等)、單次逾時 25 秒、不重試金鑰錯誤、失敗後冷卻 60 秒 (斷路器)；規劃失敗時這題的寫作直接用模板
+  - 這次的雲端環境連不到 Groq，所以沒有跑 `--llm groq`；在個人環境「etf-wiki」可以補跑
+
 ## 待辦清單 (依序)
 1. ~~申請 Groq 金鑰，跑 `scripts/check_groq.py`，依結果調整 prompt~~ (2026-11-26 完成)
 2. ~~部署後端~~ (2026-11-28 改用 Render 完成，城市已預設連線)

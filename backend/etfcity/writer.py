@@ -47,6 +47,9 @@ def template_write(plan: Plan, results: list[ToolResult], question: str = "") ->
         out.append("想知道長期持有是什麼感覺，可以問我定期定額的回放，看城市怎麼走過每一次下跌。")
     elif t == "compare":
         ov = _find(results, "top10_overlap"); rr = _find(results, "get_return")
+        asked = [k for k in (plan.focus.get("entities") or {}).get("etfs", [])]
+        if ov and len(asked) > 2:
+            out.append(f"你問了{cn(len(asked))}檔，這裡先比較前兩檔 {ov.data['a']} 和 {ov.data['b']}，其他的可以再兩兩比較。")
         if ov:
             d = ov.data; a, b = d["a"], d["b"]; n = len(d["shared"]); names = "、".join(x["name"] for x in d["shared"])
             cnt, w = P(f"overlap_count_{a}_{b}"), P(f"overlap_weight_{a}_{b}")
@@ -61,7 +64,7 @@ def template_write(plan: Plan, results: list[ToolResult], question: str = "") ->
                 out.append(f"最大的差別在第一大持股：{a} 是{ta['name']} {P(ta['fact'])}，{b} 是{tb['name']} {P(tb['fact'])}。")
         if rr and len(rr.data["rows"]) == 2:
             x, y = rr.data["rows"]
-            out.append(f"{rr.data['period_name']} ({P(x['facts']['from'])} 到 {P(x['facts']['to'])}) 的價格報酬：{x['etf']} {P(x['facts']['ret'])}，{y['etf']} {P(y['facts']['ret'])}，相差 {P(rr.data['diff']['fact'])}。這只算股價，配息沒有加回來；配息比較多的 ETF，加回去之後差距會不一樣。")
+            out.append(f"{rr.data['period_name']} ({P(x['facts']['from'])} 到 {P(x['facts']['to'])}) 的價格報酬：{x['etf']} {P(x['facts']['ret'])}，{y['etf']} {P(y['facts']['ret'])}，相差 {P(rr.data['diff']['fact'])}。這是價格報酬 (未含息)，只算股價，配息沒有加回來；配息比較多的 ETF，加回去之後差距會不一樣。")
         out.append("以上只計前十大成分股，不是完整持股。")
     elif t == "number" and any(r.name == "get_dividends" for r in results):
         out += _dividend_text(next(r for r in results if r.name == "get_dividends"))
@@ -186,6 +189,10 @@ def template_write(plan: Plan, results: list[ToolResult], question: str = "") ->
             out.append("切到晚上。晚上最容易看出今天的行情：漲越多的店燈越亮，跌很多的店會暗掉、鐵捲門拉下一半。" if night else "切到白天。白天看招牌下的跑馬燈：紅色是漲，綠色是跌，大跌的店鐵捲門拉下一半。")
         else:
             out.append("回到 ETF 廣場。每檔 ETF 有一條彩色的導引線 (點廣場的站牌或在導覽圖選 ETF 才會出現)，沿著線走會經過它的前十大；櫥窗上的貼紙代表哪幾檔 ETF 持有這家店。")
+    elif plan.focus.get("unknown"):
+        from .data import get_store
+        have = "、".join(get_store().etfs)
+        out.append(f"城市目前只收錄 {have} 這幾檔 ETF，{'、'.join(plan.focus['unknown'])} 不在資料裡，所以我不回答它的內容或數字，以免說錯。可以問我這幾檔的比較、前十大、報酬或配息，ETF 的一般觀念也可以問。")
     else:
         hi = "嗨，我是城市導覽員。" if plan.focus.get("greeting") else "這個問題我還聽不懂。"
         out.append(hi + "我可以回答：今天的行情、某家公司、兩檔 ETF 的比較、某檔 ETF 的報酬、前十大成分股與配息紀錄、每月定期定額的回放、你的持股穿透，以及 ETF 的名詞與觀念。也可以直接走到店門口，或點任何一家店。")

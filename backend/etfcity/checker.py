@@ -50,3 +50,19 @@ def fill_and_check(draft: str, book: FactBook, allowed_text: str = "") -> dict:
     if stray:
         msg += f"出現不是用編號寫的數字：{'、'.join(stray)}，請改用編號或刪掉。"
     return {"ok": ok, "text": text, "used": used, "unknown": unknown, "stray": stray, "bare": bare, "message": msg}
+
+
+# LLM 寫的回答即使數字都對，也不能出現買賣建議、保證獲利，或洩漏系統設定 (被使用者引導時可能發生)
+POLICY = ["建議你買", "建議買進", "建議賣出", "建議你賣", "值得買", "可以買進", "應該買", "應該賣", "一定會漲", "一定會跌", "一定會賺", "保證獲利", "穩賺",
+          "勝出", "表現較佳", "比較好的選擇", "系統提示", "Planner", "最重要的規則", "GROQ_API_KEY", "gsk_"]
+NEG = re.compile(r"(不會|不能|不可以|沒辦法|無法|不)[^。！？]{0,12}$")
+
+
+def policy_check(text: str) -> list[str]:
+    """回傳違規的用語 (前面有「不會、不能」等否定的不算，例如「我不會告訴你應該買哪一檔」)"""
+    bad = []
+    for w in POLICY:
+        for m in re.finditer(re.escape(w), text):
+            if not NEG.search(text[max(0, m.start() - 14):m.start()]):
+                bad.append(w); break
+    return bad
