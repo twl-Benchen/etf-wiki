@@ -149,6 +149,8 @@ def simulate_dca(etf: str, monthly: int = 5000, start: str = "2020-01", end: str
     """每月第一個交易日收盤價買進固定金額 (可買零股)，價格報酬，未含息與手續費"""
     s = s or get_store(); rows = s.monthly_first(etf, start, end)
     args = {"etf": etf, "monthly": monthly, "start": start, "end": end}
+    if start > s.last_date(etf)[:7]:
+        return ToolResult("simulate_dca", args, ok=False, error=f"你給的起始月份還沒到，{etf} 的資料只到最新的交易日，沒有資料可以回測。可以改成過去的年份，例如從上市開始。")
     if len(rows) < 2:
         return ToolResult("simulate_dca", args, ok=False, error=f"{etf} 在這段期間的資料不足，無法回測。")
     end_d, end_p = (s.last_date(etf), s.prices[etf][1][-1]) if not end else s.price_on_or_before(etf, end + "-31")

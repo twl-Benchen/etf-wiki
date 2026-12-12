@@ -322,7 +322,7 @@ etf-wiki/ (repo 根目錄)
 │   │   ├── llm.py          Groq 與離線 mock
 │   │   └── api.py          FastAPI
 │   ├── app_gradio.py       Gradio 展示
-│   └── tests/              後端測試 (含假 LLM 的重試與退回測試)
+│   └── tests/              後端測試 (含假 LLM 的重試與退回測試、144 題情境測試 agent_eval/，報告見 docs/agent-test-report.md)
 ├── data/                   ETF、持股、公司、價格、行情、配息、新聞、知識庫 (kb/)
 ├── scripts/                抓資料、匯入 Wiki、建置前端資料、檢查 Groq
 ├── web/

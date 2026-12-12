@@ -92,7 +92,7 @@ class KnowledgeBase:
         sims = self.mat @ self.embed(query)          # 文件只有幾十篇，全部算分 (FAISS 索引在文件變多時才有差別)
         if self.index is not None and len(self.docs) > 500:
             sc, ix = self.index.search(self.embed(query).reshape(1, -1), 50); sims = np.full(len(self.docs), -1.0); sims[ix[0]] = sc[0]
-        thr = min_score if min_score is not None else (0.35 if self.model is not None else 0.1)
+        thr = min_score if min_score is not None else (0.35 if self.model is not None else 0.15)   # 0.1 時亂碼或無關的問題也會檢索到文件 (分數約 0.10 到 0.13)
         low = orig.lower(); out = []
         for i, d in enumerate(self.docs):
             allnames = [x for x in [d["title"].replace("什麼是 ", ""), *d["aliases"]] if x]
