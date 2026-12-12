@@ -29,7 +29,11 @@ const TOUR = (() => {
     idx = i; num.textContent = `${i + 1}/${STEPS.length}`; cap.textContent = STEPS[i].c;
     dots.querySelectorAll('i').forEach((d, j) => d.className = j < i ? 'done' : j === i ? 'on' : '');
     cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+    fit();
   }
+  // 手機版導覽時手機 App 要往下讓出字幕的高度 (CSS 的 --tourH)
+  function fit() { try { if (on) document.documentElement.style.setProperty('--tourH', bar.offsetHeight + 'px'); } catch (e) {} }
+  addEventListener('resize', fit);
   async function start(from = 0) {
     stop(true);
     const id = ++run; on = true; bar.hidden = false; document.body.classList.add('touring');
@@ -56,10 +60,10 @@ const TOUR = (() => {
   const sb = $('setTour'); if (sb) sb.addEventListener('click', () => start());
   return { start, stop, get on() { return on; }, get step() { return idx; }, set speed(v) { speed = v || 1; }, n: STEPS.length };
 })();
-{ const qs = new URLSearchParams(location.search); if (qs.get('tour') === '1') setTimeout(() => TOUR.start(+(qs.get('step') || 1) - 1), 1200); }
+{ const qs = new URLSearchParams(location.search); if (qs.get('tour') === '1') whenEntered(() => setTimeout(() => TOUR.start(+(qs.get('step') || 1) - 1), 1200)); }
 // 空拍鏡頭：設定裡的按鈕、網址 ?cine=1；Esc 或點畫面離開
 $('setCine').addEventListener('click', () => { if (TOUR.on) TOUR.stop(true); cineToggle(true); });
 addEventListener('keydown', e => { if (CINE.on && e.key === 'Escape') cineToggle(false); });
 addEventListener('pointerdown', () => { if (CINE.on) cineToggle(false); });
-{ const qs = new URLSearchParams(location.search); if (qs.get('cine') === '1') setTimeout(() => cineToggle(true), 800); }
+{ const qs = new URLSearchParams(location.search); if (qs.get('cine') === '1') whenEntered(() => setTimeout(() => cineToggle(true), 800)); }
 Object.assign(window.__city, { tour: TOUR, cine: on => cineToggle(on) });

@@ -446,7 +446,10 @@ body.phone-off #phone { transform: translateX(calc(100% + 50px)) rotate(4deg); o
 #loader .ld-act { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
 #loader .ld-act a, #loader .ld-act button { border: 0; border-radius: 10px; padding: 8px 14px; font: 600 13.5px var(--font-body); cursor: pointer; text-decoration: none; background: #e6ebf2; color: #0d1522; }
 #loader .ld-act .ghost { background: transparent; color: #e6ebf2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
-@media (prefers-reduced-motion: reduce) { #loader .ld-sky i { animation: none; } }
+#loader.ready { cursor: pointer; }
+#loader .ld-go { margin-top: 4px; border: 0; border-radius: 999px; padding: 13px 26px; font: 700 16px var(--font-body); background: linear-gradient(90deg, #5b8dff, #3fd391); color: #08111f; cursor: pointer; box-shadow: 0 8px 24px rgba(63, 211, 145, .25); animation: ldPulse 1.6s ease-in-out infinite; }
+@keyframes ldPulse { 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { #loader .ld-sky i { animation: none; } #loader .ld-go { animation: none; } }
 dialog#intro { border: 0; border-radius: 18px; padding: 0; background: var(--panel-solid); color: var(--ink); width: min(720px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
 dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .in-in { padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -477,6 +480,15 @@ dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur
 #tourDots i.done { background: rgba(255,210,63,.55); } #tourDots i.on { background: #ffd23f; }
 body.touring #walkChip { display: none; }
 @media (max-width: 560px) { #tourBar { top: calc(62px + env(safe-area-inset-top, 0px)); } #tourCap { font-size: 14px; } }
+/* 手機版：手機是全螢幕，畫面中間的提示不用再往左讓位 (--po 歸零)；
+   導覽時如果手機 App 開著，字幕貼在最上面，手機往下縮出字幕的高度 (--tourH 由 tour.part.js 量)，字幕不會被切掉也不會蓋住分頁列 */
+@media (max-width: 760px) {
+  :root { --po: 0px; }
+  #tourBar { width: calc(100vw - 16px); max-width: 680px; box-sizing: border-box; }
+  #tourCap { min-width: 0; overflow-wrap: anywhere; }
+  body.touring:not(.phone-off) #tourBar { top: calc(6px + env(safe-area-inset-top, 0px)); padding: 8px 10px 8px 12px; gap: 6px 10px; }
+  body.touring:not(.phone-off) #phone { top: calc(var(--tourH, 72px) + 12px + env(safe-area-inset-top, 0px)); }
+}
 @media (prefers-reduced-motion: reduce) { #tourCap.in { animation: none; } }
 body.cine > :not(#sky):not(#stage):not(#cineHint):not(script) { visibility: hidden !important; }
 #cineHint { position: fixed; z-index: 9; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); padding: 6px 12px; border-radius: 999px; background: rgba(12,16,24,.7); color: #fff; font: 600 12.5px var(--font-body); transition: opacity .8s; pointer-events: none; }
@@ -516,9 +528,25 @@ body.cine > :not(#sky):not(#stage):not(#cineHint):not(script) { visibility: hidd
     err.innerHTML = '<b>' + title + '</b>' + (detail ? '<code>' + esc(detail).slice(0, 300) + '</code>' : '') + actions;
   }
   window.__loadFail = fail;
-  window.__loadDone = function () {
-    if (done) return; done = true; clearInterval(creep); clearInterval(tipT); setPct(100); step.textContent = '完成';
-    setTimeout(function () { L.classList.add('done'); setTimeout(function () { L.hidden = true; }, 600); }, 250);
+  /* 載入完成：音效已經在載入時準備好，但手機和多數瀏覽器規定要使用者點一下才能出聲，
+     所以這時顯示「進入城市」按鈕，點下去同時開啟聲音 (gate)；不需要點的瀏覽器直接進入 */
+  var entered = false, waiters = [];
+  function enter() {
+    if (entered) return; entered = true;
+    L.classList.add('done'); setTimeout(function () { L.hidden = true; }, 600);
+    waiters.splice(0).forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+  }
+  window.__whenEntered = function (fn) { if (entered) fn(); else waiters.push(fn); };
+  window.__loadDone = function (gate) {
+    if (done) return; done = true; clearInterval(creep); clearInterval(tipT); setPct(100);
+    if (typeof gate !== 'function') { step.textContent = '完成'; setTimeout(enter, 250); return; }
+    step.textContent = '城市和音效都準備好了'; tip.textContent = '';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ldGo'; b.className = 'ld-go'; b.textContent = '進入城市 (開啟聲音)';
+    L.querySelector('.ld').appendChild(b); L.classList.add('ready');
+    try { b.focus({ preventScroll: true }); } catch (e) {}
+    var go = function () { if (entered) return; try { gate(); } catch (e) {} enter(); };
+    L.addEventListener('click', go);   // 點按鈕或載入畫面任何地方都可以
+    addEventListener('keydown', function k(e) { if (entered) { removeEventListener('keydown', k); return; } if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   };
   try {
     var c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');

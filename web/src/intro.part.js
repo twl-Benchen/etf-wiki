@@ -23,6 +23,9 @@ const INTRO = (() => {
   addEventListener('keydown', e => { if (typing(e) || document.querySelector('dialog[open]')) return; if (e.key.toLowerCase() === 'h') open(); });
   return { open, close, seen };
 })();
-window.__loadDone?.();
-{ const qs = new URLSearchParams(location.search); if (!navigator.webdriver && qs.get('intro') !== '0' && qs.get('tour') !== '1' && qs.get('cine') !== '1' && (!INTRO.seen() || qs.get('intro') === '1')) setTimeout(INTRO.open, 600); }
+window.__loadStep?.('準備音效與背景音樂…', 94);
+const needTap = !navigator.webdriver && SND.prepare();   // 音效先建好；手機要點一下才能出聲，載入畫面會顯示「進入城市」按鈕
+window.__loadDone?.(needTap ? () => SND.unlock() : null);
+const whenEntered = fn => (window.__whenEntered ? window.__whenEntered(fn) : fn());   // 等使用者離開載入畫面
+{ const qs = new URLSearchParams(location.search); if (!navigator.webdriver && qs.get('intro') !== '0' && qs.get('tour') !== '1' && qs.get('cine') !== '1' && (!INTRO.seen() || qs.get('intro') === '1')) whenEntered(() => setTimeout(INTRO.open, 600)); }
 window.__city.intro = INTRO.open;
