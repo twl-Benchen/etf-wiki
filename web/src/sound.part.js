@@ -43,7 +43,9 @@ const SND = (() => {
     requestAnimationFrame(loop);
   }
   function unlock() { start(); if (S.ctx && S.ctx.state !== 'running') S.ctx.resume(); }
-  ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, { passive: true }));
+  ['pointerdown', 'keydown', 'touchend', 'click'].forEach(ev => addEventListener(ev, unlock, { passive: true }));
+  // 載入畫面時先把整套聲音 (雜訊、滑板車、音樂排程) 建好，這時還是靜音的暫停狀態；回傳 true 代表還要等使用者點一下
+  function prepare() { try { start(); } catch (e) { console.warn('audio prepare', e); } return !!S.ctx && S.ctx.state !== 'running'; }
 
   const ramp = (p, v, t = 0.15) => { if (S.ctx) p.setTargetAtTime(v, S.ctx.currentTime, t); };
   function burst({ freq = 800, type = 'bandpass', q = 1, dur = 0.12, gain = 0.3, at = 0, slide = 0 } = {}) {
@@ -114,7 +116,7 @@ const SND = (() => {
 
   const api = {
     get state() { return { on: !!S.ctx, running: S.ctx ? S.ctx.state : 'off', sfx: S.sfx, music: S.music, vol: S.vol }; },
-    unlock,
+    unlock, prepare,
     level() { if (!S.an) return 0; const a = new Float32Array(S.an.fftSize); S.an.getFloatTimeDomainData(a); return a.reduce((m, x) => Math.max(m, Math.abs(x)), 0); },
     _ambient(on) { S.ambOn = on; },   // 測試用：暫時關掉環境音
     setAmb(on) { S.ambOn = on; save(); syncUi(); },
