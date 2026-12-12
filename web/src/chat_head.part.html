@@ -478,6 +478,9 @@ dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur
 body.touring #walkChip { display: none; }
 @media (max-width: 560px) { #tourBar { top: calc(62px + env(safe-area-inset-top, 0px)); } #tourCap { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { #tourCap.in { animation: none; } }
+body.cine > :not(#sky):not(#stage):not(#cineHint):not(script) { visibility: hidden !important; }
+#cineHint { position: fixed; z-index: 9; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); padding: 6px 12px; border-radius: 999px; background: rgba(12,16,24,.7); color: #fff; font: 600 12.5px var(--font-body); transition: opacity .8s; pointer-events: none; }
+#cineHint[hidden] { display: none; } #cineHint.fade { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #log { scroll-behavior: auto; } .typing i { animation: none; } }
 </style>
 
@@ -556,6 +559,7 @@ body.touring #walkChip { display: none; }
   </div>
   <h2 id="h-tour">Demo</h2>
   <button type="button" class="icon-btn" id="setTour" style="margin-top:8px">自動導覽 (約 3 分鐘，照 Demo 流程自己走一遍)</button>
+  <button type="button" class="icon-btn" id="setCine" style="margin-top:8px">空拍鏡頭 (隱藏介面，錄影或截圖用；按 C)</button>
   <h2 id="h-q">畫質</h2>
   <div class="seg" role="group" aria-labelledby="h-q">
     <button type="button" data-q="high" aria-pressed="false">高 (陰影角落與光暈)</button>
@@ -675,6 +679,7 @@ body.touring #walkChip { display: none; }
 <button type="button" id="tracker" hidden></button>
 <div id="toast" class="panel" hidden aria-live="polite"></div>
 <div id="tip"></div>
+<div id="cineHint" hidden>空拍模式：按 C 或 Esc 離開，點一下畫面也可以</div>
 
 <script type="importmap">
 { "imports": {
