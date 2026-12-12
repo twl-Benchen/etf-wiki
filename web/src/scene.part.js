@@ -868,11 +868,7 @@ function buildStore(c) {
   if (r() < 0.75) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 3), -L.dep * (0.45 + r() * 0.3)); instPush(INST.tank, x, H + 1.1, z); }
   for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 2), -2 - r() * (L.dep - 4)); instPush(INST.ac, x, H + 0.35, z, c.rotY); }
   if (!c.filler) { const side = h0 % 2 ? -1 : 1, [x, z] = worldOf(c, side * Math.min(w / 2 - 1.1, 2.4), -L.arc + 0.8); shopkeepers.push({ x, z, ry: c.rotY, h: h0, n: c.name }); }
-  if (c.openL || c.openR) {   // 側面露出來的店：補一樓 (玻璃後面到店的後牆)
-    const gd = L.dep - L.arc - 0.15;   // 正面退到玻璃後面，不然兩個面疊在一起會閃爍
-    const gf = new THREE.Mesh(new THREE.BoxGeometry(w - 0.12, 3.58, gd), new THREE.MeshLambertMaterial({ color: tint.clone().multiplyScalar(0.82) }));
-    gf.position.set(0, 1.79, -L.dep + gd / 2); gf.castShadow = true; gf.receiveShadow = true; g.add(gf);
-  }
+  groundFloor(c, w, tint);   // 一樓玻璃後面到店的後牆 (每一家都補，從側面或背後看才不會鏤空)
   // 撞牆
   addColl(COLL, [worldOf(c, -w / 2, -L.arc + 0.05), worldOf(c, w / 2, -L.dep)]);
   addColl(COLLB, [worldOf(c, -w / 2, 0), worldOf(c, w / 2, -L.dep)]);
@@ -882,20 +878,26 @@ function buildStore(c) {
   if (c.filler) BF.push(rec); else B[c.name] = rec;
   return rec;
 }
-// 一樓只有正面玻璃，兩側靠鄰居擋住；旁邊沒有店 (廣場、路口) 的店要補上一樓的牆，不然從側面看會像懸空
-{
-  const P = LAY.P, gapOk = (a, b) => Math.abs(((a - b) % P + P + P / 2) % P - P / 2) < 0.6;
-  for (const row of ['outer', 'inner']) {
-    const rs = STORES.filter(c => c.row === row);
-    for (const c of rs) {
-      const a = c.s - c.w / 2, b = c.s + c.w / 2;
-      c.openL = !rs.some(o => o !== c && gapOk(o.s + o.w / 2, a)); c.openR = !rs.some(o => o !== c && gapOk(o.s - o.w / 2, b));
-    }
-  }
+// 一樓：正面是玻璃，玻璃後面到店的後牆是一塊實心的方塊。原本只有旁邊沒有店的店才補，
+// 但店後面沒有背景樓的地方 (廣場兩側、港區大道旁) 從背後看得到一樓是空的，所以每一家都補。
+// 全部用一個 InstancedMesh 畫 (一個 draw call)，顏色是樓的顏色再暗一點
+const GFLOOR = [];
+function groundFloor(c, w, tint) {
+  const gd = L.dep - L.arc - 0.15;   // 正面退到玻璃後面，不然兩個面疊在一起會閃爍
+  const M = new THREE.Matrix4().compose(new THREE.Vector3(0, 1.79, -L.dep + gd / 2), new THREE.Quaternion(), new THREE.Vector3(w - 0.12, 3.58, gd));
+  M.premultiply(new THREE.Matrix4().makeRotationY(c.rotY)).premultiply(new THREE.Matrix4().makeTranslation(c.front[0], 0, c.front[1]));
+  GFLOOR.push({ M, color: tint.clone().multiplyScalar(0.82) });
+}
+function buildGround() {
+  if (!GFLOOR.length) return;
+  const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), GFLOOR.length);
+  GFLOOR.forEach((it, i) => { m.setMatrixAt(i, it.M); m.setColorAt(i, it.color); });
+  m.castShadow = true; m.receiveShadow = true; m.computeBoundingSphere(); city.add(m);
 }
 STORES.forEach(buildStore);
 buildDetails();
 buildBodies();
+buildGround();
 performance.mark('city:stores');
 const PICK = [...Object.values(B).flatMap(b => b.pick), ...Object.values(BODY).map(l => l.mesh)];
 
@@ -1655,6 +1657,68 @@ const PARK = { cx: (PK.x0 + PK.x1) / 2, cz: (PK.z0 + PK.z1) / 2, pond: null, spo
   for (const [x, z, ry] of [[pvx - 1, pvz + 0.9, Math.PI * 0.9], [pvx + 1.1, pvz - 0.6, -Math.PI * 0.4], [cx + 3, pondZ - pr[1] - 1.4, 0], [cx - 7.5, pondZ - 3, Math.PI / 2]]) shopkeepers.push({ x, z, ry, h: hashStr('park' + x), n: null });
   // 坐在長椅上的人 (每張長椅只坐一邊，另一邊留給玩家)：池邊兩張、外圈步道一張、廣場一張
   for (const k of [4, 14, 26, 28]) { const st = SEATS[k]; if (!st || st.used) continue; st.used = true; shopkeepers.push({ x: st.x, z: st.z, ry: st.ry, h: hashStr('sit' + k), n: null, sit: st }); }   // 廣場樹下一張、公園外圈步道一張、池邊兩張
+}
+
+/* ---------------- 廣場兩側的小廣場：店後面、公園樹籬前面原本是一塊空地 (背景的樓在這裡讓開廣場) ----------------
+   鋪上和廣場一樣的石板，西側 (噴水池那邊) 放花台和樹、長椅、飲料攤、機車停車格、路燈。
+   u 是離廣場邊緣的距離 (往外為正)，東西兩側用同一份配置，和背景的樓重疊的擺設就不放 (東側大部分被樓佔掉) */
+{
+  const z0 = PK.z1, z1 = RR - L.front - L.dep, U = 21;   // 公園樹籬到店的背面；鋪到 u=21 (石板接縫對齊廣場，蓋到樓下面的部分看不到)
+  const parts = [], free = (x0, za, x1, zb) => !BGB.some(b => !b.far && x1 > b.x0 - 0.5 && x0 < b.x1 + 0.5 && zb > b.z0 - 0.5 && za < b.z1 + 0.5);
+  const box = (w, h, d, x, y, z, hex, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y, z); parts.push(vcolGeo(g, hex)); };
+  const r = rng(812), FLOWER = ['#e8443a', '#f4a62a', '#ffd23f', '#f06aa6', '#ffffff', '#c86ad8'];
+  for (const sx of [-1, 1]) {
+    const X = u => sx * (L.plazaHalf + u), xs = (ua, ub) => [Math.min(X(ua), X(ub)), Math.max(X(ua), X(ub))];
+    { const [xa, xb] = xs(0, U); flatRect(xa, z0, xb, z1 + 0.2, 0.03, MAT.plaza, (xb - xa) / 3, (z1 + 0.2 - z0) / 3); }
+    // 花台 (紅磚邊、上面是花和一棵樹)，旁邊兩張長椅：一張面向廣場、一張面向公園
+    { const uc = 8, zc = (z0 + z1) / 2 - 1.5, hw = 2.2, hd = 1.6, [xa, xb] = xs(uc - hw, uc + hw), cx = X(uc);
+      if (free(xa - 1.4, zc - hd - 1.4, xb + 1.4, zc + hd + 0.4)) {
+        const ht = 0.48, t = 0.26, brick = '#a65a40', cap = '#cfc4b2';
+        box(2 * hw, ht, t, cx, ht / 2, zc - hd + t / 2, brick); box(2 * hw, ht, t, cx, ht / 2, zc + hd - t / 2, brick);
+        box(t, ht, 2 * hd - 2 * t, cx - hw + t / 2, ht / 2, zc, brick); box(t, ht, 2 * hd - 2 * t, cx + hw - t / 2, ht / 2, zc, brick);
+        box(2 * hw + 0.08, 0.06, t + 0.08, cx, ht + 0.03, zc - hd + t / 2, cap); box(2 * hw + 0.08, 0.06, t + 0.08, cx, ht + 0.03, zc + hd - t / 2, cap);
+        box(t + 0.08, 0.06, 2 * hd - 2 * t, cx - hw + t / 2, ht + 0.03, zc, cap); box(t + 0.08, 0.06, 2 * hd - 2 * t, cx + hw - t / 2, ht + 0.03, zc, cap);
+        box(2 * hw - 2 * t, ht - 0.08, 2 * hd - 2 * t, cx, (ht - 0.08) / 2, zc, '#3f6a32');   // 土面
+        for (let k = 0; k < 70; k++) {   // 一叢一叢的小花與葉子 (避開中間的樹幹)
+          const fx = cx + (r() - 0.5) * (2 * hw - 0.7), fz = zc + (r() - 0.5) * (2 * hd - 0.7); if (Math.hypot(fx - cx, fz - zc) < 0.45) continue;
+          const leaf = r() < 0.35, s = leaf ? 0.22 + r() * 0.12 : 0.1 + r() * 0.06;
+          box(s, s, s, fx, ht - 0.08 + s / 2, fz, leaf ? pick(['#3e7a3a', '#4c8a43', '#5a9a4c'], k) : FLOWER[Math.floor(r() * FLOWER.length)], r() * 3);
+        }
+        instPush(INST.tree, cx, ht - 0.08, zc, uc + sx, [0.85, 0.85, 0.85]);
+        COLL.push({ x0: xa, x1: xb, z0: zc - hd, z1: zc + hd });
+        benchParts(parts, X(uc - hw - 0.75), zc, sx < 0 ? Math.PI / 2 : -Math.PI / 2);   // 面向廣場
+        benchParts(parts, cx, zc - hd - 0.75, Math.PI);   // 面向公園
+      }
+    }
+    // 飲料攤：靠公園樹籬那一角，櫃台朝廣場
+    { const uc = 15.4, zc = z0 + 2.6, w = 2.4, d = 3.2, [xa, xb] = xs(uc - w / 2, uc + w / 2), cx = X(uc), f = -sx;   // f：櫃台朝向 (x 方向)
+      if (free(xa - 1.2, zc - d / 2, xb + 0.3, zc + d / 2)) {
+        box(w, 2.3, d, cx, 1.15, zc, '#f2ead8'); box(w + 0.1, 0.12, d + 0.1, cx, 2.36, zc, '#7a4b2a');   // 攤子本體與屋頂
+        box(0.5, 1.0, d - 0.2, cx + f * (w / 2 + 0.25), 0.5, zc, '#c9a46a'); box(0.62, 0.06, d, cx + f * (w / 2 + 0.25), 1.03, zc, '#8a5a32');   // 櫃台
+        box(0.04, 0.9, d - 0.6, cx + f * (w / 2 + 0.01), 1.6, zc, '#2b3440');   // 櫃台後面的窗口 (暗色)
+        for (let k = 0; k < 6; k++) { const zz = zc - d / 2 + (k + 0.5) * d / 6; const g = new THREE.BoxGeometry(1.1, 0.05, d / 6 + 0.01); g.rotateZ(-f * 0.32); g.translate(cx + f * (w / 2 + 0.45), 2.22, zz); parts.push(vcolGeo(g, k % 2 ? '#ffffff' : '#d8402f')); }   // 紅白條紋遮雨棚
+        for (let k = 0; k < 4; k++) box(0.16, 0.24, 0.16, cx + f * (w / 2 + 0.3), 1.18, zc - 0.9 + k * 0.6, pick(['#c98a4b', '#f3d9a4', '#7fbf6a', '#e9a0b8'], k));   // 櫃台上的飲料杯
+        const cv = mkCanvas(256, 64), g = cv.getContext('2d'); g.fillStyle = '#d8402f'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#fff6e0'; g.font = `900 40px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('手搖飲', 128, 35);
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), new THREE.MeshLambertMaterial({ map: canvasTex(cv), emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: canvasTex(cv) }));
+        sign.position.set(cx, 2.68, zc); sign.rotation.y = f * Math.PI / 2; city.add(sign);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.56, 2.0), MAT.dark); back.position.set(cx - f * 0.04, 2.68, zc); city.add(back);
+        COLL.push({ x0: f < 0 ? xa - 0.56 : xa, x1: f > 0 ? xb + 0.56 : xb, z0: zc - d / 2, z1: zc + d / 2 });   // 攤子加上櫃台
+      }
+    }
+    // 機車停車格：沿著店的背面，車頭朝牆
+    for (let k = 0; k < 11; k++) {
+      const u = 1.4 + k * 0.92, x = X(u), z = z1 - 1.15;
+      if (!free(x - 0.5, z - 0.8, x + 0.5, z + 0.8)) continue;
+      if (k % 4 !== 3) instPush(INST.scooter, x, 0, z, 0.06 * Math.sin(k * 2.3));
+      box(0.06, 0.012, 1.8, X(u - 0.46), 0.04, z1 - 1.1, '#f4f4f0');
+      if (k === 10) box(0.06, 0.012, 1.8, X(u + 0.46), 0.04, z1 - 1.1, '#f4f4f0');
+    }
+    { const u0 = 1.4 - 0.46, u1 = 1.4 + 10 * 0.92 + 0.46, [xa, xb] = xs(u0, u1); if (free(xa, z1 - 2.1, xb, z1 - 1.9)) box(xb - xa, 0.012, 0.06, (xa + xb) / 2, 0.04, z1 - 2.0, '#f4f4f0'); }
+    // 樹與路燈
+    for (const [u, z, s] of [[3.2, z0 + 2.2, 0.75], [17.6, z1 - 4.5, 0.8]]) if (free(X(u) - 0.6, z - 0.6, X(u) + 0.6, z + 0.6)) { instPush(INST.tree, X(u), 0, z, u, [s, s, s]); COLL.push({ x0: X(u) - 0.25, x1: X(u) + 0.25, z0: z - 0.25, z1: z + 0.25 }); }
+    for (const [u, z, inward] of [[2.4, (z0 + z1) / 2 + 2, true], [12.6, z1 - 4.2, false]]) if (free(X(u) - 0.3, z - 0.3, X(u) + 0.3, z + 0.3)) { instPush(INST.lamp, X(u), 0, z, (inward ? sx : -sx) * Math.PI / 2); COLL.push({ x0: X(u) - 0.12, x1: X(u) + 0.12, z0: z - 0.12, z1: z + 0.12 }); }
+  }
+  if (parts.length) { const m = new THREE.Mesh(mergeGeometries(parts), VCOL); m.castShadow = m.receiveShadow = true; city.add(m); }
 }
 
 /* ---------------- 路燈、行道樹、機車、柱子、屋頂雜物 (instanced) ---------------- */
