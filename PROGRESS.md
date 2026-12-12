@@ -350,6 +350,12 @@
 - [x] `web/tests/smoke_node.mjs`：沒有瀏覽器時用 node 跑整個主程式 (真的 three.js、假的 DOM 與 WebGL) 抓例外；`SMOKE_SCRIPT=檔案.mjs` 可以加自訂的操作腳本
   - 這次的雲端機器沒有瀏覽器，沒有截圖；下次有瀏覽器時跑 `tour.py` 看載入畫面與說明對話框
 
+### 已完成 (2026-12-12 看盤 App 的 ETF 比較)
+- 手機看盤 App 新增「比較」分頁：A/B 兩列選 ETF (互斥、記在 localStorage)，並排表格 (類型、配息頻率、收盤與漲跌、近一年/近三年價格報酬未含息、最近一年配息、前十大合計、第一大持股、前十大裡的半導體)。
+- 前十大重疊卡片 (家數、重疊權重、共同持股兩邊權重) 與「前十大分布在哪幾條街」堆疊條。數字全部用 TOOLS (get_holdings / holdings_overlap / get_return / get_dividends)，和 ETF 助理回答一致。
+- 「在城市裡看兩條導引線」：只留兩檔導引線，共同持股亮黃色光柱；「問 ETF 助理」直接問「A 跟 B 差在哪？」。
+- 測試 API：`__city.stockTab('cmp')`、`__city.cmp.pick/go/ask/pair`。
+
 ## 待辦清單 (依序)
 1. ~~申請 Groq 金鑰，跑 `scripts/check_groq.py`，依結果調整 prompt~~ (2026-11-26 完成)
 2. ~~部署後端~~ (2026-11-28 改用 Render 完成，城市已預設連線)

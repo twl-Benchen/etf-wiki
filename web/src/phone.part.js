@@ -116,10 +116,11 @@ function stockRender() {
   const demo = typeof scenarioKey !== 'undefined' && scenarioKey !== 'real';
   const foot = `<div class="ph-note">資料：證交所、櫃買中心 ${d.iso || ''} 收盤行情 (由 FinMind 與 OpenAPI 整理)。${demo ? '城市現在是示意行情，這裡仍顯示真實收盤資料。' : ''}只供學習，不是投資建議，也不預測漲跌。</div>`;
   if (cur) { stockDetail(el, cur, foot); return; }
-  const tabs = [['watch', '自選'], ['rank', '排行'], ['etf', 'ETF'], ['market', '大盤']];
+  const tabs = [['watch', '自選'], ['rank', '排行'], ['etf', 'ETF'], ['cmp', '比較'], ['market', '大盤']];
   let body = '';
   if (STK.tab === 'watch') body = qtable(watchList()) + '<div class="ph-note">點一檔看詳細；在詳細頁可以加入或移除自選。</div>';
   else if (STK.tab === 'etf') body = qtable(ETF_KEYS) + `<div class="sk-card" style="margin-top:10px">${ETF_KEYS.map(k => { const r = CITY.returns && CITY.returns[k] && CITY.returns[k]['1y']; return `<div class="row" style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px"><span>${k} 近一年價格報酬</span><b class="${cl(r ? r.ret : 0)}">${r ? fmtPct(r.ret) : '—'}</b></div>`; }).join('')}<div class="ph-note">價格報酬，未含息；${(CITY.returns && CITY.returns['0050'] && CITY.returns['0050']['1y']) ? CITY.returns['0050']['1y'].from + ' 到 ' + CITY.returns['0050']['1y'].to : ''}</div></div>`;
+  else if (STK.tab === 'cmp') body = cmpBody();
   else if (STK.tab === 'rank') {
     const all = Object.keys(CO).filter(n => quote(n)), sorted = STK.rank === 'cap' ? all.filter(n => CO[n].rank < 999).sort((a, b) => CO[a].rank - CO[b].rank) : all.sort((a, b) => (quote(b).pct - quote(a).pct) * (STK.rank === 'up' ? 1 : -1));
     body = `<div class="ph-tabs" style="padding:0 0 8px">${[['up', '漲幅'], ['dn', '跌幅'], ['cap', '市值']].map(([k, t]) => `<button type="button" data-rank="${k}" aria-pressed="${STK.rank === k}">${t}</button>`).join('')}</div>` + qtable(sorted.slice(0, 30));
@@ -137,6 +138,7 @@ function stockRender() {
   el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { STK.tab = b.dataset.tab; stockRender(); });
   el.querySelectorAll('[data-rank]').forEach(b => b.onclick = () => { STK.rank = b.dataset.rank; stockRender(); });
   el.querySelectorAll('[data-q]').forEach(r => r.onclick = () => { v.push(r.dataset.q); stockRender(); });
+  if (STK.tab === 'cmp') cmpWire(el);
 }
 function stockDetail(el, n, foot) {
   const q = quote(n), isE = !!ETFS[n], c = CO[n], w = watchList(), inW = w.includes(n);
@@ -168,6 +170,77 @@ function drawSkChart(k) {
   g.beginPath(); S.forEach((s, i) => i ? g.lineTo(x(i), y(s[1])) : g.moveTo(x(i), y(s[1]))); g.lineTo(x(S.length - 1), H - pad); g.lineTo(x(0), H - pad); g.closePath(); g.fillStyle = gr; g.fill();
   g.beginPath(); S.forEach((s, i) => i ? g.lineTo(x(i), y(s[1])) : g.moveTo(x(i), y(s[1]))); g.strokeStyle = upc; g.lineWidth = 3; g.stroke();
   g.fillStyle = '#8a94a3'; g.font = '20px sans-serif'; g.fillText(S[0][0], pad, H - 4); g.textAlign = 'right'; g.fillText(S.at(-1)[0], W - pad, H - 4); g.fillText(hi.toFixed(2), W - pad, pad - 6); g.textAlign = 'left';
+}
+
+/* ---------- 看盤 App 的「比較」：兩檔 ETF 並排 (數字都用 TOOLS 算，和 ETF 助理的回答一致) ---------- */
+const D_COL = { semi: '#5b8dff', tech: '#22b8cf', fin: '#f0b429', port: '#ff7a59', life: '#4cc38a' };
+const dCol = k => D_COL[k] || '#8a94a3';
+STK.a = ETF_KEYS.includes('0050') ? '0050' : ETF_KEYS[0]; STK.b = ETF_KEYS.includes('00878') ? '00878' : ETF_KEYS[1] || ETF_KEYS[0];
+try { const j = JSON.parse(localStorage.getItem('etfcity.cmp') || 'null'); if (j && ETFS[j[0]] && ETFS[j[1]] && j[0] !== j[1]) { STK.a = j[0]; STK.b = j[1]; } } catch (e) {}
+function cmpData(k) {
+  const H = TOOLS.get_holdings({ etf: k }), q = quote(k), info = ETFS[k].info || {};
+  let r1y = null, r3y = null, dv = null;
+  try { r1y = TOOLS.get_return({ etf: k, period: '1y' }); } catch (e) {}
+  try { r3y = TOOLS.get_return({ etf: k, period: '3y' }); } catch (e) {}
+  try { dv = TOOLS.get_dividends({ etf: k }); } catch (e) {}
+  const byD = {}; for (const t of H.top10) { const d = CO[t.name] ? CO[t.name].d : 'life'; byD[d] = (byD[d] || 0) + t.w; }
+  return { k, H, q, info, r1y, r3y, dv, byD };
+}
+function cmpBody() {
+  const a = STK.a, b = STK.b, A = cmpData(a), Bd = cmpData(b), O = TOOLS.holdings_overlap({ a, b });
+  const pick = (side, cur, other) => `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:#8a94a3;width:16px">${side}</span>${ETF_KEYS.map(k => `<button type="button" data-cmp="${side}${k}" aria-pressed="${k === cur}" ${k === other ? 'disabled' : ''} style="border:0;border-radius:999px;padding:6px 11px;font:600 12.5px var(--font-body);cursor:pointer;background:${k === cur ? ETFS[k].color : '#161b23'};color:${k === cur ? '#fff' : k === other ? '#4b5563' : '#c9d3df'};box-shadow:inset 3px 0 0 ${ETFS[k].color}">${k}</button>`).join('')}</div>`;
+  const pct = v => v == null ? '—' : `<b class="${cl(v)}">${fmtPct(v)}</b>`;
+  const row = (lab, x, y, sub) => `<tr><td style="color:#8a94a3;font-size:12.5px;text-align:left;padding:7px 4px">${lab}${sub ? `<div style="font-size:10.5px;color:#5f6b7a">${sub}</div>` : ''}</td><td style="text-align:right;padding:7px 4px">${x}</td><td style="text-align:right;padding:7px 4px">${y}</td></tr>`;
+  const dvTxt = D => D && D.ok ? `${divFmt(D.sum)} 元<div style="font-size:11px;color:#8a94a3">${D.n} 次</div>` : '—';
+  const top1 = D => { const t = D.H.top10[0]; return t ? `${escH(t.name)}<div style="font-size:11px;color:#8a94a3">${t.w.toFixed(2)}%</div>` : '—'; };
+  const close = D => D.q && D.q.close != null ? `${D.q.close.toFixed(2)}<div style="font-size:11px">${pct(D.q.pct)}</div>` : '—';
+  const head = D => `<div style="font:700 15px var(--font-body);color:${ETFS[D.k].color}">${D.k}</div><div style="font-size:11.5px;color:#c9d3df">${escH(ETFS[D.k].name)}</div>`;
+  const semi = D => (D.byD.semi || 0);
+  const bar = D => { const tot = D.H.top10_sum || 1; return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:46px;font:700 12px var(--font-body);color:${ETFS[D.k].color}">${D.k}</span><div class="sk-bar" style="flex:1;height:14px;border-radius:4px">${Object.keys(DIST).filter(d => D.byD[d]).sort((x, y) => D.byD[y] - D.byD[x]).map(d => `<i title="${DIST[d].name} ${r2(D.byD[d])}%" style="width:${D.byD[d] / tot * 100}%;background:${dCol(d)}"></i>`).join('')}</div><span style="width:52px;text-align:right;font-size:11.5px;color:#8a94a3">${r2(D.H.top10_sum)}%</span></div>`; };
+  const used = Object.keys(DIST).filter(d => A.byD[d] || Bd.byD[d]);
+  const ovMax = Math.min(A.H.top10_sum, Bd.H.top10_sum) || 1;
+  const shared = O.shared.slice(0, 10).map(x => `<div style="display:grid;grid-template-columns:1fr 64px 64px;gap:6px;font-size:13px;padding:3px 0;font-variant-numeric:tabular-nums"><span>${escH(x.name)}</span><span style="text-align:right;color:${ETFS[a].color}">${x[a].toFixed(2)}%</span><span style="text-align:right;color:${ETFS[b].color}">${x[b].toFixed(2)}%</span></div>`).join('');
+  return `<div class="sk-card" style="display:flex;flex-direction:column;gap:8px">${pick('A', a, b)}${pick('B', b, a)}</div>
+    <div class="sk-card" style="padding:6px 10px"><table class="qt" style="table-layout:fixed"><thead><tr><th style="width:34%"></th><th>${head(A)}</th><th>${head(Bd)}</th></tr></thead><tbody>
+      ${row('類型', escH(ETFS[a].type || '—'), escH(ETFS[b].type || '—'))}
+      ${row('配息頻率', escH(A.info.dividend_freq || '—'), escH(Bd.info.dividend_freq || '—'))}
+      ${row('收盤與漲跌', close(A), close(Bd), cityDate().iso || '')}
+      ${row('近一年報酬', pct(A.r1y && A.r1y.ret), pct(Bd.r1y && Bd.r1y.ret), '價格報酬，未含息')}
+      ${row('近三年報酬', pct(A.r3y && A.r3y.ret), pct(Bd.r3y && Bd.r3y.ret), '價格報酬，未含息')}
+      ${row('最近一年配息', dvTxt(A.dv), dvTxt(Bd.dv), '每單位')}
+      ${row('前十大合計', `<b>${r2(A.H.top10_sum)}%</b>`, `<b>${r2(Bd.H.top10_sum)}%</b>`)}
+      ${row('第一大持股', top1(A), top1(Bd))}
+      ${row('前十大裡的半導體', `${r2(semi(A))}%`, `${r2(semi(Bd))}%`, '佔整檔 ETF 的比重')}
+    </tbody></table></div>
+    <div class="sk-card"><div style="font-size:13px;color:#8a94a3;margin-bottom:6px">前十大重疊</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font:700 30px var(--font-body);font-variant-numeric:tabular-nums">${O.count}</span><span style="font-size:13px">家共同持有，重疊權重 <b>${r2(O.overlap)}%</b></span></div>
+      <div class="sk-bar" style="margin:8px 0 4px"><i style="width:${Math.min(100, O.overlap / ovMax * 100)}%;background:linear-gradient(90deg,${ETFS[a].color},${ETFS[b].color})"></i></div>
+      <div class="ph-note" style="padding:2px 0 6px">重疊權重：共同持股取兩檔裡較小的權重相加，數字越大，兩檔買到的東西越像。</div>
+      ${O.count ? `<div style="display:grid;grid-template-columns:1fr 64px 64px;gap:6px;font-size:11.5px;color:#8a94a3"><span>共同持股</span><span style="text-align:right">${a}</span><span style="text-align:right">${b}</span></div>${shared}` : '<div style="font-size:13px">前十大沒有共同持有的公司</div>'}
+    </div>
+    <div class="sk-card"><div style="font-size:13px;color:#8a94a3;margin-bottom:4px">前十大分布在哪幾條街 (產業)</div>${bar(A)}${bar(Bd)}
+      <div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:#c9d3df;margin-top:6px">${used.map(d => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${dCol(d)};vertical-align:-1px;margin-right:4px"></i>${DIST[d].name}</span>`).join('')}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px"><button type="button" class="ph-btn" data-cmpgo>在城市裡看兩條導引線</button><button type="button" class="ph-btn ghost" data-cmpask>問 ETF 助理</button></div>
+    <div class="ph-note">持股只計前十大 (${CITY.holdings_meta && CITY.holdings_meta.as_of ? '資料日 ' + CITY.holdings_meta.as_of : ''})；報酬是價格報酬，未含息；配息是最近一年每單位的現金股利合計。只供學習比較，不是投資建議。</div>`;
+}
+function cmpPick(side, k) {
+  if (!ETFS[k]) return;
+  if (side === 'A' && k !== STK.b) STK.a = k; else if (side === 'B' && k !== STK.a) STK.b = k;
+  try { localStorage.setItem('etfcity.cmp', JSON.stringify([STK.a, STK.b])); } catch (e) {}
+  stockRender();
+}
+function cmpGoCity() {
+  setFocus(new Set([STK.a, STK.b]));
+  const O = TOOLS.holdings_overlap({ a: STK.a, b: STK.b });
+  setRings(O.shared.map(x => ({ n: x.name, color: 0xffd23f })));
+  if (!DESK()) phoneShow(false);
+  toast(`地上只留下 <b>${STK.a}</b> 和 <b>${STK.b}</b> 的導引線，黃色光柱是兩檔都持有的 ${O.count} 家店`, 4200);
+}
+function cmpAsk() { openApp('chat'); ask(`${STK.a} 跟 ${STK.b} 差在哪？`); }
+function cmpWire(el) {
+  el.querySelectorAll('[data-cmp]').forEach(bt => bt.onclick = () => cmpPick(bt.dataset.cmp[0], bt.dataset.cmp.slice(1)));
+  const go = el.querySelector('[data-cmpgo]'); if (go) go.onclick = cmpGoCity;
+  const ak = el.querySelector('[data-cmpask]'); if (ak) ak.onclick = cmpAsk;
 }
 
 /* ---------- 財經新聞 App：全部新聞依時間排列，可以依街篩選、搜尋；點進去看標題、來源與原文連結 ---------- */
@@ -355,6 +428,7 @@ openApp('home');
 window.__phoneReady = true;
 phoneShow(DESK() && innerHeight > 520);   // 橫拿的手機 (很矮的畫面) 也先收起來；手機版拿出手機會佔滿整個畫面，所以一開始先收起來，打開網頁看到的是整個城市
 setTimeout(() => phoneNotify('城市導覽員', '歡迎來到 ETF 都會！打開「ETF 助理」看城市怎麼玩、問任何 ETF 的問題。'), 900);
-Object.assign(window.__city, { phone: () => ({ open: PH.open, app: PH.app, unread: PH.unread, photos: PH.photos.length, view: Object.fromEntries(Object.entries(PH.view).map(([k, v]) => [k, v.length])) }), openApp, phoneShow, phoneBack, calcKey, shoot: () => { PH.cam.shoot = true; } });
+Object.assign(window.__city, { phone: () => ({ open: PH.open, app: PH.app, unread: PH.unread, photos: PH.photos.length, view: Object.fromEntries(Object.entries(PH.view).map(([k, v]) => [k, v.length])) }), openApp, phoneShow, phoneBack, calcKey, shoot: () => { PH.cam.shoot = true; },
+  stockTab: t => { STK.tab = t; stockRender(); return $('app-stock').innerHTML; }, cmp: { pick: cmpPick, go: cmpGoCity, ask: cmpAsk, get pair() { return [STK.a, STK.b]; } } });
 // 檢查用：每家公司的店套用了哪種入口和招牌
 Object.assign(window.__city, { doors: () => STORES.filter(c => !c.filler).map(c => ({ name: c.name, code: c.code, ind: c.ind, door: DOOR_NAME[c.doorKind], sign: c.signStyle, vsign: c.signV, shop: SHOP_KINDS[c.sk] })) });
