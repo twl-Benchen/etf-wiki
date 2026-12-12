@@ -145,5 +145,12 @@ const FILLERS = [];
     }
   }
 }
+// 福德宮 (街角的土地公廟)：挑一間寬 7 公尺以上、離 ETF 廣場最近的一般小店位置 (不在廣場正對面)，改蓋成廟。可以抽「觀念籤」
+const TEMPLE = (() => {
+  let bi = -1, bd = 1e9;
+  FILLERS.forEach((f, i) => { if (f.w < 7) return; const q = ringPt(f.s), d = Math.hypot(q.x, q.z - RR); if (d > 26 && d < bd) { bd = d; bi = i; } });
+  if (bi < 0) return null;
+  const f = FILLERS.splice(bi, 1)[0]; f.name = '福德宮'; f.temple = true; return f;
+})();
 const STORES = [...Object.values(CO).filter(c => c.front), ...FILLERS];
 for (const d of LAY.dists) Object.assign(DIST[d.k], { s0: d.s0, s1: d.s1 });

@@ -466,6 +466,11 @@ const RUN_Z = -RR + 80;
    車開進門裡就看不到，過一陣子再從另一線道開出來，不用處理轉彎 */
 const TRK = { zW: -RR - 2.1, zE: -RR + 2.1, doorW: -(RR + L.shop), doorE: RR + SPUR.len + L.road, inset: 11 };
 const DEPOT_CUT = [[TRK.doorW - 27.5, -(RR + L.shop) - 0.3, TRK.doorW, -(RR - L.cOut) + 0.6]];   // 物流中心的位置：背景的樓在這裡切掉   // 跑道中線 (機場東邊的樓在這條線上留空)
+// 地標與工地的位置 (extras.part.js 蓋)：背景的樓在這裡切掉
+const TOWER = { x: -38, z: RR + 104, r: 17 };   // 都會金融中心：廣場往南看、台積電後面的天際線
+const SITE = { x0: -RR + 20.5, x1: -RR + 42, z0: -RR + 20.5, z1: -RR + 40 };   // 工地：西北角內側的街廓
+DEPOT_CUT.push([TOWER.x - TOWER.r, TOWER.z - TOWER.r, TOWER.x + TOWER.r, TOWER.z + TOWER.r], [SITE.x0 - 1, SITE.z0 - 1, SITE.x1 + 1, SITE.z1 + 1]);
+const BGB = [];   // 背景的樓 (extras.part.js 在屋頂放水塔、廣告看板、航空警示燈)
 const SEA_SIDE = 2;   // 北邊是海：港區大道沿著海岸往東延伸
 const SEA_O = L.front + L.dep + 16;   // 海岸線離中心線的距離
 {
@@ -947,6 +952,7 @@ const CONT_COLORS = [0xc0392b, 0x2c6fb7, 0xe0a526, 0x2e8b57, 0x8e44ad, 0xd35400,
     const kind = kindNext || pick(['apt', 'aptB', 'aptM', 'aptK', 'apt', 'aptO'], Math.floor(r() * 600)); kindNext = null;
     col.set(tint || pick(TINTS[KIND[kind]], Math.floor(r() * 100))); const n = geo.attributes.position.count, ca = new Float32Array(n * 3); for (let i = 0; i < n; i++) { ca[i * 3] = col.r; ca[i * 3 + 1] = col.g; ca[i * 3 + 2] = col.b; }
     geo.setAttribute('color', new THREE.BufferAttribute(ca, 3)); (farNext ? (far[kind] || far.apt) : geos[kind]).push(geo);
+    BGB.push({ x0, z0, x1, z1, h, far: farNext, kind });
     if (coll) { COLL.push({ x0, x1, z0, z1 }); COLLB.push({ x0, x1, z0, z1 }); }
   };
   // 轉角
@@ -1315,7 +1321,7 @@ const TRK_PTS = [6.8, 2, -3, -8, -9.3];   // 貨櫃車身上用來判斷碰撞�
 // 預約的期間，其他車在路口外面等 (左轉、右轉的車讓直行的貨櫃車)
 const XBOX = [{ x0: RR - 4.3, x1: RR + 4.3, z0: -RR - 4.3, z1: -RR + 4.3, res: null }, { x0: -RR - 4.3, x1: -RR + 4.3, z0: -RR - 4.3, z1: -RR + 4.3, res: null }];
 const inBox = (B, x, z, m = 0) => x > B.x0 - m && x < B.x1 + m && z > B.z0 - m && z < B.z1 + m;
-function carFront(c) { const p = c.g.position, h = c.g.rotation.y, f = c.kind === 'car' ? 2.1 : 0.9; return [p.x + Math.sin(h) * f, p.z + Math.cos(h) * f, Math.sin(h), Math.cos(h)]; }
+function carFront(c) { const p = c.g.position, h = c.g.rotation.y, f = c.kind === 'bus' ? BUS_LEN / 2 : c.kind === 'car' ? 2.1 : 0.9; return [p.x + Math.sin(h) * f, p.z + Math.cos(h) * f, Math.sin(h), Math.cos(h)]; }
 function boxEntry(c, B) {   // 這台車離進入路口還有幾公尺 (0：已經在裡面；Infinity：不會進去)
   const [fx, fz, hx, hz] = carFront(c); if (inBox(B, fx, fz, 0.2)) return 0;
   for (let d = 0.5; d <= 6; d += 0.5) if (inBox(B, fx + hx * d, fz + hz * d)) return d;
@@ -1326,7 +1332,7 @@ function truckLimit(T, laneZ) {
   const fx = T.x + T.dir * 6.9; let dmin = Infinity;
   const test = (px, pz) => { const fwd = (px - fx) * T.dir, lat = Math.abs(pz - laneZ); if (fwd > -1 && fwd < 14 && lat < 1.9 && fwd < dmin) dmin = fwd; };
   test(ME.x, ME.z);
-  for (const c of CARS) { const p = c.g.position, h = c.g.rotation.y, hx = Math.sin(h), hz = Math.cos(h); if (c.kind === 'car') { test(p.x + hx * 1.9, p.z + hz * 1.9); test(p.x - hx * 1.9, p.z - hz * 1.9); } else test(p.x, p.z); }
+  for (const c of CARS) { const p = c.g.position, h = c.g.rotation.y, hx = Math.sin(h), hz = Math.cos(h); if (c.kind === 'bus') { for (const k of [-4.8, -1.6, 1.6, 4.8]) test(p.x + hx * k, p.z + hz * k); } else if (c.kind === 'car') { test(p.x + hx * 1.9, p.z + hz * 1.9); test(p.x - hx * 1.9, p.z - hz * 1.9); } else test(p.x, p.z); }
   for (const w of WALKERS) if (w.p) test(w.p.x, w.p.z);
   for (const o of PORT.trucks) if (o !== T && o.st === 'drive' && o.dir === T.dir) for (const k of TRK_PTS) test(o.x + o.dir * k, T.dir < 0 ? TRK.zW : TRK.zE);
   return dmin === Infinity ? Infinity : Math.sqrt(2 * 4 * Math.max(0, dmin - 1.5));
@@ -1929,6 +1935,7 @@ function planPath(x1, z1) {
 }
 let onArrive = null;
 function walkToPoint(x, z, { face = null, label = '', then = null, fast = false } = {}) {
+  if (ME.bus) busExit();
   if (ME.sleep) wakeUp();
   if (ME.sit) standUp();
   const { pts, D } = planPath(x, z), dur = clamp(D / (fast ? 22 : 10), 0.5, fast ? 2.6 : 4);
@@ -1943,6 +1950,7 @@ function walkToStore(name, { card = false, fast = true } = {}) {
   walkToPoint(x, z, { face: storeFace(c), label: name, fast, then: () => { if (card) openCard(name); } });
 }
 function teleport(x, z, yaw) {
+  if (ME.bus) busExit();
   if (ME.sleep) wakeUp(true);
   if (ME.sit) standUp();
   ME.x = x; ME.z = z; ME.y = 0; ME.vy = 0; if (yaw != null) { ME.yaw = yaw; ME.face = yaw; } ME.auto = null; onArrive = null; showWalkChip(null); npcT = 0;
@@ -2169,7 +2177,7 @@ addEventListener('keydown', e => {
   if (k === 'v') setView(ME.view === 'tp' ? 'fp' : 'tp');
   if (k === 'f') setRide(!ME.ride);
   if (k === 'm') toggleMap();
-  if (k === 'e' || k === 'enter') { if (ME.sit) standUp(); else if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__seat') sitDown(nearSeat()); else if (NEAR === '__park') startSleep(); else if (NEAR) openCard(NEAR); }
+  if (k === 'e' || k === 'enter') { if (ME.sit) standUp(); else if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__seat') sitDown(nearSeat()); else if (NEAR === '__temple') templeToss(); else if (NEAR === '__bus') busBoard(BUS.near); else if (NEAR === '__busride') busExit(); else if (NEAR === '__park') startSleep(); else if (NEAR) openCard(NEAR); }
   if (k === 'q') toggleQuests();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
@@ -2223,6 +2231,7 @@ function hoverPick(e) {
   }
 }
 function setRide(on) {
+  if (on && ME.bus) return;
   if (ME.sleep) wakeUp(true);
   if (ME.sit) standUp();
   if (ME.ride !== on) window.SFX?.ride(on);
@@ -2330,10 +2339,13 @@ function sitUpdate(dt) {
   if (!ASSET.player) { AV.legs[0].rotation.x = AV.legs[1].rotation.x = -1.45 * e; }   // 簡易模型：腳往前伸
 }
 function updateNear() {
+  if (ME.bus) { setNear('__busride', null); return; }
   if (ME.auto) { setNear(null, null); return; }
   const w = ME.v > 4 ? null : nearWalker();
   if (w != null) setNear(null, w);
   else if (ME.sit) setNear('__sitting', null);
+  else if (!ME.ride && !ME.sleep && ME.v < 4 && (BUS.near = nearBusStop())) setNear('__bus', null);
+  else if (!ME.sleep && ME.v < 4 && nearTemple() && !(EXTRA.jiao && EXTRA.jiao.t < 1.2)) setNear('__temple', null);   // 籤詩打開時提示藏起來，但按 E 還是可以再擲
   else if (!ME.ride && !ME.sleep && ME.v < 4 && nearSeat()) setNear('__seat', null);
   else if (!ME.ride && inPark(ME.x, ME.z) && ME.z < PK.z1 - 1) setNear(ME.sleep ? '__sleep' : '__park', null);
   else setNear(nearestStore(), null);
@@ -2344,6 +2356,9 @@ function setNear(name, npc) {
   if (npc != null) { el.innerHTML = `<b>${WALKERS[npc].name}</b><span class="k">路人｜${TOUCH ? '點這裡聊天' : '按 E 聊天'}</span>`; el.hidden = !!CHAT; return; }
   if (!name || CARD === name) { el.hidden = true; return; }
   if (name === '__seat' || name === '__sitting') { el.innerHTML = name === '__seat' ? `<b>長椅</b><span class="k">${TOUCH ? '點這裡坐下' : '按 E 坐下'}</span>` : `<b>坐著休息</b><span class="k">${TOUCH ? '推搖桿或點這裡站起來' : '按方向鍵或 E 站起來'}</span>`; el.hidden = false; return; }
+  if (name === '__bus') { const e = ETFS[BUS.near]; el.innerHTML = `<b>${BUS.near} 觀光巴士</b><span class="k">${TOUCH ? '點這裡' : '按 E '}搭車，停靠 ${esc(e.name)} 的前十大</span>`; el.hidden = false; return; }
+  if (name === '__busride') { el.innerHTML = `<b>坐在觀光巴士上</b><span class="k">${TOUCH ? '點這裡' : '按 E '}下車</span>`; el.hidden = false; return; }
+  if (name === '__temple') { el.innerHTML = `<b>福德宮</b><span class="k">${TOUCH ? '點這裡' : '按 E '}擲筊抽觀念籤</span>`; el.hidden = !!(CHAT && CHAT.temple); return; }
   if (name === '__park' || name === '__sleep') { const h = parkHint(name === '__sleep'); if (el.innerHTML !== h) el.innerHTML = h; el.hidden = false; return; }   // 公園提示：大盤數字可能變了，每次都檢查
   const c = CO[name], v = chg[name] ?? 0;
   el.innerHTML = `<b>${c.name}</b> <span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${fmtPct(v)}</span><span class="k">${TOUCH ? '點這裡看店家' : '按 E 看店家'}</span>`;
@@ -2399,6 +2414,7 @@ function drawMap(cv, full) {
     if (full) { g.font = `700 13px ${FONT}`; g.textAlign = 'center'; g.fillStyle = dk ? '#cfe3c4' : '#2f5a35'; g.fillText('市民公園', (x0 + x1) / 2, y0 + (y1 - y0) * 0.75); } }   // 市民公園
   const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach((p, i) => { const [x, y] = f(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } };
   for (const c of FILLERS) poly(c.poly, dk ? '#2a3442' : '#d5d8dc');
+  if (TEMPLE) { poly(TEMPLE.poly, dk ? '#7a2a24' : '#d9776b'); if (full) { const [x, y] = f(TEMPLE.pos[0], TEMPLE.pos[1]); g.font = `700 11px ${FONT}`; g.textAlign = 'center'; g.fillStyle = dk ? '#ffd2c8' : '#8a2a20'; g.fillText('福德宮', x, y + 4); } }
   for (const b of Object.values(B)) {
     const c = b.c, v = chg[c.name] ?? 0, sel = MAPSEL.has(c.name), dim = FOCUS && !c.etfs.some(k => FOCUS.has(k));
     poly(c.poly, dim ? (dk ? '#2b333d' : '#e4e6e8') : MAPCOL(v), sel ? (dk ? '#ffffff' : '#111') : (dk ? '#0f151e' : '#ffffff'), sel ? 2.4 : 0.6);
@@ -2557,7 +2573,7 @@ function aimBone(bone, child, target) {   // 讓骨頭指向目標點 (簡單的
 function charUpdate(dt) {
   const P = ASSET.player; if (!P) return;
   let name = 'Idle_Loop', ts = 1;
-  if (ME.sit) name = 'sit';
+  if (ME.sit || ME.bus) name = 'sit';
   else if (ME.ride) name = 'Ride';   // 騎車時跳起來也維持握龍頭的姿勢 (不播跳躍動作，手不會張開)
   else if (ME.y > 0.08) name = 'Jump_Loop';
   else if (ME.speed > 2.6) { name = 'Sprint_Loop'; ts = clamp(ME.speed / 6.5, 0.65, 1.6); }
@@ -2656,7 +2672,7 @@ async function loadAssets() {
 /* ---------------- 每一格畫面的更新 ---------------- */
 const _fw = new THREE.Vector3();
 function worldUpdate(dt, T) {
-  planeUpdate(T); truckUpdate(dt); sigUpdate(dt); koiUpdate(T); fountainUpdate(dt, T);
+  planeUpdate(T); truckUpdate(dt); sigUpdate(dt); koiUpdate(T); fountainUpdate(dt, T); extrasUpdate(dt, T);
   for (const B_ of MK.boats) { B_.g.position.y = Math.sin(T * 0.9 + B_.ph) * 0.12 - 0.1; B_.g.rotation.z = Math.sin(T * 0.7 + B_.ph) * 0.03; }   // 漁船隨浪晃
   // 移動
   let fi = 0, si = 0;
@@ -2664,7 +2680,8 @@ function worldUpdate(dt, T) {
   if (keys.has('d') || keys.has('arrowright')) si += 1; if (keys.has('a') || keys.has('arrowleft')) si -= 1;
   if (JOY.on) { fi += -JOY.y; si += JOY.x; }
   if (ME.sleep) { if (Math.hypot(fi, si) > 0.3 && ME.sleep.t > 0.8) wakeUp(); fi = 0; si = 0; }
-  if (ME.sit) { if (Math.hypot(fi, si) > 0.3 && ME.sit.t > 0.5) standUp(); fi = 0; si = 0; }   // 坐著不能走 (推搖桿會站起來)   // 睡覺中不能走 (推搖桿或按方向鍵會起床)
+  if (ME.sit) { if (Math.hypot(fi, si) > 0.3 && ME.sit.t > 0.5) standUp(); fi = 0; si = 0; }
+  if (ME.bus) { fi = 0; si = 0; }   // 坐在觀光巴士上：按「下車」或 E 才下來   // 坐著不能走 (推搖桿會站起來)   // 睡覺中不能走 (推搖桿或按方向鍵會起床)
   const inputLen = Math.hypot(fi, si);
   if (inputLen > 0.05 && ME.auto) cancelAuto();
   const look = [Math.sin(ME.yaw), Math.cos(ME.yaw)], right = [-Math.cos(ME.yaw), Math.sin(ME.yaw)];
@@ -2758,6 +2775,7 @@ function worldUpdate(dt, T) {
   const me = ringS(ME.x, ME.z);
   for (const v of CARS) {
     if (window.__freezeCars) break;   // 測試截圖用：車子停在原地
+    if (v.kind === 'bus') { busStep(v, dt); continue; }   // 觀光巴士 (bus.part.js)
     let want = v.vmax;
     { const ds = Math.abs(v.s - Math.round(v.s / LAY.side) * LAY.side); if (ds < 14) want = Math.min(want, lerp(5.2, v.vmax, clamp((ds - 7) / 7, 0, 1))); }   // 轉角前減速，轉彎時約每秒 5 公尺
     if (me.d < L.road + 1 && Math.abs(me.off - v.off) < 1.5) { const ahead = modP((me.s - v.s) * v.dir); if (ahead < 7 && ahead > 0) want = 0; }
