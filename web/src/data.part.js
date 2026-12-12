@@ -120,7 +120,6 @@ function spurU(x, z) { const u = x - RR, off = -(z + RR); return u >= -L.road &&
     const w = TIER[c.tier].w;
     if (isAir(c)) { const u = uS + w / 2; placeStoreQ(c, spurPt(u), w, 'spurS', -1, SPUR.s); c.u = u; c.air = true; uS += w + L.gap; }
     else { const u = uN + w / 2; placeStoreQ(c, spurPt(u), w, 'spurN', 1, SPUR.s); c.u = u; uN += w + L.gap; }
-    c.openL = c.openR = true;
   }
   SPUR.shipU1 = uN; SPUR.airU = uS;   // 海運公司、航空公司各排到這裡為止，後面接碼頭與航廈
 }
