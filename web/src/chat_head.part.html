@@ -465,6 +465,19 @@ dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur
 .in-a .note { flex: 1; min-width: 180px; }
 @media (max-width: 480px) { #brand { gap: 6px; padding-left: 10px; } #brand .pill > span:first-of-type { display: none; } #brand .icon-btn { padding: 0 8px; } }
 @media (max-width: 560px) { .in-g { grid-template-columns: 1fr; } .in-in { padding: 16px 14px 14px; } .in-h h2 { font-size: 22px; } }
+#tourBar { position: fixed; z-index: 9; left: calc(50% - var(--po)); transform: translateX(-50%); top: calc(68px + env(safe-area-inset-top, 0px)); width: min(680px, calc(100vw - 32px)); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px 12px; padding: 10px 12px 10px 14px; border-radius: 14px; background: rgba(12, 16, 24, .82); color: #f4f7fb; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+#tourBar[hidden] { display: none; }
+#tourBar .tn { font: 700 12px var(--font-body); color: #ffd23f; font-variant-numeric: tabular-nums; }
+#tourCap { font: 600 16px/1.45 var(--font-body); }
+#tourCap.in { animation: tourIn .45s ease-out; }
+@keyframes tourIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#tourStop { border: 0; border-radius: 999px; padding: 6px 12px; font: 600 12.5px var(--font-body); background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
+#tourDots { grid-column: 1 / -1; display: flex; gap: 4px; }
+#tourDots i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); }
+#tourDots i.done { background: rgba(255,210,63,.55); } #tourDots i.on { background: #ffd23f; }
+body.touring #walkChip { display: none; }
+@media (max-width: 560px) { #tourBar { top: calc(62px + env(safe-area-inset-top, 0px)); } #tourCap { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { #tourCap.in { animation: none; } }
 @media (prefers-reduced-motion: reduce) { #log { scroll-behavior: auto; } .typing i { animation: none; } }
 </style>
 
@@ -541,6 +554,8 @@ dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur
     <button type="button" id="scn-down" data-scn="down" aria-pressed="false">大跌</button>
     <button type="button" id="scn-crash" data-scn="crash" aria-pressed="false" title="大盤約 -6% 的示意行情">暴跌</button>
   </div>
+  <h2 id="h-tour">Demo</h2>
+  <button type="button" class="icon-btn" id="setTour" style="margin-top:8px">自動導覽 (約 3 分鐘，照 Demo 流程自己走一遍)</button>
   <h2 id="h-q">畫質</h2>
   <div class="seg" role="group" aria-labelledby="h-q">
     <button type="button" data-q="high" aria-pressed="false">高 (陰影角落與光暈)</button>
@@ -626,9 +641,10 @@ dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur
       <div class="in-c"><span class="ic" style="background:#7b3fe4"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 8h5M9.5 12h5M10.5 18.5h3"/></svg></span><div><b>手機裡的 ETF 助理</b><span>直接用中文問，數字都由程式計算；回答時城市會帶你走到相關的店。</span></div></div>
     </div>
     <div class="in-k" id="inKeys"></div>
-    <div class="in-a"><button type="button" class="primary" id="inGo">開始逛</button><span class="note">本系統只說明資料，不提供投資建議，也不預測漲跌。之後可以按左上的「說明」再看一次。</span></div>
+    <div class="in-a"><button type="button" class="primary" id="inGo">開始逛</button><button type="button" class="icon-btn" id="inTour">看自動導覽 (約 3 分鐘)</button><span class="note">本系統只說明資料，不提供投資建議，也不預測漲跌。之後可以按左上的「說明」再看一次。</span></div>
   </div>
 </dialog>
+<div id="tourBar" hidden role="status" aria-live="polite"><span class="tn" id="tourNum"></span><span id="tourCap"></span><button type="button" id="tourStop">結束導覽</button><div id="tourDots" aria-hidden="true"></div></div>
 <button type="button" id="near" hidden></button>
 <div id="walkChip" class="panel" hidden><span>走過去…</span><button type="button" class="icon-btn" id="walkSkip">直接傳送</button></div>
 <div id="card" class="panel" hidden aria-live="polite"></div>

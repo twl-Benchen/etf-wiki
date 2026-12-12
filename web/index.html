@@ -470,6 +470,19 @@ dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur
 .in-a .note { flex: 1; min-width: 180px; }
 @media (max-width: 480px) { #brand { gap: 6px; padding-left: 10px; } #brand .pill > span:first-of-type { display: none; } #brand .icon-btn { padding: 0 8px; } }
 @media (max-width: 560px) { .in-g { grid-template-columns: 1fr; } .in-in { padding: 16px 14px 14px; } .in-h h2 { font-size: 22px; } }
+#tourBar { position: fixed; z-index: 9; left: calc(50% - var(--po)); transform: translateX(-50%); top: calc(68px + env(safe-area-inset-top, 0px)); width: min(680px, calc(100vw - 32px)); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px 12px; padding: 10px 12px 10px 14px; border-radius: 14px; background: rgba(12, 16, 24, .82); color: #f4f7fb; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+#tourBar[hidden] { display: none; }
+#tourBar .tn { font: 700 12px var(--font-body); color: #ffd23f; font-variant-numeric: tabular-nums; }
+#tourCap { font: 600 16px/1.45 var(--font-body); }
+#tourCap.in { animation: tourIn .45s ease-out; }
+@keyframes tourIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#tourStop { border: 0; border-radius: 999px; padding: 6px 12px; font: 600 12.5px var(--font-body); background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
+#tourDots { grid-column: 1 / -1; display: flex; gap: 4px; }
+#tourDots i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); }
+#tourDots i.done { background: rgba(255,210,63,.55); } #tourDots i.on { background: #ffd23f; }
+body.touring #walkChip { display: none; }
+@media (max-width: 560px) { #tourBar { top: calc(62px + env(safe-area-inset-top, 0px)); } #tourCap { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { #tourCap.in { animation: none; } }
 @media (prefers-reduced-motion: reduce) { #log { scroll-behavior: auto; } .typing i { animation: none; } }
 </style>
 
@@ -548,6 +561,8 @@ dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur
     <button type="button" id="scn-down" data-scn="down" aria-pressed="false">大跌</button>
     <button type="button" id="scn-crash" data-scn="crash" aria-pressed="false" title="大盤約 -6% 的示意行情">暴跌</button>
   </div>
+  <h2 id="h-tour">Demo</h2>
+  <button type="button" class="icon-btn" id="setTour" style="margin-top:8px">自動導覽 (約 3 分鐘，照 Demo 流程自己走一遍)</button>
   <h2 id="h-q">畫質</h2>
   <div class="seg" role="group" aria-labelledby="h-q">
     <button type="button" data-q="high" aria-pressed="false">高 (陰影角落與光暈)</button>
@@ -633,9 +648,10 @@ dialog#intro::backdrop { background: rgba(6, 10, 18, .55); backdrop-filter: blur
       <div class="in-c"><span class="ic" style="background:#7b3fe4"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 8h5M9.5 12h5M10.5 18.5h3"/></svg></span><div><b>手機裡的 ETF 助理</b><span>直接用中文問，數字都由程式計算；回答時城市會帶你走到相關的店。</span></div></div>
     </div>
     <div class="in-k" id="inKeys"></div>
-    <div class="in-a"><button type="button" class="primary" id="inGo">開始逛</button><span class="note">本系統只說明資料，不提供投資建議，也不預測漲跌。之後可以按左上的「說明」再看一次。</span></div>
+    <div class="in-a"><button type="button" class="primary" id="inGo">開始逛</button><button type="button" class="icon-btn" id="inTour">看自動導覽 (約 3 分鐘)</button><span class="note">本系統只說明資料，不提供投資建議，也不預測漲跌。之後可以按左上的「說明」再看一次。</span></div>
   </div>
 </dialog>
+<div id="tourBar" hidden role="status" aria-live="polite"><span class="tn" id="tourNum"></span><span id="tourCap"></span><button type="button" id="tourStop">結束導覽</button><div id="tourDots" aria-hidden="true"></div></div>
 <button type="button" id="near" hidden></button>
 <div id="walkChip" class="panel" hidden><span>走過去…</span><button type="button" class="icon-btn" id="walkSkip">直接傳送</button></div>
 <div id="card" class="panel" hidden aria-live="polite"></div>
@@ -6555,8 +6571,68 @@ const INTRO = (() => {
   return { open, close, seen };
 })();
 window.__loadDone?.();
-{ const qs = new URLSearchParams(location.search); if (!navigator.webdriver && qs.get('intro') !== '0' && (!INTRO.seen() || qs.get('intro') === '1')) setTimeout(INTRO.open, 600); }
+{ const qs = new URLSearchParams(location.search); if (!navigator.webdriver && qs.get('intro') !== '0' && qs.get('tour') !== '1' && (!INTRO.seen() || qs.get('intro') === '1')) setTimeout(INTRO.open, 600); }
 window.__city.intro = INTRO.open;
+/* ---------- 自動導覽 (Demo 模式)：照 docs/demo.md 的順序自己走一遍，上方有字幕；錄 Demo 影片或評審第一次看都可以用 ----------
+   開始：說明視窗的「看自動導覽」、設定裡的按鈕、網址加 ?tour=1；結束：按「結束導覽」、Esc，或自己按 WASD 走路 */
+const TOUR = (() => {
+  const bar = $('tourBar'), cap = $('tourCap'), num = $('tourNum'), dots = $('tourDots');
+  let run = 0, on = false, idx = -1, speed = 1;   // speed 只給測試用 (縮短每一步的停留)
+  const sleep = (ms, id) => new Promise((res, rej) => { const t0 = performance.now(); const tick = () => { if (id !== run) return rej(new Error('stop')); if (performance.now() - t0 >= ms / speed) return res(); setTimeout(tick, Math.min(120, ms / speed)); }; tick(); });
+  async function untilIdle(id, maxMs = 90000) {   // 等 ETF 助理回答完 (含定期定額回放)
+    const t0 = performance.now();
+    await sleep(600, id);
+    while (busy || replay) { if (performance.now() - t0 > maxMs) break; await sleep(250, id); }
+  }
+  async function askAndWait(q, id, hold = 4200) {
+    openApp('chat'); ask(q); await untilIdle(id); await sleep(hold, id);
+  }
+  const STEPS = [
+    { c: '這是 ETF 都會：台灣市值前 100 大的公司，每一家都是一間店', f: async id => { resetCity(); toggleMap(false); closeCard(); goPlaza(); if (!DESK()) phoneShow(false); await sleep(5200, id); } },
+    { c: '同產業在同一條街：半導體街、電子街、金融街、航運港、民生街', f: async id => { toggleMap(true); await sleep(5600, id); toggleMap(false); } },
+    { c: '店面越寬，市值越大；櫥窗貼紙是持有這家公司的 ETF', f: async id => { teleportStore('台積電', false); await sleep(1800, id); openCard('台積電'); await sleep(5600, id); closeCard(); } },
+    { c: '外觀就是今天的漲跌：大跌拉下鐵捲門，大漲掛彩帶，天氣是大盤', f: id => askAndWait('今天城市怎麼了？', id) },
+    { c: '地上的彩色導引線就是 ETF。問 ETF 助理：兩檔差在哪？', f: id => askAndWait('0050 跟 00878 差在哪？', id) },
+    { c: '手機看盤 App 也能並排比較：重疊持股、配息、報酬 (未含息)', f: async id => { STK.tab = 'cmp'; STK.a = '0050'; STK.b = '00878'; openApp('stock'); stockRender(); await sleep(6000, id); cmpGoCity(); await sleep(4200, id); } },
+    { c: '定期定額回放：廣場大螢幕跟著跑，大跌的月份會下雨', f: id => askAndWait('每月 5000 買 0050，從 2020 到現在會怎樣？', id, 3500) },
+    { c: '觀念題從 ETF 入門 Wiki 檢索，回答附上來源', f: id => askAndWait('什麼是收益平準金？', id) },
+    { c: '不預測漲跌：改給可以查證的歷史資料', f: id => askAndWait('0056 明天會漲嗎？', id) },
+    { c: '換你逛逛：WASD 走路、M 導覽圖、P 手機、Q 城市偵探', f: async id => { resetCity(); await sleep(5000, id); } },
+  ];
+  dots.innerHTML = STEPS.map(() => '<i></i>').join('');
+  function show(i) {
+    idx = i; num.textContent = `${i + 1}/${STEPS.length}`; cap.textContent = STEPS[i].c;
+    dots.querySelectorAll('i').forEach((d, j) => d.className = j < i ? 'done' : j === i ? 'on' : '');
+    cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+  }
+  async function start(from = 0) {
+    stop(true);
+    const id = ++run; on = true; bar.hidden = false; document.body.classList.add('touring');
+    try { if ($('intro').open) $('intro').close(); } catch (e) {}
+    toggleSettings(false);
+    for (let i = from; i < STEPS.length; i++) {
+      show(i);
+      try { await STEPS[i].f(id); } catch (e) { if (id !== run) return; console.warn('tour step', i, e); }
+      if (id !== run) return;
+    }
+    stop();
+  }
+  function stop(silent) {
+    const was = on; run++; on = false; idx = -1; bar.hidden = true; document.body.classList.remove('touring');
+    if (was && !silent) toast('自動導覽結束，接下來自己逛逛吧', 2600);
+  }
+  $('tourStop').addEventListener('click', () => stop());
+  addEventListener('keydown', e => {
+    if (!on || typing(e)) return;
+    const k = e.key.toLowerCase();
+    if (k === 'escape' || ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) stop();
+  });
+  const tb = $('inTour'); if (tb) tb.addEventListener('click', () => start());
+  const sb = $('setTour'); if (sb) sb.addEventListener('click', () => start());
+  return { start, stop, get on() { return on; }, get step() { return idx; }, set speed(v) { speed = v || 1; }, n: STEPS.length };
+})();
+{ const qs = new URLSearchParams(location.search); if (qs.get('tour') === '1') setTimeout(() => TOUR.start(+(qs.get('step') || 1) - 1), 1200); }
+Object.assign(window.__city, { tour: TOUR });
 </script>
 </body>
 </html>

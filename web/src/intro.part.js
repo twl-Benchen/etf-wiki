@@ -24,5 +24,5 @@ const INTRO = (() => {
   return { open, close, seen };
 })();
 window.__loadDone?.();
-{ const qs = new URLSearchParams(location.search); if (!navigator.webdriver && qs.get('intro') !== '0' && (!INTRO.seen() || qs.get('intro') === '1')) setTimeout(INTRO.open, 600); }
+{ const qs = new URLSearchParams(location.search); if (!navigator.webdriver && qs.get('intro') !== '0' && qs.get('tour') !== '1' && (!INTRO.seen() || qs.get('intro') === '1')) setTimeout(INTRO.open, 600); }
 window.__city.intro = INTRO.open;
