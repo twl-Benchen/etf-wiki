@@ -2,23 +2,23 @@
 title: 債券 ETF
 summary: 持有一籃子債券的 ETF，價格主要受利率影響。
 aliases: [債券ETF, 債券, 美債, 公司債, 存續期間]
-source_name: 專案自編，待核對
-source_urls: [https://www.twse.com.tw/zh/ETFortune/index]
-status: 待核對
+source_name: 證交所 ETF 簡介 (ETF 風險) 與債券及固定收益 ETF 說明
+source_urls: [https://www.twse.com.tw/zh/products/securities/etf/overview/introduction.html, https://www.twse.com.tw/zh/products/securities/etf/products/bfIncome.html]
+status: 已核對 (2026-12-12)
 ---
 
 # 債券 ETF
 
 ## 一句話解釋
 
-債券 ETF 持有的是一籃子債券，收益主要來自債券利息，價格主要受利率影響。
+債券 ETF 的標的指數成分全部是債券或固定收益商品，也就是 ETF 持有的是一籃子債券。
 
 ## 白話說明
 
-- 利率上升時，舊債券的價格會下跌；利率下降時，價格會上漲。
-- 存續期間越長 (通常是到期日越遠)，價格對利率變動越敏感。
-- 台灣常見的債券 ETF 多半投資海外債券，還要考慮匯率的影響。
-- 債券 ETF 的波動通常比股票 ETF 小，但不是保本商品。
+- 利率風險：證交所說明，利率上升時債券價值會下降，利率下降時債券價值會上升。
+- 信用風險：發債的機構可能違約不付本金、利息或破產，ETF 會因此虧損，所以債券 ETF 不是保本商品。
+- 投資國外債券的債券 ETF，還要留意匯率風險、沒有漲跌幅限制，以及成分債券的交易時間和台灣不同。
+- 證券代號第六碼是 B 的是債券 ETF。
 
 ## 本系統的範圍
 
