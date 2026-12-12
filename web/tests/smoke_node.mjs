@@ -1,7 +1,7 @@
 // 沒有瀏覽器時的煙霧測試：用 node 跑 web/index.html 的主程式 (真的 three.js 加上假的 DOM、假的 WebGL)，
 // 抓啟動與執行時的例外 (未定義的變數、打錯字、空值)。不檢查畫面長怎樣，有瀏覽器時還是要跑 tour.py。
 // 準備：mkdir -p web/tests/vendor && cd web/tests/vendor && npm pack three@0.160.0 && tar xzf three-0.160.0.tgz
-// 用法：python web/build.py && node web/tests/smoke_node.mjs [秒數]
+// 用法：python web/build.py && node web/tests/smoke_node.mjs [秒數]；加 SMOKE_SCRIPT=web/tests/smoke/xxx.mjs 跑互動腳本，全部跑一遍：bash web/tests/smoke_all.sh
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -17,7 +17,7 @@ const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
 const i = html.indexOf('<script type="module">') + '<script type="module">'.length;
 let src = html.slice(i, html.indexOf('</script>', i));
 src = src.replace('new THREE.WebGLRenderer(', 'new globalThis.__FakeRenderer(').replace(/new EffectComposer\(/g, 'new globalThis.__FakeComposer(');
-src += '\nglobalThis.__smokeDone = true;\n';
+src += '\nglobalThis.__smokeEval = s => eval(s);   // 測試腳本可以讀寫模組內的變數\nglobalThis.__smokeDone = true;\n';
 fs.writeFileSync(path.join(work, 'city.mjs'), src);
 
 /* ---------- 假的 DOM ---------- */
@@ -52,7 +52,11 @@ function el(tag = 'div', id = '') {
       switch (k) {
         case 'getContext': return kind => kind === '2d' ? (c2d ||= ctx2d(self)) : null;
         case 'getBoundingClientRect': return () => ({ x: 0, y: 0, left: 0, top: 0, right: 360, bottom: 640, width: 360, height: 640 });
-        case 'querySelector': return sel => ((t._qs ||= {})[sel] ||= el('div'));
+        case 'querySelector': return sel => {   // 子元素是 innerHTML 寫進去的：選擇器在 HTML 裡找不到就回傳 null (和瀏覽器一樣)
+          const m = /^#([\w-]+)$/.exec(sel) || /^\[([\w-]+)\]$/.exec(sel);
+          if (m && typeof t.innerHTML === 'string' && t.innerHTML && !t.innerHTML.includes(sel[0] === '#' ? `id="${m[1]}"` : m[1])) return null;
+          return ((t._qs ||= {})[sel] ||= el('div'));
+        };
         case 'innerText': return String(t.innerHTML || t.textContent || '').replace(/<[^>]*>/g, '');
         case 'querySelectorAll': case 'getElementsByTagName': case 'getElementsByClassName': return () => [];
         case 'closest': return () => null;

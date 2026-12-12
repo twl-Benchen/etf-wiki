@@ -2237,6 +2237,38 @@ function camBlocked(x, y, z) {
   if (y > 3.3) for (const b of COLLB) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return true;
   return false;
 }
+/* ---------------- 空拍鏡頭 (錄影、簡報截圖用)：按 C、設定裡的按鈕或網址 ?cine=1；隱藏所有介面，鏡頭自己繞城市一圈 ---------------- */
+const CINE = { on: false, t: 0, i: 0, shots: null };
+function cineShots() {
+  const pts = d => Object.values(CO).filter(c => c.door && (!d || c.d === d)).map(c => c.door);
+  const cen = a => [a.reduce((s, p) => s + p[0], 0) / a.length, a.reduce((s, p) => s + p[1], 0) / a.length];
+  const S = [];
+  S.push({ dur: 11, f: u => { const a = -0.6 + u * 1.1; return [Math.sin(a) * 125, 72 - u * 12, Math.cos(a) * 125, 0, 4, 0]; } });   // 高空繞一圈
+  S.push({ dur: 9, f: u => { const a = 0.9 - u * 1.8, r = 20; return [START.x + Math.sin(a) * r, 8, START.z - Math.cos(a) * r, START.x, 3, START.z + 6]; } });   // 廣場
+  for (const d of Object.keys(DIST)) {   // 每條街：拍市值最大的店，鏡頭在店門口對面慢慢橫移
+    const c = Object.values(CO).filter(c => c.d === d && c.door && c.fx != null).sort((a, b) => a.rank - b.rank)[0]; if (!c) continue;
+    const [dx, dz] = c.door, n = [c.fx, c.fz], t = [-c.fz, c.fx], span = Math.min(18, c.w * 0.9 + 4);
+    const at = (D, u) => { const s = (u - 0.5) * span; return [dx + n[0] * D + t[0] * s, 6.5 + u * 1.5, dz + n[1] * D + t[1] * s, dx + t[0] * s * 0.35, 4, dz + t[1] * s * 0.35]; };
+    const D = [17, 14, 11, 8].find(D => [0, 0.25, 0.5, 0.75, 1].every(u => { const v = at(D, u); return !camBlocked(v[0], v[1], v[2]); })) || 8;
+    S.push({ dur: 7, name: c.name, f: u => at(D, u) });
+  }
+  return S;
+}
+function cineCam(dt) {
+  if (!CINE.shots) CINE.shots = cineShots();
+  CINE.t += dt; let sh = CINE.shots[CINE.i];
+  if (CINE.t > sh.dur) { CINE.t = 0; CINE.i = (CINE.i + 1) % CINE.shots.length; sh = CINE.shots[CINE.i]; }
+  const u = CINE.t / sh.dur, e = u * u * (3 - 2 * u), v = sh.f(e);
+  camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]); AV.g.visible = true;
+}
+function cineToggle(on = !CINE.on) {
+  CINE.on = on; CINE.t = 0; CINE.i = 0; document.body.classList.toggle('cine', on);
+  const h = document.getElementById('cineHint');
+  if (h) { h.hidden = !on; h.classList.remove('fade'); if (on) setTimeout(() => h.classList.add('fade'), 2600); }
+  if (on && typeof toggleSettings === 'function') toggleSettings(false);
+  if (on && camera.fov !== 60) { camera.fov = 60; camera.updateProjectionMatrix(); }
+  layoutView();
+}
 function updateCamera(dt) {
   const look = [Math.sin(ME.yaw), Math.cos(ME.yaw)], right = [-Math.cos(ME.yaw), Math.sin(ME.yaw)];
   const rideUp = ME.ride ? 0.15 : 0, eye = _a.set(ME.x, ME.y + 1.62 + rideUp, ME.z);
@@ -2259,10 +2291,11 @@ function updateCamera(dt) {
     const f = [Math.sin(ME.face), Math.cos(ME.face)], rt = [-Math.cos(ME.face), Math.sin(ME.face)];
     camera.position.set(ME.x + f[0] * 1.7 + rt[0] * 0.35, ME.y + 1.55 + (ME.sit ? -0.35 : 0), ME.z + f[1] * 1.7 + rt[1] * 0.35); camera.lookAt(ME.x, ME.y + 1.15 + (ME.sit ? -0.35 : 0), ME.z); AV.g.visible = true;
   }
+  if (CINE.on) cineCam(dt);
   const O = window.__camOverride; if (O) { camera.position.set(O[0], O[1], O[2]); camera.lookAt(O[3], O[4], O[5]); }   // 測試截圖用
 }
 function layoutView() {
-  const W = innerWidth, H = innerHeight, off = document.body.classList.contains('phone-off');   // 手機收起來時，畫面中心回到正中間
+  const W = innerWidth, H = innerHeight, off = document.body.classList.contains('phone-off') || document.body.classList.contains('cine');   // 手機收起來時，畫面中心回到正中間
   camera.aspect = W / H;
   camera.setViewOffset(W, H, isDesk() && !off ? 196 : 0, isDesk() ? 0 : Math.round(H * 0.03), W, H);   // 手機版的手機是全螢幕，城市畫面不用往上讓
   camera.updateProjectionMatrix(); renderer.setSize(W, H);
@@ -2284,6 +2317,7 @@ addEventListener('keydown', e => {
   if (k === 'm') toggleMap();
   if (k === 'e' || k === 'enter') { if (ME.sit) standUp(); else if (NEAR_NPC != null) openTalk(NEAR_NPC); else if (NEAR === '__seat') sitDown(nearSeat()); else if (NEAR === '__temple') templeToss(); else if (NEAR === '__bus') busBoard(BUS.near); else if (NEAR === '__busride') busExit(); else if (NEAR === '__park') startSleep(); else if (NEAR) openCard(NEAR); }
   if (k === 'q') toggleQuests();
+  if (k === 'c') cineToggle();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
