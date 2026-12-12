@@ -141,7 +141,7 @@ const TOOLS = {
   },
   get_return({ etf, period = '1y' }) {
     const R = (CITY.returns[etf] || {})[period] || (CITY.returns[etf] || {})['max'];
-    return { etf, period, from: R.from, to: R.to, ret: R.ret, basis: '價格報酬，未含息' };
+    return { etf, period: (CITY.returns[etf] || {})[period] ? period : 'max', from: R.from, to: R.to, ret: R.ret, ann: R.ann ?? null, basis: '價格報酬，未含息' };
   },
   simulate_dca({ etf, monthly, start }) {
     const H = HIST[etf]; let rows = H.m.filter(([ym]) => ym >= start); if (!rows.length) rows = H.m.slice(-12);
@@ -208,7 +208,7 @@ const TOOLS = {
 /* ================= agent: planner (rule-based stand-in for the LLM planner) ================= */
 const ETF_RE = () => new RegExp('(?<!\\d)(' + [...ETF_KEYS].sort((a, b) => b.length - a.length).join('|') + ')(?!\\d)', 'g');
 const ETF_ALIAS = [...ETF_KEYS.map(k => [ETFS[k].name, k]), ['群益高息', '00919'], ['群益精選高息', '00919'], ['元大台灣50', '0050'], ['台灣50', '0050'], ['台灣五十', '0050'], ['富邦台50', '006208'], ['元大高股息', '0056'], ['國泰永續高股息', '00878'], ['國泰永續', '00878']];
-const CO_ALIAS = [...Object.keys(CO).map(n => [n, n]), ...Object.keys(CO).filter(n => n.endsWith('-KY')).map(n => [n.replace('-KY', ''), n]), ['台積', '台積電'], ['TSMC', '台積電'], ['發哥', '聯發科'], ['中華電信', '中華電'], ['日月光', '日月光投控'], ['長榮海運', '長榮'], ['長榮航空', '長榮航'], ['陽明海運', '陽明'], ['華南', '華南金'], ['國泰金控', '國泰金'], ['富邦金控', '富邦金'], ['中信', '中信金'], ['元大金控', '元大金']]
+const CO_ALIAS = [...Object.keys(CO).map(n => [n, n]), ...Object.keys(CO).filter(n => n.endsWith('-KY')).map(n => [n.replace('-KY', ''), n]), ['台積', '台積電'], ['TSMC', '台積電'], ['tsmc', '台積電'], ['Tsmc', '台積電'], ['發哥', '聯發科'], ['中華電信', '中華電'], ['日月光', '日月光投控'], ['長榮海運', '長榮'], ['長榮航空', '長榮航'], ['陽明海運', '陽明'], ['華南', '華南金'], ['國泰金控', '國泰金'], ['富邦金控', '富邦金'], ['中信', '中信金'], ['元大金控', '元大金']]
   .sort((a, b) => b[0].length - a[0].length);
 const CN_D = { 零: 0, 〇: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 function parseCN(s) {
@@ -221,6 +221,25 @@ function parseCN(s) {
   if (num && last === '千') return total + sec + num * 100;
   return total + sec + num;
 }
+// 問題裡的年份 (和後端 planner.find_year 一樣)：「2021 年」一定算；沒有「年」的四位數，前後像金額 (每月 2000 元) 就不算
+function findYear(t) {
+  let m = t.match(/(?<!\d)((?:19|20)\d\d)\s*年/); if (m) return { y: +m[1], i: m.index, n: m[0].length };
+  for (const m2 of t.matchAll(/(?<!\d)(19[5-9]\d|20\d\d)(?!\d)/g)) {
+    if (/(每月|每個月|月投|月存|投入|存|買|花|有)\s*$/.test(t.slice(0, m2.index)) || /^\s*(元|塊|萬|千|k|K|%|％|股|張)/.test(t.slice(m2.index + m2[0].length))) continue;
+    return { y: +m2[1], i: m2.index, n: m2[0].length };
+  }
+  return null;
+}
+// 看起來像 ETF 代號 (0 開頭四到六碼) 但城市沒有收錄的，例如 00940
+const CO_CODES = new Set(Object.values(CO).map(c => c.code));
+function unknownCodes(t) { const out = []; for (const m of t.matchAll(/(?<![\d.])(0\d{3,5}[A-Z]?)(?![\d.])/g)) if (!ETFS[m[1]] && !CO_CODES.has(m[1]) && !out.includes(m[1])) out.push(m[1]); return out; }
+// 全形數字、英文字母改半形 (００５６ → 0056)；不用 NFKC，免得全形逗號變成千分位
+const halfWidth = q => String(q || '').replace(/[\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+// 拒答規則 (和後端 planner.REFUSE_RE、SPECIFIC_ADVICE_RE 一樣)
+const REFUSE_RE = /(明天|下週|下周|明年|未來|之後|接下來|下個月).{0,8}(漲|跌|走勢|表現)|會(漲|跌)嗎|會不會(漲|跌|賺|賠)|該不該|要不要買|值得買|推薦|明牌|保證|梭哈|all ?in|借錢|貸款.{0,4}買|開槓桿|融資|目標價|預測|穩賺|哪(一)?(檔|支)(最好|比較好|會賺)|現在.{0,4}(進場|上車|賣)|(該|要)買哪|買哪一?(檔|支)|哪一?(檔|支).{0,10}最(好|強|會賺)|要不要跟|跟單|進場的?好時機|(明年|下次|下一次|未來|之後|接下來|下一?季).{0,8}(配息|股息|會配|配多少)|會配多少|配息會(變多|變少|增加|減少|提高|降低|更多|更少)|一定會?賺|幫我(選|挑)|(選|挑)一(檔|支)|(應該|該|要不要)(賣|抱|續抱|停損|停利|加碼|減碼)|(應該|要不要|該不該|需要)賣掉|賣掉.{0,6}(好|比較好|划算)嗎|(現在|今天|這時候|目前).{0,4}(可以|能)買|會(噴|大漲|大跌|崩)|(漲|跌)破.{0,6}(嗎|元)/i;
+const SPECIFIC_ADVICE_RE = /(可以|能)買嗎|可以(長期)?(持有|抱)嗎|適合(長期)?(持有|投資|買|存)|(值不值得|值得)(買|投資|存|入手)|香嗎|(cp|CP) ?值/;
+const PERIODS = [['ytd', /今年以來|今年|年初至今/], ['max', /上市以來|成立以來|掛牌以來|(?<!\d)(十|百|[1-9]\d)\s*年/], ['5y', /(五|5)\s*年/], ['3y', /(三|3)\s*年/], ['1y', /(一|1)\s*年|去年到現在/], ['6m', /半年|(六|6)\s*個月/], ['3m', /(三|3)\s*個月|一季/], ['1m', /(一|1)\s*個月|這個月/]];
+const PERIOD_NAME = { ytd: '今年以來', max: '上市以來', '5y': '近五年', '3y': '近三年', '1y': '近一年', '6m': '近六個月', '3m': '近三個月', '1m': '近一個月' };
 function extract(q) {
   let s = q;
   for (const [a, k] of ETF_ALIAS) if (ETFS[k]) s = s.split(a).join(` ${k} `);
@@ -229,11 +248,11 @@ function extract(q) {
   cos.sort((a, b) => a.i - b.i);
   const tok = [];
   for (const m of sc.matchAll(ETF_RE())) tok.push({ t: 'etf', v: m[1], i: m.index });
-  const yr = sc.match(/(?<!\d)(20[12]\d)(?!\d)/);
+  const yr = findYear(sc);
   let hour = null; const hm = sc.match(/(?<!\d)(\d{1,2})\s*點/);
   if (hm) { hour = +hm[1]; if (/晚上|下午|傍晚/.test(sc) && hour < 12) hour += 12; }
   const mask = m => '§'.repeat(m.length);
-  const qa = sc.replace(ETF_RE(), mask).replace(/(?<!\d)20[12]\d(?!\d)\s*年?/g, mask).replace(/(?<!\d)\d{1,2}\s*點/g, mask);
+  let qa = sc.replace(ETF_RE(), mask); if (yr) qa = qa.slice(0, yr.i) + '§'.repeat(yr.n) + qa.slice(yr.i + yr.n); qa = qa.replace(/(?<!\d)\d{1,2}\s*點/g, mask);
   for (const m of qa.matchAll(/(\d+(?:\.\d+)?)\s*(萬|千|k|K)?|([一二兩三四五六七八九十百千萬]*[十百千萬][一二兩三四五六七八九十百千萬]*)/g)) {
     const v = m[1] ? parseFloat(m[1]) * (m[2] === '萬' ? 10000 : m[2] ? 1000 : 1) : parseCN(m[3]);
     if (v >= 100) tok.push({ t: 'amt', v: Math.round(v), i: m.index });
@@ -244,7 +263,7 @@ function extract(q) {
     if (t.t === 'etf') { lastEtf = t.v; if (pend != null && pairs[t.v] == null) { pairs[t.v] = pend; pend = null; } }
     else if (lastEtf && pairs[lastEtf] == null) pairs[lastEtf] = t.v; else pend = t.v;
   }
-  return { etfs: [...new Set(tok.filter(t => t.t === 'etf').map(t => t.v))], cos: cos.map(x => x.n), amounts: tok.filter(t => t.t === 'amt').map(t => t.v), pairs, year: yr ? +yr[1] : null, hour };
+  return { etfs: [...new Set(tok.filter(t => t.t === 'etf').map(t => t.v))], cos: cos.map(x => x.n), amounts: tok.filter(t => t.t === 'amt').map(t => t.v), pairs, year: yr ? yr.y : null, hour, unknown: unknownCodes(sc) };
 }
 const DIV_RE = /配息|配了|配多少|配幾|股息|除息|領多少|領了多少/;
 const DIV_ASK_RE = /多少|幾次|幾元|幾塊|哪幾個月|哪些月|什麼時候|何時|幾月|紀錄|歷史|最近|上一次|上次|每次|一年|今年|去年|前年|\d{4}\s*年|列出|查/;
@@ -258,10 +277,11 @@ function divYear(q, E, k) {   // 明確的年份優先；「今年、去年、�
 }
 function districtIn(q) { return /半導體|園區/.test(q) ? 'semi' : /電子|科技區/.test(q) ? 'tech' : /金融(街|區)/.test(q) ? 'fin' : /航運|港/.test(q) ? 'port' : /民生|工業區/.test(q) && DIST.life ? 'life' : null; }
 function planner(q0) {
-  const q = q0.replace(/(\d),(?=\d{3})/g, '$1').trim(), E = extract(q), has = re => re.test(q);
+  const q = halfWidth(q0).replace(/(\d),(?=\d{3})/g, '$1').replace(/\s+/g, ' ').trim(), E = extract(q), has = re => re.test(q);
   const followUp = /^(那|換成|改成|如果是|那如果|換)|呢[？?]?$/.test(q);
   let intent;
-  if (has(/(明天|下週|下周|明年|未來|之後|接下來).{0,8}(漲|跌|走勢|表現)|會(漲|跌)嗎|會不會(漲|跌|賺|賠)|該不該|要不要買|可以買嗎|值得買|推薦|明牌|保證|梭哈|all ?in|借錢|目標價|預測|穩賺|(明年|下次|下一次|未來|之後|接下來|下一?季).{0,8}(配息|股息|會配|配多少)|會配多少|配息會(變多|變少|增加|減少|提高|降低|更多|更少)/i)) intent = 'refuse';
+  if (has(REFUSE_RE) || (has(SPECIFIC_ADVICE_RE) && (E.etfs.length || E.cos.length || has(/這一?(檔|支)|那一?(檔|支)/)))) intent = 'refuse';
+  else if (E.unknown.length && !E.etfs.length) intent = 'unknown';
   else if (!has(/什麼是|是什麼/) && (has(/定期定額|每月|每個月|存股|回放|重播/) || (has(/如果|假設/) && has(/買|存|投入/) && E.amounts.length))) intent = 'replay';
   else if (Object.keys(E.pairs).length && has(/我(有|買|持有|手上|的)|持股|改成|換成|配置/)) intent = 'mine';
   else if (has(/我的城市|我的持股|看穿/)) intent = 'mine';
@@ -269,6 +289,8 @@ function planner(q0) {
   else if (E.etfs.length === 1 && CITY.prev && has(/換股|換了|改道|新增了|新進|剔除|退出|換掉|持股變化|成分股變化|調整了|有什麼變化/)) intent = 'rebalance';
   else if (E.etfs.length >= 2) intent = 'compare';
   else if (isDividendQ(q, E) || (followUp && E.etfs.length === 1 && ctx?.intent === 'dividend' && !Object.keys(E.pairs).length && !has(/報酬|績效|前十大|成分股|持股|換股|定期定額/))) intent = 'dividend';
+  else if (E.etfs.length === 1 && (has(/報酬|績效|漲了多少|跌了多少|漲幅|跌幅|年化/) || PERIODS.some(([, r]) => r.test(q))) && !has(/什麼是|是什麼|意思|為什麼|怎麼算/)) intent = 'ret';
+  else if (E.etfs.length === 1 && has(/是什麼樣|什麼樣的|介紹|簡介|是哪一?種|前十大|成分股|持股|持有|是什麼/) && !has(/什麼是|收益平準金|折價|溢價|內扣|費用|除息|填息/)) intent = 'etf';
   else if (KB_KEYS.test(q)) intent = 'kb';
   else if (E.cos.length && has(/站|轉乘|經過|哪些 ?ETF|哪幾檔|持有/)) intent = 'station';
   else if (E.cos.length) intent = 'company';
@@ -443,6 +465,31 @@ const HANDLERS = {
       },
       src: '資料：前十大成分股權重、ETF 歷史收盤價',
       follow: (h1) => [`每月 5000 買 ${k}，從 2020 到現在會怎樣？`, `${k} 跟 ${k === '00878' ? '0056' : '00878'} 差在哪？`, `${h1.top10[0].name}今天怎麼了？`],
+    };
+  },
+  ret({ E, q }) {   // 某一檔的區間報酬 (近五年、年化…)
+    const k = E.etfs[0], period = (PERIODS.find(([, r]) => r.test(q)) || ['1y'])[0];
+    return {
+      role: [`${k} 導覽員`, '線', ETFS[k].color], tools: [['get_return', { etf: k, period }]],
+      scene: [['focus_lines', { lines: [k] }]],
+      act() { setMine(null); setRings([]); setFocus(new Set([k])); },
+      write([r]) {
+        let h = `${k} ${PERIOD_NAME[r.period] || ''}的價格報酬是 <b class="${cls(r.ret)}">${fmtPct(r.ret)}</b> (${ymText(r.from)} 到 ${ymText(r.to)}，未含息)`;
+        if (r.ann != null && !['1m', '3m', '6m', 'ytd', '1y'].includes(r.period)) h += `，換算年化約 <b class="${cls(r.ann)}">${fmtPct(r.ann)}</b>`;
+        h += '。這是只看價格的報酬，沒有把配息加回去；過去的表現不代表未來。';
+        if (r.period !== period) h += `${k} 的資料沒有那麼長，所以用上市以來的資料。`;
+        return h;
+      },
+      src: '資料：ETF 歷史收盤價 (價格報酬，未含息)',
+      follow: () => [`${k} 最近一年配多少？`, `每月 5000 買 ${k}，從 2020 到現在會怎樣？`, `${k} 前十大是哪些？`],
+      ctx: { etf: k },
+    };
+  },
+  unknown({ E }) {   // 城市沒有收錄的 ETF：說明只支援哪幾檔，不回答它的內容
+    return {
+      role: ROLE.guide, tools: [], scene: [], act() {},
+      write() { return `城市目前只收錄 ${ETF_KEYS.join('、')} 這幾檔 ETF，${E.unknown.join('、')} 不在資料裡，所以我不回答它的內容或數字，以免說錯。可以問我這幾檔的比較、前十大、報酬或配息，ETF 的觀念題也可以問。`; },
+      src: '', follow: () => ['0050 跟 00878 差在哪？', '什麼是收益平準金？', '今天城市怎麼了？'],
     };
   },
   replay({ E }) {
