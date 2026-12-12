@@ -132,6 +132,9 @@ const SND = (() => {
     send() { burst({ freq: 1800, type: 'bandpass', q: 2, dur: 0.06, gain: 0.25 }); },
     shutter() { burst({ freq: 2600, type: 'highpass', dur: 0.03, gain: 0.25 }); burst({ freq: 1800, type: 'bandpass', q: 2, dur: 0.05, gain: 0.2, at: 0.07 }); },   // 手機拍照的快門聲
     snore() { burst({ freq: 170, type: 'lowpass', q: 0.7, dur: 1.1, gain: 0.3 }); burst({ freq: 380, type: 'bandpass', q: 3, dur: 0.9, gain: 0.05, at: 0.12, slide: 0.7 }); },   // 睡公園的打呼
+    jiao(k = 1) { burst({ freq: 900 + Math.random() * 300, type: 'bandpass', q: 4, dur: 0.07, gain: 0.32 * k }); burst({ freq: 1500, type: 'bandpass', q: 6, dur: 0.05, gain: 0.12 * k, at: 0.09 }); },   // 筊杯落地的「喀」(木頭)
+    bell() { for (const [f, g] of [[523, 0.12], [1046, 0.05], [1568, 0.03]]) tone(f, { dur: 2.2, gain: g, type: 'sine', attack: 0.01 }); },   // 廟裡的磬
+    bus() { tone(659, { dur: 0.35, gain: 0.12, type: 'triangle' }); tone(523, { at: 0.32, dur: 0.5, gain: 0.12, type: 'triangle' }); },   // 觀光巴士到站
     ride(on) { tone(on ? 330 : 440, { dur: 0.15, gain: 0.08, type: 'square', to: on ? 440 : 330 }); },
   };
   function syncUi() {

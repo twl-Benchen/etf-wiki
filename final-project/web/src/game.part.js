@@ -177,6 +177,7 @@ function renderQuests() {
         : '騎滑板車沿著商店街一圈，依序穿過 8 個圈圈。42 秒內金牌、55 秒內銀牌。', A === 'race' ? b('stop', '放棄') : b('race', '開始', true)),
     card('photo', '#e5397b', '攝影任務', `${ph} / ${PHOTO_T.length}`,
       PHOTO_T.map(t => `<div>${GS.photo[t.id] ? '✔' : '○'} ${t.title}${!GS.photo[t.id] && t.hint ? `：${t.hint}` : ''}</div>`).join('') + '<div>打開手機的「相機」，讓目標出現在取景器裡再拍。</div>', ''),
+    card('bus', '#1f5fa8', 'ETF 觀光巴士', `${Object.keys(GS.done.bus || {}).length} / ${ETF_KEYS.length} 檔`, `在 ETF 廣場的站牌按 E 搭車，巴士會停在那一檔 ETF 的前十大門口，報出權重與累積的比重。搭過：${Object.keys(GS.done.bus || {}).join('、') || '還沒有'}`, b('bus', '去廣場搭車', true)),
     card('chat', '#2e6b5e', '街頭記者', `${Math.min(5, GS.chats)} / 5`, '和 5 位路人聊天 (靠近按 E)，聽他們聊最近的新聞。', ''),
     card('ask', '#435369', '好奇寶寶', `${Math.min(3, GS.asks)} / 3`, '在手機的 ETF 助理問 3 個問題。', ''),
   ].join('');
@@ -185,6 +186,7 @@ function renderQuests() {
 function questAct(a) {
   if (a === 'stop') { if (GS.race) { GS.race = null; raceRings(); } GS.del = null; GS.active = null; clearMarks(); saveGame(); }
   else if (a === 'hint') detHint();
+  else if (a === 'bus') { const k = ETF_KEYS.find(x => !(GS.done.bus || {})[x]) || ETF_KEYS[0], S = STOPS[k]; teleport(S.x, S.z + 1.3, Math.PI); toggleQuests(false); toast(`<b>ETF 觀光巴士</b>站在 ${k} 的站牌旁邊，${TOUCH ? '點下面的提示' : '按 E'} 就能搭車`, 3600); return; }   // 不是進行中的任務，不會取消別的任務
   else {
     if (GS.active) questAct('stop');
     if (a === 'det') { GS.active = 'det'; saveGame(); toast(`<b>城市偵探</b>${detCur().clue}`, 4200); }
