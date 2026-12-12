@@ -133,12 +133,12 @@ ingest 時跑的 lint 寫在 ingest 紀錄的「檢查」欄；單獨跑的才�
 ### 5.5 Slides
 
 1. Eval 通過後才開始。先提出大綱 (每頁標題、重點、對應的 wiki 頁面)，確認後才製作。
-2. 內容只能來自 Wiki。每頁底部顯示來源，HTML 元素加 `data-source`，路徑一律從 repo 根目錄寫，例如 `wiki/concepts/premium-discount.md`。
+2. 內容只能來自 Wiki。每頁底部顯示來源，HTML 元素加 `data-source`，路徑一律從本資料夾 (repo 裡的 `week10-etf-wiki/`) 寫，例如 `wiki/concepts/premium-discount.md`。
 3. 封面、目錄、章節頁、免責聲明這類結構頁不用標來源，但不能放任何事實。
 4. 需要的內容 Wiki 沒有時，先停下來補 Wiki，不能直接寫進簡報。
 5. 圖表自己用 HTML / CSS / SVG 畫，不用原文截圖。
 6. 檢查：跑 `python3 scripts/check_slides.py` 確認每頁的 data-source 路徑存在；AI 逐頁比對內容和 Wiki 一致；簡報是固定 16:9 (1280×720) 的舞台，依視窗等比縮放；用瀏覽器在 1280×720 截圖並檢查每頁內容沒有超出卡片，再看寬螢幕與手機橫、直向的縮放。能用 HTML 排版的就不用 SVG。最後由人實際打開確認。
-7. GitHub Pages 從 main 分支根目錄部署，簡報網址為 `https://twl-benchen.github.io/etf-wiki/slides/`。
+7. GitHub Pages 從 main 分支根目錄部署，第十週作業放在 `week10-etf-wiki/` 資料夾，簡報網址為 `https://twl-benchen.github.io/etf-wiki/week10-etf-wiki/slides/` (舊網址 `https://twl-benchen.github.io/etf-wiki/slides/` 會自動轉過去)。
 
 ## 6. log.md 紀錄格式
 

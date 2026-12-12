@@ -1,4 +1,4 @@
-# ETF 都會 (final-project/) 每日資料更新：平日收盤後抓證交所、櫃買的收盤行情與 FinMind 的價格、配息、新聞，
+# ETF 都會 (期末專案，repo 根目錄) 每日資料更新：平日收盤後抓證交所、櫃買的收盤行情與 FinMind 的價格、配息、新聞，
 # 重建 city.json 與網頁，後端測試通過才存回 main。GitHub Pages 與 Render 會跟著 main 更新。
 name: 更新資料 (ETF 都會)
 on:
@@ -11,16 +11,13 @@ on:
   workflow_dispatch:           # Actions 頁面可以按「Run workflow」手動更新
   push:
     branches: [main]
-    paths: ["final-project/scripts/fetch_*.py", "final-project/scripts/finmind.py", ".github/workflows/update-data.yml"]
+    paths: ["scripts/fetch_*.py", "scripts/finmind.py", ".github/workflows/update-data.yml"]
 permissions:
   contents: write
   pages: write
 concurrency:
   group: update-data
   cancel-in-progress: false
-defaults:
-  run:
-    working-directory: final-project
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -55,7 +52,7 @@ jobs:
           python web/build.py
       - name: 後端測試 (沒通過就不存回，避免壞資料上線)
         run: python -m pytest -q
-        working-directory: final-project/backend
+        working-directory: backend
       - name: 存回 repo
         id: save
         run: |
@@ -64,7 +61,7 @@ jobs:
           git add data web/index.html web/table.html web/study.html web/data
           if git diff --cached --quiet; then echo "沒有新資料，不用 commit"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           DAY=$(python -c "import json;print(json.load(open('data/daily.json'))['date'])")
-          git commit -m "final-project | 資料自動更新 (行情 ${DAY})"
+          git commit -m "ETF都會 | 資料自動更新 (行情 ${DAY})"
           git pull --rebase --autostash
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

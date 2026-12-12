@@ -13,3 +13,5 @@ data/_fetch_*_log.json
 dist/
 scripts/assets/node_modules
 .cache_llm/
+.DS_Store
+Thumbs.db

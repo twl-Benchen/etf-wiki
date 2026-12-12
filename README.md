@@ -8,11 +8,11 @@ TAICA「生成式AI：文字與圖像生成的原理與實務」期末專案。
 
 | 入口 | 網址 |
 |---|---|
-| 城市 (主要介面) | https://twl-benchen.github.io/etf-wiki/final-project/web/ |
-| 表格介面 (實驗二對照組) | https://twl-benchen.github.io/etf-wiki/final-project/web/table.html |
-| 實驗二測試頁 | https://twl-benchen.github.io/etf-wiki/final-project/web/study.html |
+| 城市 (主要介面) | https://twl-benchen.github.io/etf-wiki/ (會轉到 https://twl-benchen.github.io/etf-wiki/web/) |
+| 表格介面 (實驗二對照組) | https://twl-benchen.github.io/etf-wiki/web/table.html |
+| 實驗二測試頁 | https://twl-benchen.github.io/etf-wiki/web/study.html |
 | 後端 API (Render) | https://etf-metropolis.onrender.com/api/health |
-| 知識庫來源：ETF 入門 LLM Wiki | https://github.com/twl-Benchen/etf-wiki (教學簡報：https://twl-benchen.github.io/etf-wiki/slides/) |
+| 知識庫來源：ETF 入門 LLM Wiki (第十週作業) | 本 repo 的 [`week10-etf-wiki/`](week10-etf-wiki/) 資料夾 (教學簡報：https://twl-benchen.github.io/etf-wiki/week10-etf-wiki/slides/) |
 
 > 後端使用 Render 免費方案，閒置後會休眠，第一次打開城市時會顯示「後端喚醒中」，約 30 秒後連上。等不到時城市會自動改用瀏覽器內的離線版，一樣可以問答。
 
@@ -204,11 +204,11 @@ flowchart LR
 | 前十大持股 | 整理自公開資訊 (2026-11-20) | 只有前十大，輸出一律標示「前十大」 |
 | 市值排行 | 上市公司市值前 100 大 | 決定城市收錄哪些公司與店面大小 |
 | 新聞標題 | FinMind 台股新聞 | 只存標題、來源與連結，過濾論壇文章與帶預測或買賣字眼的標題 |
-| 知識庫 | [ETF 入門 LLM Wiki](https://github.com/twl-Benchen/etf-wiki) 匯入 21 篇，另外自編 16 篇 | 自編文件標示核對狀態 |
+| 知識庫 | [ETF 入門 LLM Wiki](week10-etf-wiki/) (本 repo 的 `week10-etf-wiki/`) 匯入 21 篇，另外自編 16 篇 | 自編文件標示核對狀態 |
 
 - 目前資料日期：價格與當日行情到 2026-11-27。畫面與回答都會標示資料日期。
 - 一鍵更新：`python scripts/update_all.py` (行情、價格、配息、新聞、前端資料、網頁、後端測試)。
-- `.github/workflows/update-data.yml` 會在平日收盤後自動更新 (搬到獨立 repo 後生效)。
+- `.github/workflows/update-data.yml` 會在平日收盤後自動更新。
 
 ## 7. 實驗與結果
 
@@ -270,7 +270,7 @@ flowchart LR
 ### 後端
 
 ```bash
-cd final-project
+# 在 repo 根目錄
 pip install -r requirements-dev.txt
 cd backend
 python -m pytest -q                  # 測試
@@ -306,7 +306,7 @@ python web/build.py                  # 由 web/src/ 組出 index.html、table.ht
 ## 10. 專案結構
 
 ```
-final-project/
+etf-wiki/ (repo 根目錄)
 ├── backend/
 │   ├── etfcity/            Agent 核心
 │   │   ├── agent.py        主流程：Planner → 驗證 → 工具 → Writer → 檢查 → 畫面動作
@@ -335,12 +335,15 @@ final-project/
 ├── docs/                   部署與 demo 說明、README 截圖 (images/，用 web/tests/readme_shots.py 重新產生)
 ├── Dockerfile              後端容器
 ├── PROGRESS.md             詳細的開發紀錄
-└── CLAUDE.md               給 AI 協作者的規則
+├── CLAUDE.md               給 AI 協作者的規則
+├── index.html              GitHub Pages 首頁，轉到 web/
+├── 404.html                把搬家前的舊網址 (final-project/web/、slides/) 轉到新位置
+└── week10-etf-wiki/        第十週作業 ETF 入門 LLM Wiki (知識庫來源與教學簡報)
 ```
 
 ## 11. 開發過程
 
-1. **先建知識庫**：第十週作業用 Karpathy 的 LLM Wiki 架構做了「ETF 入門」Wiki (人選資料、AI 整理、人確認)，經過 dev 與 holdout 考題驗證，再產生教學簡報。期末的觀念題直接從這份 Wiki 匯入 (`scripts/import_wiki.py`)。
+1. **先建知識庫**：第十週作業用 Karpathy 的 LLM Wiki 架構做了「ETF 入門」Wiki (人選資料、AI 整理、人確認)，經過 dev 與 holdout 考題驗證，再產生教學簡報。期末的觀念題直接從這份 Wiki 匯入 (`python scripts/import_wiki.py week10-etf-wiki`)，Wiki 現在放在本 repo 的 `week10-etf-wiki/`。
 2. **核心先行**：先做可以離線跑的 Agent (規則版 Planner、模板 Writer、數字填入與檢查、測試)，再接上 Groq 的 LLM，最後才做 3D 呈現。核心功能與呈現層分開，所以同一個 Agent 可以接 Gradio、表格介面和 3D 城市。
 3. **實驗驅動修正**：實際接上 Groq 後，修正推理模型 token 不夠而回答空白、全形括號、OpenCC 錯字等問題；實驗一找到的 checker 漏洞也已修正。
 4. **使用者試走回饋**：城市經過六輪試走回饋 (車子轉角跳位置、店面和產業對不上、平常有雜音、手機版的手機太大…)，每輪都有量測 (draw call、闖紅燈次數、峰值音量) 確認改善。

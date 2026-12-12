@@ -1,6 +1,6 @@
 # ETF 都會 (期末專案)
 
-> 這個資料夾暫時放在 etf-wiki repo 裡 (第十週作業評分後再搬出去)。**只改 `final-project/` 裡的檔案**，不要動上層的 wiki、slides、eval、AGENTS.md。知識庫從上層 `wiki/` 匯入 (`python scripts/import_wiki.py ..`)。
+> 期末專案放在 etf-wiki repo 的根目錄 (2026-12-12 以前在 `final-project/`)。`week10-etf-wiki/` 是已完成的第十週作業 (ETF 入門 LLM Wiki，有自己的 AGENTS.md)，**不要改那個資料夾**，除非使用者要求。知識庫從 `week10-etf-wiki/wiki/` 匯入 (`python scripts/import_wiki.py week10-etf-wiki`)。
 
 **開始工作前先讀 `PROGRESS.md`**，裡面有目前進度、下一步和已知問題。每完成一段就更新 `PROGRESS.md` 並 commit。
 
