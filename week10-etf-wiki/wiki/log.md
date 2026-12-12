@@ -266,3 +266,7 @@ type: log
 ## [2026-11-23] slides | 人工確認
 - 檢查結果：使用者用電腦與手機實際打開 https://twl-benchen.github.io/etf-wiki/slides/ 逐頁確認 21 頁，沒有問題。AGENTS.md 5.5 第 6 步「最後由人實際打開確認」完成
 - 問題與修正：eval/answers.json 的 d04 出處原本只寫 s02b，但標準答案裡「股票 0.3%」是 eval 後補的 s06a 才有，更正出處欄位
+
+## [2026-12-12] rule-change | 搬進 week10-etf-wiki/ (不改規則內容)
+- 修改：第十週作業整個移進 repo 的 `week10-etf-wiki/` 資料夾，repo 根目錄改放期末專案 ETF都會。AGENTS.md 5.5 第 2 步的 data-source 路徑改成從本資料夾算起，第 7 步的簡報網址改成 `https://twl-benchen.github.io/etf-wiki/week10-etf-wiki/slides/`；簡報底部的來源連結 (slides/js/deck.js) 與 index.html 的 GitHub 連結補上 `week10-etf-wiki/`
+- 原因：第十週作業已完成，期末專案要當 repo 的主頁；舊的簡報網址由根目錄的 404.html 轉到新網址

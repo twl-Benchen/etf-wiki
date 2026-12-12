@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>找不到頁面</title>
+<script>
+// 2026-12-12 期末專案搬到 repo 根目錄、第十週作業搬進 week10-etf-wiki/，舊網址在這裡轉到新位置。
+(function () {
+  var base = '/etf-wiki/';
+  var path = location.pathname;
+  if (path.indexOf(base) !== 0) return;
+  var rest = path.slice(base.length);
+  var moves = [
+    ['final-project/web/', 'web/'],
+    ['final-project/web', 'web/'],
+    ['final-project/', ''],
+    ['final-project', ''],
+    ['slides/', 'week10-etf-wiki/slides/'],
+    ['slides', 'week10-etf-wiki/slides/'],
+    ['wiki/', 'week10-etf-wiki/wiki/'],
+    ['docs/workflow.md', 'week10-etf-wiki/docs/workflow.md']
+  ];
+  for (var k = 0; k < moves.length; k++) {
+    var from = moves[k][0];
+    if (rest === from || (from.slice(-1) === '/' && rest.indexOf(from) === 0)) {
+      location.replace(base + moves[k][1] + rest.slice(from.length) + location.search + location.hash);
+      return;
+    }
+  }
+})();
+</script>
+</head>
+<body>
+<p>找不到這個頁面。<a href="/etf-wiki/web/">前往 ETF 都會</a>，或看 <a href="/etf-wiki/week10-etf-wiki/slides/">第十週作業 ETF 入門教學簡報</a>。</p>
+</body>
+</html>

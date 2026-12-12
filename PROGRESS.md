@@ -130,7 +130,7 @@
   - D 錯 n06：Writer 把編號寫成 `(ret_6m_0050)`，數字沒有填入，原本的檢查卻放行。已修正 checker (沒有大括號的編號判為不合格，會重寫或退回模板)，這是檢查程式的漏洞；報告裡的 D 結果維持修正前的原始紀錄
   - 這次用的 Groq 額度：兩個模型各約 1000 次請求中的數百次 (免費方案的每日上限)
 
-- [x] 後端部署到 Render (2026-11-28)：`https://etf-metropolis.onrender.com`，Singapore 區、Free 方案，Root Directory `final-project`，環境變數 `GROQ_API_KEY`、`ETFCITY_CORS`；`/api/health` 回傳 `"llm":"groq"`。GitHub 的 Render App 只開放 etf-wiki 這個 repo
+- [x] 後端部署到 Render (2026-11-28)：`https://etf-metropolis.onrender.com`，Singapore 區、Free 方案，Root Directory `final-project` (2026-12-12 搬到根目錄後要改成留空)，環境變數 `GROQ_API_KEY`、`ETFCITY_CORS`；`/api/health` 回傳 `"llm":"groq"`。GitHub 的 Render App 只開放 etf-wiki 這個 repo
   - 城市預設連這個後端；休眠時顯示「後端喚醒中」並重試最多 90 秒，期間的問題會等它醒來 (見 docs/deploy.md 第 4 節)
   - `web/tests/run.py` 改成預設加 `?api=` 用離線版 (要測連線模式設環境變數 `API=網址`)；喚醒流程用模擬的延遲回應測過 (25 秒後醒來：問題等到後再由後端回答；一直沒醒：90 秒後改用離線版)
   - 另一個工作階段同時做了同樣的事，前端採用它的版本 (重試與等待較完整)；這邊另外加上：`build_site_data.py` 的 `api_default` (可用環境變數 `ETFCITY_API_DEFAULT` 改)、Dockerfile 讀 `PORT`、Writer prompt 不說「表現較佳」、配息工具註解不再寫「未含息」(LLM 會誤用成「未含息的現金」)
@@ -305,6 +305,13 @@
 - [x] 歡迎訊息、知識庫 `city-guide` 加上觀光巴士、福德宮與新街景的說明 (`city.json` 只有 kb 這一項變動)
 - [x] 測試 `web/tests/extras.py` (福德宮擲筊到出籤、巴士 8 站依序停靠且累積權重等於前十大合計、下車與移除、飛機路線)；`interact.py`、`game.py`、`bench.py`、`phone.py`、`tour.py`、`run.py qa q1.json`、後端 51 個都通過
   - `park.py` 的「大盤沒跌 5% 時按 E 不會睡」在 12-11 的真實行情 (大盤 -5.31%) 下前提不成立，是測試依賴當天資料，不是這次改動造成的
+
+### 已完成 (2026-12-12 repo 結構互換)
+- [x] 期末專案從 `final-project/` 移到 repo 根目錄，第十週作業 (wiki、raw、eval、slides、AGENTS.md 等) 移進 `week10-etf-wiki/` (用 git mv，保留歷史)
+  - `.github/workflows/update-data.yml` 拿掉 `working-directory: final-project`，路徑與測試目錄改成根目錄
+  - 根目錄 `index.html` 轉到 `web/`；`404.html` 把舊網址 (`/etf-wiki/final-project/web/...`、`/etf-wiki/slides/...`) 轉到新位置
+  - 重新匯入知識庫改成 `python scripts/import_wiki.py week10-etf-wiki`
+  - **需要使用者**：Render 的 Root Directory 要從 `final-project` 改成留空，否則下一次自動部署會失敗 (見 docs/deploy.md 第 3 節)
 
 ## 待辦清單 (依序)
 1. ~~申請 Groq 金鑰，跑 `scripts/check_groq.py`，依結果調整 prompt~~ (2026-11-26 完成)

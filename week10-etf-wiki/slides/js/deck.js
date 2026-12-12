@@ -7,7 +7,7 @@
   window.addEventListener('resize', fit);
   fit();
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var repo = 'https://github.com/twl-Benchen/etf-wiki/blob/main/';
+  var repo = 'https://github.com/twl-Benchen/etf-wiki/blob/main/week10-etf-wiki/';
   var paths = document.getElementById('paths');
   var counter = document.getElementById('counter');
   var prev = document.getElementById('prev');
