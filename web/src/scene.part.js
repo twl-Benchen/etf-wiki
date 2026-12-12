@@ -151,9 +151,9 @@ const TX = {};
   for (let y = 0; y < 64; y += 6) { g.fillStyle = '#8d9193'; g.fillRect(0, y, 64, 2); g.fillStyle = '#c3c6c7'; g.fillRect(0, y + 2, 64, 1); }
   TX.shutter = canvasTex(c, { rep: true });
 }
-/* 店面：6 種一樓的樣子畫在同一張貼圖 (由上而下：玻璃商店、木框咖啡早餐店、便利商店貨架、鐵捲門拉一半、傳統木門貼春聯、黑框精品店)，
+/* 店面：一樓的樣子畫在同一張貼圖 (前 6 種是一般小店：玻璃商店、木框咖啡早餐店、便利商店貨架、鐵捲門拉一半、傳統木門貼春聯、黑框精品店；後面是各產業公司的店內)，
    每一列 = 一個開間 (4 公尺寬、3.6 公尺高)；店面和遠處的替身都用列號取同一種 */
-const SHOP_KINDS = ['glass', 'cafe', 'mart', 'half', 'wood', 'boutique', 'lobby', 'lab', 'tech', 'phone', 'bank', 'travel', 'auto', 'pharmacy', 'industrial'], SHOP_N = SHOP_KINDS.length;
+const SHOP_KINDS = ['glass', 'cafe', 'mart', 'half', 'wood', 'boutique', 'lobby', 'lab', 'tech', 'phone', 'bank', 'travel', 'auto', 'pharmacy', 'industrial', 'pcb', 'server', 'display', 'airline', 'food', 'machine', 'logistics'], SHOP_N = SHOP_KINDS.length;
 {
   const W = 256, Hh = 128, c = mkCanvas(W, Hh * SHOP_N), g = c.getContext('2d'), e = mkCanvas(W, Hh * SHOP_N), ge = e.getContext('2d');
   ge.fillStyle = '#000'; ge.fillRect(0, 0, W, Hh * SHOP_N);
@@ -240,6 +240,47 @@ const SHOP_KINDS = ['glass', 'cafe', 'mart', 'half', 'wood', 'boutique', 'lobby'
       for (let i = 0; i < 6; i++) { g.fillStyle = '#a7b0b8'; g.beginPath(); g.arc(112 + (i % 3) * 14, y0 + 112 - Math.floor(i / 3) * 12, 6, 0, 7); g.fill(); g.fillStyle = '#4b5258'; g.beginPath(); g.arc(112 + (i % 3) * 14, y0 + 112 - Math.floor(i / 3) * 12, 3, 0, 7); g.fill(); }   // 管材
       g.fillStyle = '#9a6a3c'; g.beginPath(); g.arc(206, y0 + 98, 22, 0, 7); g.fill(); g.fillStyle = '#2b2b2e'; g.beginPath(); g.arc(206, y0 + 98, 14, 0, 7); g.fill(); g.fillStyle = '#9a6a3c'; g.beginPath(); g.arc(206, y0 + 98, 5, 0, 7); g.fill();   // 電纜盤
       g.fillStyle = '#2b3036'; g.fillRect(126, y0 + 16, 3, 106); lit(8, y0 + 16, 240, 106, '#fff4dc');
+    } else if (k === 'pcb') {   // 電子零組件：綠色電路板牆、金色線路、零件盒貨架
+      g.fillStyle = '#1d2a24'; g.fillRect(0, y0, W, H); g.fillStyle = '#1f6b45'; g.fillRect(8, y0 + 16, 240, 66);
+      g.strokeStyle = '#d9b44a'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { const y = y0 + 22 + i * 6.5, x = 14 + (i * 37) % 60; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 70, y); g.lineTo(x + 82, y + 8); g.lineTo(x + 170, y + 8); g.stroke(); g.fillStyle = '#d9b44a'; g.beginPath(); g.arc(x + 170, y + 8, 2.5, 0, 7); g.fill(); }
+      for (const [x, y] of [[40, 30], [150, 44], [200, 24]]) { g.fillStyle = '#16181b'; g.fillRect(x, y0 + y, 26, 22); g.fillStyle = '#c9ced3'; for (let k2 = 0; k2 < 5; k2++) { g.fillRect(x + 2 + k2 * 5, y0 + y - 3, 2, 3); g.fillRect(x + 2 + k2 * 5, y0 + y + 22, 2, 3); } }   // 晶片
+      g.fillStyle = '#d6dadd'; g.fillRect(8, y0 + 82, 240, 40); const bc = ['#e8452c', '#3a8fd8', '#f2b632', '#5fd08a', '#ffffff'];
+      for (let r0 = 0; r0 < 2; r0++) for (let c0 = 0; c0 < 12; c0++) { g.fillStyle = bc[(r0 * 5 + c0) % 5]; g.fillRect(12 + c0 * 19.6, y0 + 86 + r0 * 17, 16, 13); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(12 + c0 * 19.6, y0 + 96 + r0 * 17, 16, 3); }   // 零件盒
+      lit(8, y0 + 16, 240, 106, '#f0fff4');
+    } else if (k === 'server') {   // 電腦及週邊：伺服器機櫃、藍綠指示燈、冷通道
+      g.fillStyle = '#12161b'; g.fillRect(0, y0, W, H); const fl = g.createLinearGradient(0, y0 + 90, 0, y0 + 124); fl.addColorStop(0, '#2a3a4a'); fl.addColorStop(1, '#5c87a8'); g.fillStyle = fl; g.fillRect(6, y0 + 96, 244, 26);
+      for (let i = 0; i < 5; i++) { const x = 10 + i * 48; g.fillStyle = '#1c2128'; g.fillRect(x, y0 + 16, 42, 82); g.fillStyle = '#2b323b'; for (let y = 22; y < 94; y += 7) g.fillRect(x + 3, y0 + y, 36, 5);
+        for (let y = 23; y < 94; y += 7) { g.fillStyle = (i + y) % 3 ? '#39d98a' : '#4fb3ff'; g.fillRect(x + 31, y0 + y + 1, 3, 2); ge.fillStyle = g.fillStyle; ge.fillRect(x + 31, y0 + y + 1, 3, 2); } }
+      ge.fillStyle = '#16304a'; ge.fillRect(6, y0 + 96, 244, 26);
+    } else if (k === 'display') {   // 光電：一整面拼接螢幕、展示的鏡頭
+      g.fillStyle = '#0e1013'; g.fillRect(0, y0, W, H);
+      for (let r0 = 0; r0 < 3; r0++) for (let c0 = 0; c0 < 6; c0++) { const x = 10 + c0 * 40, y = y0 + 16 + r0 * 28, gr = g.createLinearGradient(x, y, x + 38, y + 26); const t = (c0 + r0 * 2) / 10; gr.addColorStop(0, `hsl(${200 + t * 120},80%,55%)`); gr.addColorStop(1, `hsl(${260 + t * 120},80%,45%)`); g.fillStyle = gr; g.fillRect(x, y, 38, 26); ge.fillStyle = `hsl(${230 + t * 120},70%,38%)`; ge.fillRect(x, y, 38, 26); }
+      g.fillStyle = '#cfd4d8'; g.fillRect(8, y0 + 104, 240, 18); for (const x of [60, 128, 196]) { g.fillStyle = '#1b1d20'; g.beginPath(); g.arc(x, y0 + 100, 9, 0, 7); g.fill(); g.fillStyle = '#5a7bd6'; g.beginPath(); g.arc(x, y0 + 100, 4, 0, 7); g.fill(); }   // 鏡頭
+    } else if (k === 'airline') {   // 航空：報到櫃台、航班看板、行李
+      g.fillStyle = '#20262c'; g.fillRect(0, y0, W, H); g.fillStyle = '#eef1f3'; g.fillRect(8, y0 + 16, 240, 106);
+      g.fillStyle = '#15181c'; g.fillRect(30, y0 + 22, 196, 40); g.fillStyle = '#ffb43a'; g.font = '700 8px monospace'; for (let i = 0; i < 4; i++) { g.fillRect(36, y0 + 28 + i * 8, 60, 4); g.fillRect(104, y0 + 28 + i * 8, 30, 4); g.fillRect(142, y0 + 28 + i * 8, 22, 4); g.fillStyle = i % 2 ? '#7dff9a' : '#ffb43a'; g.fillRect(172, y0 + 28 + i * 8, 46, 4); g.fillStyle = '#ffb43a'; }   // 航班看板
+      ge.fillStyle = '#c88a2a'; ge.fillRect(30, y0 + 22, 196, 40);
+      g.fillStyle = '#5d7184'; g.fillRect(16, y0 + 90, 224, 32); g.fillStyle = '#d7dee4'; g.fillRect(16, y0 + 88, 224, 4); for (const x of [56, 128, 200]) { g.fillStyle = '#2b2f35'; g.fillRect(x - 12, y0 + 72, 24, 16); }   // 櫃台與電腦
+      for (const [x, cl] of [[30, '#c0392b'], [228, '#2c6fb7']]) { g.fillStyle = cl; g.fillRect(x - 9, y0 + 100, 18, 22); g.fillStyle = '#2b2f35'; g.fillRect(x - 3, y0 + 94, 6, 6); }   // 行李箱
+      lit(8, y0 + 16, 240, 106, '#f4f8ff');
+    } else if (k === 'food') {   // 食品：麵包與飲料貨架、暖色燈、菜單
+      g.fillStyle = '#4a2e1c'; g.fillRect(0, y0, W, H); const gr = g.createLinearGradient(0, y0, 0, y0 + H); gr.addColorStop(0, '#fbe3b8'); gr.addColorStop(1, '#e0a868'); g.fillStyle = gr; g.fillRect(8, y0 + 16, 240, 106);
+      for (const y of [36, 62, 88]) { g.fillStyle = '#8a5a33'; g.fillRect(14, y0 + y + 14, 152, 4); for (let x = 18; x < 160; x += 15) { g.fillStyle = ['#c98a3e', '#a8652a', '#e0b060', '#7a4a22'][(x + y) % 4]; g.beginPath(); g.ellipse(x + 6, y0 + y + 9, 6.5, 5, 0, 0, 7); g.fill(); } }   // 麵包
+      g.fillStyle = '#e8f1f4'; g.fillRect(176, y0 + 22, 64, 96); for (let y = 30; y < 112; y += 16) for (let x = 180; x < 236; x += 8) { g.fillStyle = ['#e74c3c', '#2ecc71', '#f1c40f', '#3498db', '#ffffff'][(x / 8 + y) % 5 | 0]; g.fillRect(x, y0 + y, 6, 13); }   // 飲料冰箱
+      g.fillStyle = '#2f3a33'; g.fillRect(20, y0 + 18, 70, 16); g.fillStyle = '#f2efe3'; g.fillRect(26, y0 + 24, 40, 3);
+      lit(8, y0 + 16, 240, 106, '#ffcf8a');
+    } else if (k === 'machine') {   // 電機機械：橘色機械手臂、牆上的齒輪、設備
+      g.fillStyle = '#272b30'; g.fillRect(0, y0, W, H); g.fillStyle = '#d9dcdf'; g.fillRect(8, y0 + 16, 240, 106); g.fillStyle = '#b8bdc2'; g.fillRect(8, y0 + 104, 240, 18);
+      const gear = (x, y, r, col) => { g.fillStyle = col; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.save(); g.translate(x, y); g.rotate(a); g.fillRect(-3, -r - 4, 6, 8); g.restore(); } g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#d9dcdf'; g.beginPath(); g.arc(x, y, r * 0.35, 0, 7); g.fill(); };
+      gear(36, y0 + 44, 16, '#8a9299'); gear(66, y0 + 58, 11, '#6c747b');
+      g.strokeStyle = '#e8761e'; g.lineCap = 'round'; g.lineWidth = 12; g.beginPath(); g.moveTo(150, y0 + 104); g.lineTo(140, y0 + 66); g.lineTo(190, y0 + 44); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(190, y0 + 44); g.lineTo(206, y0 + 62); g.stroke();   // 機械手臂
+      g.fillStyle = '#3b4148'; g.fillRect(132, y0 + 100, 36, 8); g.beginPath(); g.arc(140, y0 + 66, 6, 0, 7); g.fill(); g.fillStyle = '#5b7387'; g.fillRect(208, y0 + 84, 34, 20);
+      lit(8, y0 + 16, 240, 106, '#f4f6ff');
+    } else if (k === 'logistics') {   // 電子通路：倉儲貨架、紙箱、棧板
+      g.fillStyle = '#2b2f33'; g.fillRect(0, y0, W, H); g.fillStyle = '#e1e3e4'; g.fillRect(8, y0 + 16, 240, 106);
+      for (const x0 of [14, 132]) { g.fillStyle = '#2f6fb2'; g.fillRect(x0, y0 + 20, 4, 102); g.fillRect(x0 + 106, y0 + 20, 4, 102); g.fillStyle = '#f08a24'; for (const y of [48, 80, 112]) g.fillRect(x0, y0 + y, 110, 4);
+        for (const y of [30, 62, 94]) for (let x = x0 + 8; x < x0 + 100; x += 24) { g.fillStyle = (x + y) % 3 ? '#c49a6c' : '#b0865a'; g.fillRect(x, y0 + y, 20, 18); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x + 4, y0 + y + 6, 9, 5); } }
+      lit(8, y0 + 16, 240, 106, '#fff4e0');
     } else {
       g.fillStyle = '#16181b'; g.fillRect(0, y0, W, H); const gr = g.createLinearGradient(0, y0, 0, y0 + H); gr.addColorStop(0, '#e8e2d8'); gr.addColorStop(1, '#b9b1a5'); g.fillStyle = gr; g.fillRect(12, y0 + 18, 232, 104);
       g.fillStyle = 'rgba(255,248,220,.6)'; for (const x of [50, 128, 206]) { g.beginPath(); g.moveTo(x - 6, y0 + 18); g.lineTo(x + 6, y0 + 18); g.lineTo(x + 26, y0 + 122); g.lineTo(x - 26, y0 + 122); g.fill(); }   // 投射燈
@@ -256,9 +297,11 @@ function shopKind(c, h0) {
   if (c.filler) { const n = c.name; return /早餐|飲料|麵|自助|便當|豆花|鹹酥|咖啡/.test(n) ? 'cafe' : /機車|洗衣|五金/.test(n) ? 'half' : /藥局/.test(n) ? 'pharmacy' : /文具|書局|水果/.test(n) ? 'mart' : /眼鏡|鞋|花店/.test(n) ? 'boutique' : 'wood'; }
   // 依產業挑 (2026-12-03：原本只看街，半導體街會抽到服飾精品店)
   if (/超|全家/.test(c.name)) return 'mart';
-  const IND = { 半導體業: ['lobby', 'lab', 'lab'], 電子零組件業: ['tech', 'lobby'], 其他電子業: ['tech', 'lobby'], 光電業: ['tech', 'lab'], 電腦及週邊設備業: ['tech', 'tech', 'lobby'], 通信網路業: ['phone'], 電子通路業: ['tech', 'phone'],
-    金融保險業: ['bank', 'bank', 'lobby'], 航運業: ['travel'], 汽車工業: ['auto'], 紡織纖維: ['boutique'], 貿易百貨: ['boutique'], 食品工業: ['mart'], 生技醫療業: ['pharmacy'],
-    塑膠工業: ['industrial', 'lobby'], 水泥工業: ['industrial'], 鋼鐵工業: ['industrial'], 玻璃陶瓷: ['industrial', 'lobby'], 電機機械: ['industrial', 'lobby', 'tech'], 電器電纜: ['industrial'], 油電燃氣業: ['lobby', 'industrial'] };
+  // 2026-12-12：再細分 (航空和海運分開、電子零組件、電腦、光電、食品、電機、電子通路各有自己的店內樣子)
+  if (c.ind === '航運業') return /航$/.test(c.name) ? 'airline' : 'travel';
+  const IND = { 半導體業: ['lab', 'lobby', 'lab'], 電子零組件業: ['pcb', 'pcb', 'tech'], 其他電子業: ['tech', 'machine', 'lobby'], 光電業: ['display', 'display', 'tech'], 電腦及週邊設備業: ['server', 'tech', 'server'], 通信網路業: ['phone'], 電子通路業: ['logistics'],
+    金融保險業: ['bank', 'bank', 'lobby'], 汽車工業: ['auto'], 紡織纖維: ['boutique'], 貿易百貨: ['mart'], 食品工業: ['food'], 生技醫療業: ['pharmacy'],
+    塑膠工業: ['industrial'], 水泥工業: ['industrial'], 鋼鐵工業: ['industrial'], 玻璃陶瓷: ['industrial'], 電機機械: ['machine', 'machine', 'industrial'], 電器電纜: ['industrial'], 油電燃氣業: ['industrial'] };
   return pick(IND[c.ind] || ['lobby', 'glass'], h0 >>> 4);
 }
 // 騎樓地磚：4 種花樣 + 一列水泥 (側面用)
@@ -718,6 +761,7 @@ function arcadeDetails(c, w, h0, sk, np, pst) {
   };
   const box = (bw, bh, bd) => new THREE.BoxGeometry(bw, bh, bd), cyl = (r0, r1, h, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n);
   const slots = [-w / 2 + 1.1, w / 2 - 1.1];
+  if (!c.filler) return;   // 公司的店門口兩側改放各行業的擺設 (storefront)
   for (const lx of slots) {
     const t = r(); if (t < 0.35) continue;
     if (kind === 'cafe' && t < 0.75) {   // 桌子與塑膠椅
@@ -744,7 +788,7 @@ function buildDetails() {
   for (const list of Object.values(DET.floor)) { const m = new THREE.Mesh(mergeGeometries(list), FLOOR_MAT); m.receiveShadow = true; city.add(m); }
   for (const list of Object.values(DET.poster)) { const m = new THREE.Mesh(mergeGeometries(list), POSTER_MAT); city.add(m); }
   for (const list of Object.values(PROXY)) { const m = new THREE.Mesh(mergeGeometries(list), PROXY_MAT); m.receiveShadow = true; city.add(m); }
-  for (const [kind, mat] of [['cage', CAGE_MAT], ['solid', DET_MAT], ['sign', UPSIGN_MAT]]) for (const list of Object.values(DET[kind])) {
+  for (const [kind, mat] of [['cage', CAGE_MAT], ['solid', DET_MAT], ['sign', UPSIGN_MAT], ['glow', GLOW_MAT], ['glassy', GLASSY_MAT]]) for (const list of Object.values(DET[kind])) {
     if (!list.length) continue;
     const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = false; m.receiveShadow = true; city.add(m); DET[kind + 'M'] = (DET[kind + 'M'] || []).concat(m);   // 細節很小，不畫影子 (省一次影子的繪製)
   }
@@ -793,6 +837,7 @@ function setBody(it, emi, color) {
 }
 const storeOfHit = h => !h ? null : h.object.isInstancedMesh ? (h.object.userData.stores ? h.object.userData.stores[h.instanceId] : null) : h.object.userData.store;
 
+__STOREFRONT_PART__
 /* ---------------- 店 ---------------- */
 const B = {}, BF = [];   // 公司的店 (名稱 → 執行期資料)、一般小店
 const shopkeepers = [];
@@ -810,24 +855,16 @@ function buildStore(c) {
   c.sk = sk;
   const glass = new THREE.MeshLambertMaterial({ map: TX.shop, emissiveMap: TX.shopE, emissive: 0xfff1d0, emissiveIntensity: 0.4 });
   const gp = new THREE.Mesh(shopUV(new THREE.PlaneGeometry(w - 0.12, 3.6), w - 0.12, sk), glass); gp.position.set(0, 1.8, -L.arc); det.add(gp);
-  const bg = c.filler ? pick(SIGN_BG.fill, h0) : pick(SIGN_BG[c.d] || SIGN_BG.life, h0);
-  const ft = fasciaTex(c, bg), fasM = new THREE.MeshLambertMaterial({ map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: 0.2 });
-  const fas = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.5, 0.95), fasM); fas.position.set(0, 4.15, 0.07); det.add(fas);
-  const pick3 = [gp, fas];
-  let vs = null;
-  const hS = Math.min(H - 5.6, 8.5);
-  if (!c.filler && hS >= 2.4) {   // 直式招牌 (垂直於立面，走在街上遠遠就看得到)
-    const vt = vsignTex(c.name, bg, hS), vm = new THREE.MeshLambertMaterial({ map: vt, emissiveMap: vt, emissive: 0xffffff, emissiveIntensity: 0.2 });
-    const geo = new THREE.BoxGeometry(0.22, hS, 1.3), uv = geo.attributes.uv;
-    for (let i = 8; i < 24; i++) uv.setXY(i, 0.03, 0.5);
-    vs = new THREE.Mesh(geo, vm); vs.position.set((w / 2 - 0.6) * (h0 % 2 ? 1 : -1), 4.9 + hS / 2, 0.72); detL.add(vs); pick3.push(vs);
-  }
-  let roof = null;
-  if (!c.filler && (c.tier === 'xl' || c.tier === 'l')) {   // 大店的屋頂招牌
-    const rt = roofSignTex(c, bg), pw = Math.min(w * 0.8, 16), ph = pw * 112 / 512;
-    roof = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshLambertMaterial({ map: rt, emissiveMap: rt, emissive: 0xffffff, emissiveIntensity: 0.3, side: THREE.DoubleSide }));
-    roof.position.set(0, H + 0.7 + ph / 2, -1.6); detL.add(roof); pick3.push(roof);
-    for (const sx of [-pw * 0.35, pw * 0.35]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.9, 0.18), MAT.metal); p.position.set(sx, H + 0.45, -1.7); detL.add(p); }
+  let fas, fasM, vs = null, roof = null, pick3;
+  if (c.filler) {   // 一般小店：原本的招牌
+    const bg = pick(SIGN_BG.fill, h0), ft = fasciaTex(c, bg);
+    fasM = new THREE.MeshLambertMaterial({ map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: 0.2 });
+    fas = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.5, 0.95), fasM); fas.position.set(0, 4.15, 0.07); det.add(fas);
+    pick3 = [gp, fas];
+  } else {   // 公司的店：依產業的門口 (storefront) 和各有變化的招牌 (storeSigns)，見 storefront.part.js
+    c.doorKind = storefront(c, w, h0);   // (c.door 是遊戲用的門口座標，不能覆蓋)
+    ({ fas, fasM, vs, roof } = storeSigns(c, w, H, h0, det, detL));
+    pick3 = [gp, fas, ...(vs ? [vs] : []), ...(roof ? [roof] : [])];
   }
   // 跑馬燈
   let mq = null;
@@ -839,10 +876,11 @@ function buildStore(c) {
   // ETF 櫥窗貼紙
   if (c.etfs && c.etfs.length) {
     const st = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(1.25 * c.etfs.length, w - 0.8), Math.min(1.25 * c.etfs.length, w - 0.8) / c.etfs.length * 0.375), new THREE.MeshBasicMaterial({ map: stickerTex(c), transparent: true, toneMapped: false }));
-    st.position.set(0, 1.45, -L.arc + 0.04); detS.add(st);
+    st.position.set(0, 2.95, -L.arc + 0.04); detS.add(st);   // 門上方的氣窗 (門口的造型都低於 2.66 公尺，雨棚高於 3.2 公尺)
   }
   // 鐵捲門 (大跌時拉下一半) 與彩帶氣球 (大漲時)
-  const shut = new THREE.Mesh(planeUV(w - 0.3, 1.75, (w - 0.3) / 1.2, 1.75 / 1.2), MAT.shutter); shut.position.set(0, 2.72, -L.arc + 0.06); shut.visible = false; detS.add(shut);
+  const shut = new THREE.Mesh(planeUV(w - 0.3, 1.75, (w - 0.3) / 1.2, 1.75 / 1.2), MAT.shutter); shut.position.set(0, 2.72, -L.arc + (c.filler ? 0.06 : 0.02));   // 公司的店：鐵捲門在玻璃門和 ETF 貼紙後面 (拉下來時貼紙還看得到)
+  shut.visible = false; detS.add(shut);
   const fx = new THREE.Group(); fx.visible = false; detS.add(fx);
   groundProxy(c, w, sk);
   if (!c.filler) {
@@ -867,7 +905,8 @@ function buildStore(c) {
   const r = rng(h0);
   if (r() < 0.75) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 3), -L.dep * (0.45 + r() * 0.3)); instPush(INST.tank, x, H + 1.1, z); }
   for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const [x, z] = worldOf(c, (r() - 0.5) * (w - 2), -2 - r() * (L.dep - 4)); instPush(INST.ac, x, H + 0.35, z, c.rotY); }
-  if (!c.filler) { const side = h0 % 2 ? -1 : 1, [x, z] = worldOf(c, side * Math.min(w / 2 - 1.1, 2.4), -L.arc + 0.8); shopkeepers.push({ x, z, ry: c.rotY, h: h0, n: c.name }); }
+  if (!c.filler) { const side = h0 % 2 ? -1 : 1, [x, z] = worldOf(c, side * 0.75, -L.arc + 0.95);   // 店長站在門口旁邊 (兩側放了各行業的擺設)
+    shopkeepers.push({ x, z, ry: c.rotY, h: h0, n: c.name }); }
   groundFloor(c, w, tint);   // 一樓玻璃後面到店的後牆 (每一家都補，從側面或背後看才不會鏤空)
   // 撞牆
   addColl(COLL, [worldOf(c, -w / 2, -L.arc + 0.05), worldOf(c, w / 2, -L.dep)]);
