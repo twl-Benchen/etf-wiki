@@ -1,9 +1,15 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-16",
- "updated": "2026-12-16T18:31:57+00:00",
+ "updated": "2026-12-16T20:13:34+00:00",
  "news": {
   "2330": [
+   {
+    "date": "2026-12-16 14:04",
+    "source": "TradingView",
+    "title": "台積電砸518億美元擴張美日版圖 推升前11月整體對外投資爆增93.84%",
+    "link": "https://tw.tradingview.com/news/cnyes:da2b3e35dacdf:0/"
+   },
    {
     "date": "2026-12-16 11:56",
     "source": "CMoney投資網誌",
@@ -15,12 +21,6 @@
     "source": "永豐金證券",
     "title": "【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00919 群益台灣精選高息、00406A 主動中信台灣收益、0056 元大高股息、2330 台積電 (1216)｜豐雲學堂2026 年 12 月",
     "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/-%E9%9B%B6%E8%82%A1%E6%8E%92%E8%A1%8C%E6%A6%9C--%E7%9B%A4%E4%B8%AD%E9%9B%B6%E8%82%A1%E6%88%90%E4%BA%A4%E9%87%8FTOP-20-0050-%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A350-00919-%E7%BE%A4%E7%9B%8A%E5%8F%B0%E7%81%A3%E7%B2%BE%E9%81%B8%E9%AB%98%E6%81%AF-00406A-%E4%B8%BB%E5%8B%95%E4%B8%AD%E4%BF%A1%E5%8F%B0%E7%81%A3%E6%94%B6%E7%9B%8A-0056-%E5%85%83%E5%A4%A7%E9%AB%98%E8%82%A1%E6%81%AF-2330-%E5%8F%B0%E7%A9%8D%E9%9B%BB--1216--6b2225dda4dfd921e2c3de7d"
-   },
-   {
-    "date": "2026-12-16 10:15",
-    "source": "FTNN 新聞網",
-    "title": "馬年百大熱門股出爐！台積電連霸「登山客」狂增、面板雙虎大躍進 永豐金證券曝3變化",
-    "link": "https://www.ftnn.com.tw/news/605724"
    }
   ],
   "2454": [
@@ -161,6 +161,12 @@
   ],
   "2891": [
    {
+    "date": "2026-12-16 17:37",
+    "source": "鉅亨網",
+    "title": "〈中信金併安泰銀〉隆力兩階段處分估拿回112億元 徐世偉曝三大股東點頭關鍵原因",
+    "link": "https://news.cnyes.com/news/id/6695421"
+   },
+   {
     "date": "2026-12-16 16:17",
     "source": "台視全球資訊網",
     "title": "中信金砸310億取得安泰銀100%股權 首見同股不同價",
@@ -171,12 +177,6 @@
     "source": "鉅亨網",
     "title": "〈中信金併安泰銀〉隆力兩階段處分均價約11.2元 徐世偉曝三大股東點頭關鍵原因",
     "link": "https://news.cnyes.com/news/id/6695421"
-   },
-   {
-    "date": "2026-12-16 14:31",
-    "source": "UDN",
-    "title": "中信金併購安泰銀有望過關嗎？金管會這樣說",
-    "link": "https://udn.com/news/story/7239/9944721"
    }
   ],
   "2408": [
@@ -303,16 +303,16 @@
     "link": "https://news.wearn.com/c2169126.html"
    },
    {
+    "date": "2026-12-16 11:12",
+    "source": "FTNN 新聞網",
+    "title": "IC設計股紅燈連發！ASIC三雄齊漲「創意、世芯飆漲停」攜智原攻頂記憶體股強勢復活、信驊噴漲1060元",
+    "link": "https://www.ftnn.com.tw/news/605704"
+   },
+   {
     "date": "2026-12-16 09:54",
     "source": "LINE TODAY",
     "title": "IC設計、ASIC強勢反攻！世芯、創意等12檔漲停 00947狂飆8.75% | Newtalk",
     "link": "https://today.line.me/tw/v3/article/qo3YJ79"
-   },
-   {
-    "date": "2026-12-16 09:36",
-    "source": "聚財網",
-    "title": "創意從跌停直奔漲停！1張價差120萬 8檔千金股集體亮燈",
-    "link": "https://news.wearn.com/c2168954.html"
    }
   ],
   "2885": [
@@ -470,6 +470,12 @@
    }
   ],
   "2357": [
+   {
+    "date": "2026-12-16 18:15",
+    "source": "BigGo 財經",
+    "title": "華碩 2026-12-16 法說會",
+    "link": "https://finance.biggo.com.tw/quote/2357.TW/earnings-call/TW_2357.TW_2026-12-16"
+   },
    {
     "date": "2026-12-16 15:25",
     "source": "永豐金證券",
@@ -1185,16 +1191,16 @@
     "link": "https://money.udn.com/money/story/5710/9944725?from=edn_next_story"
    },
    {
+    "date": "2026-12-16 14:23",
+    "source": "聚財網",
+    "title": "華城：明後年業績可顯著成長 AIDC占比逐年增加",
+    "link": "https://news.wearn.com/c2168926.html"
+   },
+   {
     "date": "2026-12-16 13:48",
     "source": "vocus.cc",
     "title": "(1519)華城法說會 2026/12、華城財報、華城展望、華城投資亮點｜理柴知道:法說最速報! - 方格子",
     "link": "https://vocus.cc/article/6b22957efd89780001c09908"
-   },
-   {
-    "date": "2026-12-16 12:25",
-    "source": "BigGo 財經",
-    "title": "華城 2026-12-16 法說會",
-    "link": "https://finance.biggo.com.tw/quote/1519.TW/earnings-call/TW_1519.TW_2026-12-16"
    }
   ],
   "5871": [
@@ -1211,6 +1217,12 @@
     "source": "FTNN 新聞網",
     "title": "4500元小確幸登場！「仁寶小金雞」上櫃申購 報酬率超過1成5",
     "link": "https://www.ftnn.com.tw/news/605734"
+   },
+   {
+    "date": "2026-12-16 00:00",
+    "source": "經濟日報",
+    "title": "IBM 衝量子運算 喊相關營收十年內站上300億美元 仁寶、金寶可望率先受惠",
+    "link": "https://money.udn.com/money/story/5612/9940063"
    }
   ],
   "7750": [
