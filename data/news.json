@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-15",
- "updated": "2026-12-16T03:22:15+00:00",
+ "updated": "2026-12-16T05:00:42+00:00",
  "news": {
   "2330": [
    {
@@ -141,6 +141,12 @@
   ],
   "3037": [
    {
+    "date": "2026-12-15 14:29",
+    "source": "台視全球資訊網",
+    "title": "欣興3/2~12/15向達航科技取得機器設備一批，計約13.8億元",
+    "link": "https://www.ttv.com.tw/finance/view/122026151813E4412B90020C492AACC69992EA3C764FF968/587"
+   },
+   {
     "date": "2026-12-15 09:01",
     "source": "鉅亨網",
     "title": "欣興:本公司取得機器設備之相關資料",
@@ -151,12 +157,6 @@
     "source": "FTNN 新聞網",
     "title": "PCB綠草叢生！「這檔」連8跌38.6%拖景碩、欣興挫6% 華通跌停後再殺9%",
     "link": "https://www.ftnn.com.tw/news/605337"
-   },
-   {
-    "date": "2026-12-15 08:07",
-    "source": "FTNN 新聞網",
-    "title": "載板一起崩！欣興一度跌停掉6.78%噴151億元 「這檔」連8跌37.3%也炸151億元",
-    "link": "https://www.ftnn.com.tw/news/605332"
    }
   ],
   "2891": [
@@ -227,16 +227,16 @@
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-4c8bf63a-f8d3-11f1-86d4-e834c7edc156"
    },
    {
+    "date": "2026-12-15 22:01",
+    "source": "CMoney投資網誌",
+    "title": "【即時新聞】廣達注資美國子公司13.69億擴充車廠產能，搶攻全球供應鏈！",
+    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-0afe397a-f8d3-11f1-b9e6-e97e9c06d943"
+   },
+   {
     "date": "2026-12-15 15:32",
     "source": "經濟日報",
     "title": "廣達注資美車電子公司",
     "link": "https://money.udn.com/money/story/5710/9942087"
-   },
-   {
-    "date": "2026-12-15 09:50",
-    "source": "台視全球資訊網",
-    "title": "廣達入資先前設立美國子公司QML及QCMH案，計畫投資4300萬美元",
-    "link": "https://www.ttv.com.tw/finance/view/12202615154589929E2140044AE894121042C7512EB8AE49/587"
    }
   ],
   "2412": [
@@ -685,6 +685,12 @@
   ],
   "6770": [
    {
+    "date": "2026-12-15 11:40",
+    "source": "鉅亨網",
+    "title": "力積電:公告本公司董事會決議通過參與投標事宜",
+    "link": "https://news.cnyes.com/news/id/6695002"
+   },
+   {
     "date": "2026-12-15 07:43",
     "source": "FTNN 新聞網",
     "title": "記憶體持續臉綠！DRAM雙雄再吞連3黑、力積電跌近4% 威剛卻逆風噴逾5%、封測倒一片",
@@ -1015,10 +1021,10 @@
   ],
   "1102": [
    {
-    "date": "2026-12-15 01:48",
-    "source": "中央社 CNA",
+    "date": "2026-12-15 05:16",
+    "source": "鉅亨網",
     "title": "亞泥花蓮廠轉廢為「泥」 獲資誠永續影響力獎「循環經濟獎」",
-    "link": "https://www.cna.com.tw/business/chinese/453003"
+    "link": "https://news.cnyes.com/news/id/6694063"
    }
   ],
   "8996": [
