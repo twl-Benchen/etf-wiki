@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-17",
- "updated": "2026-12-17T14:45:58+00:00",
+ "updated": "2026-12-17T17:11:03+00:00",
  "news": {
   "2330": [
    {
@@ -79,36 +79,24 @@
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-78aa2601-fa08-11f1-bcf5-0cc26a38eca2"
    },
    {
+    "date": "2026-12-17 09:35",
+    "source": "FTNN 新聞網",
+    "title": "玻纖布族群點亮「五燈獎」！南亞飆漲19.5元午後暴力亮燈 股民嗨喊：神龍擺尾",
+    "link": "https://www.ftnn.com.tw/news/606055"
+   },
+   {
     "date": "2026-12-17 08:56",
     "source": "CMoney投資網誌",
     "title": "【即時新聞】南亞受惠玻纖布買氣升溫亮燈漲停收215.5元，單日貢獻大盤逾52點！",
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-b7140695-f9f7-11f1-bb89-dcd6739487cd"
-   },
-   {
-    "date": "2026-12-17 07:42",
-    "source": "富聯網",
-    "title": "永豐台指期貨評論：南亞、欣興亮燈漲停！大盤大漲1,401點",
-    "link": "https://ww2.money-link.com.tw/RealtimeNews/NewsContent.aspx?SN=2459828002&PU=0010"
    }
   ],
   "2881": [
    {
-    "date": "2026-12-16 03:29",
+    "date": "2026-12-17 14:59",
     "source": "CMoney投資網誌",
-    "title": "【即時新聞】富邦金前11月EPS衝8.76元！這「4檔金融股」卻爆量遭提款？",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-e2eecc76-f900-11f1-b4c7-7e43b3520faa"
-   },
-   {
-    "date": "2026-12-16 03:05",
-    "source": "鉅亨網",
-    "title": "富邦金11月營收147.01億元年減71.06% 1—11月達2701.45億元",
-    "link": "https://news.cnyes.com/news/id/6694961"
-   },
-   {
-    "date": "2026-12-16 02:42",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】富邦金前11月狂賺1266億元，股價跌破均線還能逢低卡位？",
-    "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQbV9zZEcxeklkWEptcndXVldFdWpaM25MaTNKbXFpLTR0Qng1OHdRMEpOTi1PM1oyOVBjNU9aMnhzN1F6dXF2aERQcndIcWV4bUtjOUtnS3gweHBTYmFpaVZXWk15dHdZZE10TEVvaGxJLWY1a2E0eW11SUhFdTVoSUxJcG9tVFFtOGU0MVFUaGs?oc=5"
+    "title": "【即時新聞】富邦金獲利創高帶動買盤湧入，外資認錯轉買推升股價上漲逾6%！",
+    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-659e86d5-fa2a-11f1-a159-469c178fd695"
    }
   ],
   "2882": [
@@ -153,13 +141,19 @@
     "link": "https://www.businesstoday.com.tw/article/category/183008/post/202612170019/"
    },
    {
-    "date": "2026-12-17 09:20",
-    "source": "FTNN 新聞網",
-    "title": "PCB供應鏈嗨翻天！「這2檔CCL」飆第2根攜8檔漲停 欣興、景碩、富喬、建榮都亮紅燈",
-    "link": "https://www.ftnn.com.tw/news/606052"
+    "date": "2026-12-17 09:30",
+    "source": "壹蘋新聞網",
+    "title": "臻鼎不畏虧損深耕載板15年！沈慶芳談追趕欣興、退休接班思考",
+    "link": "https://news.nextapple.com/finance/20261217/232AEA4E5C6D0925156EE8D0FEF6207F"
    }
   ],
   "2891": [
+   {
+    "date": "2026-12-17 12:05",
+    "source": "Yahoo新聞",
+    "title": "中信金全現金併購安泰銀｜新聞事件整理與重點摘要",
+    "link": "https://tw.news.yahoo.com/news-story/4b32ef96-799a-4bd9-ac6a-e254c08c5327"
+   },
    {
     "date": "2026-12-17 12:00",
     "source": "FTNN 新聞網",
@@ -171,12 +165,6 @@
     "source": "聚財網",
     "title": "中信金併安泰銀 金管會：員工權益、勞資協商列審查重點",
     "link": "https://news.wearn.com/c2169991.html"
-   },
-   {
-    "date": "2026-12-17 10:00",
-    "source": "壹蘋新聞網",
-    "title": "中信金併安泰銀 金管會要求員工權益不受影響",
-    "link": "https://news.nextapple.com/finance/20261217/F531F2BA86AE6EE652EB0F2FD949DAB6"
    }
   ],
   "2408": [
@@ -865,6 +853,12 @@
   ],
   "1802": [
    {
+    "date": "2026-12-17 09:18",
+    "source": "聚財網",
+    "title": "玻纖布缺貨潮延燒！台玻、富喬、德宏、建榮齊亮燈",
+    "link": "https://news.wearn.com/c2169883.html"
+   },
+   {
     "date": "2026-12-17 07:57",
     "source": "永豐金證券",
     "title": "今日漲停股｜記憶體、玻纖布、載板齊攻，華邦電、南亞、台玻領軍亮燈1217｜豐雲學堂2026 年 12 月",
@@ -875,12 +869,6 @@
     "source": "富聯網",
     "title": "《熱門族群》玻纖布重返主場 台玻、富喬、德宏亮燈漲停",
     "link": "https://ww2.money-link.com.tw/RealTimeNews/NewsContent.aspx?SN=6394352001&PU=0010"
-   },
-   {
-    "date": "2026-12-17 02:01",
-    "source": "富聯網",
-    "title": "《台北股市》盤中焦點股：創見、台玻、中信金、富喬、玉晶光、文曄",
-    "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=6394324001&PU=0031"
    }
   ],
   "6515": [
@@ -959,6 +947,12 @@
   ],
   "2317": [
    {
+    "date": "2026-12-17 12:39",
+    "source": "LIFE 生活網",
+    "title": "鴻佰湖口廠傳輝達晶片遭竊 鴻海：已報警、解僱涉案人員，營運未受影響",
+    "link": "https://life.tw/article/%E9%B4%BB%E4%BD%B0%E6%B9%96%E5%8F%A3%E5%BB%A0%E5%82%B3%E8%BC%9D%E9%81%94%E6%99%B6%E7%89%87%E9%81%AD%E7%AB%8A-%E9%B4%BB%E6%B5%B7-%E5%B7%B2%E5%A0%B1%E8%AD%A6-%E8%A7%A3%E5%83%B1%E6%B6%89%E6%A1%88%E4%BA%BA%E5%93%A1-%E7%87%9F%E9%81%8B%E6%9C%AA-3270402"
+   },
+   {
     "date": "2026-12-17 12:20",
     "source": "CMoney投資網誌",
     "title": "鴻海旗下鴻佰科技爆輝達晶片竊案，初估損失逾2000萬元-財經焦點情報站",
@@ -969,12 +963,6 @@
     "source": "三立新聞",
     "title": "鴻海爆內鬼！鴻佰被狂偷近百片輝達晶片 官方證實震怒：全部解僱",
     "link": "https://inews.setn.com/news/1957445"
-   },
-   {
-    "date": "2026-12-17 09:24",
-    "source": "自由時報",
-    "title": "鴻佰傳近百片輝達晶片遭竊 鴻海震怒說話了",
-    "link": "https://stock.ltn.com.tw/article/5axk2satakhm"
    }
   ],
   "6669": [
@@ -1219,6 +1207,12 @@
   ],
   "3231": [
    {
+    "date": "2026-12-17 14:45",
+    "source": "FTNN 新聞網",
+    "title": "伺服器陰霾已過？自營商今日押寶「這2檔」共1178張 終止連5賣緯創補貨627張",
+    "link": "https://www.ftnn.com.tw/news/606135"
+   },
+   {
     "date": "2026-12-17 12:30",
     "source": "FTNN 新聞網",
     "title": "台股大漲外資喜領錢？緯創、華邦電、面板雙虎全被提款 「這檔」被連賣8天最慘、遭砍1.4萬張",
@@ -1229,12 +1223,6 @@
     "source": "聚財網",
     "title": "NeoCloud 頻傳資金風險 緯創林憲銘：AI 發展腳步過快、未來可望改善",
     "link": "https://news.wearn.com/c2170021.html"
-   },
-   {
-    "date": "2026-12-17 10:30",
-    "source": "壹蘋新聞網",
-    "title": "緯創、台積電相繼落腳德州！美版竹科能成形？林憲銘揭關鍵難題",
-    "link": "https://news.nextapple.com/finance/20261217/0A36676A64C057145B5D9F8A448CA81B"
    }
   ],
   "1326": [
