@@ -1,29 +1,35 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-18",
- "updated": "2026-12-18T14:31:29+00:00",
+ "updated": "2026-12-18T16:43:00+00:00",
  "news": {
   "2330": [
+   {
+    "date": "2026-12-18 15:13",
+    "source": "永豐金證券",
+    "title": "【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00919 群益台灣精選高息、00406A 主動中信台灣收益、0056 元大高股息、2330 台積電 (1216)｜豐雲學堂2026 年 12 月",
+    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/-%E9%9B%B6%E8%82%A1%E6%8E%92%E8%A1%8C%E6%A6%9C--%E7%9B%A4%E4%B8%AD%E9%9B%B6%E8%82%A1%E6%88%90%E4%BA%A4%E9%87%8FTOP-20-0050-%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A350-00919-%E7%BE%A4%E7%9B%8A%E5%8F%B0%E7%81%A3%E7%B2%BE%E9%81%B8%E9%AB%98%E6%81%AF-00406A-%E4%B8%BB%E5%8B%95%E4%B8%AD%E4%BF%A1%E5%8F%B0%E7%81%A3%E6%94%B6%E7%9B%8A-0056-%E5%85%83%E5%A4%A7%E9%AB%98%E8%82%A1%E6%81%AF-2330-%E5%8F%B0%E7%A9%8D%E9%9B%BB--1216--6b2225dda4dfd921e2c3de7d"
+   },
+   {
+    "date": "2026-12-18 14:56",
+    "source": "CMoney投資網誌",
+    "title": "【即時新聞】台積電認可唯一安全矽智財供應商，協助客戶加速量產時程！",
+    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-3c389a38-faf3-11f1-93f4-495656202a79"
+   },
    {
     "date": "2026-12-18 11:56",
     "source": "永豐金證券",
     "title": "三大法人買賣超 – 外資買超(2330)台積電、(2891)中信金，投信買超(6669)緯穎、(1301)台塑，法人合計買超205.02億元",
     "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2330-%E5%8F%B0%E7%A9%8D%E9%9B%BB--2891-%E4%B8%AD%E4%BF%A1%E9%87%91-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-6669-%E7%B7%AF%E7%A9%8E--1301-%E5%8F%B0%E5%A1%91-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%85205-02%E5%84%84%E5%85%83--1218--6b24f404bc36f322608d0f91"
-   },
-   {
-    "date": "2026-12-18 10:05",
-    "source": "永豐金證券",
-    "title": "【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00406A 主動中信台灣收益、0056 元大高股息、00919 群益台灣精選高息、2330 台積電 (1218)｜豐雲學堂2026 年 12 月",
-    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/-%E9%9B%B6%E8%82%A1%E6%8E%92%E8%A1%8C%E6%A6%9C--%E7%9B%A4%E4%B8%AD%E9%9B%B6%E8%82%A1%E6%88%90%E4%BA%A4%E9%87%8FTOP-20-0050-%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A350-00406A-%E4%B8%BB%E5%8B%95%E4%B8%AD%E4%BF%A1%E5%8F%B0%E7%81%A3%E6%94%B6%E7%9B%8A-0056-%E5%85%83%E5%A4%A7%E9%AB%98%E8%82%A1%E6%81%AF-00919-%E7%BE%A4%E7%9B%8A%E5%8F%B0%E7%81%A3%E7%B2%BE%E9%81%B8%E9%AB%98%E6%81%AF-2330-%E5%8F%B0%E7%A9%8D%E9%9B%BB--1218--6b24cbc5a4dfd921e2d6263d"
-   },
-   {
-    "date": "2026-12-18 09:58",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】台積電(2330)17日成交值霸榜全市場，AI晶片需求升溫市場資金挹注！",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-90b3ff64-fac9-11f1-a3dc-3c1503fd757f"
    }
   ],
   "2454": [
+   {
+    "date": "2026-12-18 14:53",
+    "source": "經濟日報",
+    "title": "聯發科、穩懋 四檔放閃",
+    "link": "https://money.udn.com/money/story/5739/9949269"
+   },
    {
     "date": "2026-12-18 09:18",
     "source": "財訊",
@@ -35,12 +41,6 @@
     "source": "永豐金證券",
     "title": "三大法人買賣超 – 外資買超(2454)聯發科、(3661)世芯-KY，投信買超(6669)緯穎、(3443)創意，法人合計買超129.5億元",
     "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2454-%E8%81%AF%E7%99%BC%E7%A7%91--3661-%E4%B8%96%E8%8A%AF-KY-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-6669-%E7%B7%AF%E7%A9%8E--3443-%E5%89%B5%E6%84%8F-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%85129-5%E5%84%84%E5%85%83--1217--6b23a1ba593a892228a068e6"
-   },
-   {
-    "date": "2026-12-18 00:03",
-    "source": "富聯網",
-    "title": "《台北股市》景氣回春 聯發科、創意衝",
-    "link": "https://ww2.money-link.com.tw/RealtimeNews/NewsContent.aspx?SN=6395223001&PU=0010"
    }
   ],
   "2308": [
@@ -73,22 +73,22 @@
   ],
   "1303": [
    {
-    "date": "2026-12-18 09:56",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】台股爆量劇震千點，南亞盤中遇壓下跌18.5元拖累大盤41點",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-470389c8-fac9-11f1-accc-42b71ccc275b"
+    "date": "2026-12-18 14:52",
+    "source": "經濟日報",
+    "title": "南亞 挑逾五個月",
+    "link": "https://money.udn.com/money/story/5739/9949273"
    },
    {
-    "date": "2026-12-18 07:56",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】台股受富時調整生效爆量破兆元，南亞成交金額龐大卻呈現走勢疲軟！",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-99967c55-fab8-11f1-9b98-c13563c8ad42"
-   },
-   {
-    "date": "2026-12-18 07:47",
+    "date": "2026-12-18 13:30",
     "source": "FTNN 新聞網",
-    "title": "載板、玻纖布、CCL全跌！「這檔」下挫3.51%噴306億元 南亞大跌8.58%、聯茂一度跌停",
-    "link": "https://www.ftnn.com.tw/news/606378"
+    "title": "玻纖布淪提款機！三大法人連賣「這檔」2天抱回25.2億元 德宏跌停、南亞掉8%",
+    "link": "https://www.ftnn.com.tw/news/606433"
+   },
+   {
+    "date": "2026-12-18 12:56",
+    "source": "CMoney投資網誌",
+    "title": "【即時新聞】南亞11月營收衝上38133百萬新高！基本面強勁成台股作帳行情關鍵",
+    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-67dee069-fae2-11f1-b648-c5f01d5fd45b"
    }
   ],
   "2881": [
@@ -105,10 +105,10 @@
     "link": "https://www.cna.com.tw/business/chinese/453500"
    },
    {
-    "date": "2026-12-18 09:49",
+    "date": "2026-12-18 09:50",
     "source": "鉅亨網",
     "title": "富邦金:富邦金控代子公司富邦人壽公告關係人捐贈案",
-    "link": "https://news.cnyes.com/news/id/6698490"
+    "link": "https://news.cnyes.com/news/id/6698491"
    }
   ],
   "2882": [
@@ -141,16 +141,16 @@
     "link": "https://www.cryptocity.tw/news/ai-substrates-unimicron-glass-kinsus-aluminum-nitride"
    },
    {
+    "date": "2026-12-18 06:39",
+    "source": "富聯網",
+    "title": "個股：欣興(3037)出售UNIMICRON JAPAN全部股權，預估認列損失5614萬元",
+    "link": "https://ww2.money-link.com.tw/RealtimeNews/NewsContent.aspx?SN=2460283002&PU=0010"
+   },
+   {
     "date": "2026-12-18 06:30",
     "source": "鉅亨網",
     "title": "欣興:本公司代子公司UMTC HOLDINGS LIMITED公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)",
     "link": "https://news.cnyes.com/news/id/6698193"
-   },
-   {
-    "date": "2026-12-18 00:23",
-    "source": "Yahoo股市",
-    "title": "誰在「現買現套」？股王信驊帳面賺最大 欣興賺1.6億 鴻勁群聯慘套牢／庫藏股成績單1",
-    "link": "https://tw.stock.yahoo.com/news/%E8%AA%B0%E5%9C%A8%E3%80%8C%E7%8F%BE%E8%B2%B7%E7%8F%BE%E5%A5%97%E3%80%8D%EF%BC%9F%E8%82%A1%E7%8E%8B%E4%BF%A1%E9%A9%8A%E5%B8%B3%E9%9D%A2%E8%B3%BA%E6%9C%80%E5%A4%A7-%E6%AC%A3%E8%88%88%E8%B3%BA16%E5%84%84-%E9%B4%BB%E5%8B%81%E7%BE%A4%E8%81%AF%E6%85%98%E5%A5%97%E7%89%A2%EF%BC%8F%E5%BA%AB%E8%97%8F%E8%82%A1%E6%88%90%E7%B8%BE%E5%96%AE1-002055715.html"
    }
   ],
   "2891": [
@@ -175,6 +175,12 @@
   ],
   "2408": [
    {
+    "date": "2026-12-18 12:52",
+    "source": "FTNN 新聞網",
+    "title": "記憶體最怕的事情來了！看南亞科3028億「3倍重金」擴產 葉育碩：會不會最後一起套",
+    "link": "https://www.ftnn.com.tw/news/606476"
+   },
+   {
     "date": "2026-12-18 10:02",
     "source": "TVBS",
     "title": "再砸3028億！南亞科明年資本支出增3.34倍創新高",
@@ -185,12 +191,6 @@
     "source": "Yahoo股市",
     "title": "美光營收連7季創高也救不了！「記憶體廠」摜跌停拖南亞科重跌9% 愛普、鈺創都殺5%",
     "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E5%85%89%E7%87%9F%E6%94%B6%E9%80%A37%E5%AD%A3%E5%89%B5%E9%AB%98%E4%B9%9F%E6%95%91%E4%B8%8D%E4%BA%86-%E8%A8%98%E6%86%B6%E9%AB%94%E5%BB%A0-%E6%91%9C%E8%B7%8C%E5%81%9C%E6%8B%96%E5%8D%97%E4%BA%9E%E7%A7%91%E9%87%8D%E8%B7%8C9-%E6%84%9B%E6%99%AE-%E9%88%BA%E5%89%B5%E9%83%BD%E6%AE%BA5-093200517.html"
-   },
-   {
-    "date": "2026-12-18 08:21",
-    "source": "CMoney投資網誌",
-    "title": "南亞科2027年度資本支出上限達3028億元創新高-財經焦點情報站",
-    "link": "https://cmnews.com.tw/article/forumnews-f7079915-fabb-11f1-a68c-3cd3fef98674"
    }
   ],
   "2303": [
@@ -339,30 +339,18 @@
   ],
   "2059": [
    {
-    "date": "2026-12-17 04:57",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】台股狂飆逾1300點帶動高價股走揚，川湖隨族群同步上漲！",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-63c3e49d-f9d6-11f1-a9c4-b2d10a1e64a1"
+    "date": "2026-12-18 13:15",
+    "source": "FTNN 新聞網",
+    "title": "009809成分股添18檔新血！「這2檔集團夯股」、川湖、國巨全入列 長榮、臻鼎成唯二遭刪個股",
+    "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5JUFlYZk5zQUhGWEdfNERjZnpFTFFOU2ZvdEVnRjEtSERjanVYZlhIVFFtREt1MkFnLU84SXRld2ctc2ZNMTZaSm1mSQ?oc=5"
    }
   ],
   "2345": [
    {
-    "date": "2026-12-17 03:44",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】智邦(2345)強彈逾8%帶頭衝，這「4檔網通概念股」買盤全面點火！",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-230f9973-f9cc-11f1-ad91-c08c6902edee"
-   },
-   {
-    "date": "2026-12-17 02:48",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】智邦最新營收年增106%，投信3天狂掃4700張還能追？",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-4612e8f6-f9c4-11f1-8411-490f98d1de88"
-   },
-   {
-    "date": "2026-12-17 01:44",
-    "source": "自由時報",
-    "title": "焦點股》智邦：土洋對作也擋不住 飆漲停",
-    "link": "https://stock.ltn.com.tw/article/zmz8hrafngj8"
+    "date": "2026-12-18 14:53",
+    "source": "經濟日報",
+    "title": "智邦、健策 鎖定短天期",
+    "link": "https://money.udn.com/money/story/5739/9949281"
    }
   ],
   "2884": [
@@ -429,6 +417,12 @@
   ],
   "2344": [
    {
+    "date": "2026-12-18 14:45",
+    "source": "Yahoo股市",
+    "title": "美光財報賺翻也沒用！自營商脫手「這3檔記憶體」共計3146張 脫手華邦電2470張抽回2.6億元",
+    "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E5%85%89%E8%B2%A1%E5%A0%B1%E8%B3%BA%E7%BF%BB%E4%B9%9F%E6%B2%92%E7%94%A8-%E8%87%AA%E7%87%9F%E5%95%86%E8%84%AB%E6%89%8B-%E9%80%993%E6%AA%94%E8%A8%98%E6%86%B6%E9%AB%94-%E5%85%B1%E8%A8%883146%E5%BC%B5-%E8%84%AB%E6%89%8B%E8%8F%AF%E9%82%A6%E9%9B%BB2470%E5%BC%B5%E6%8A%BD%E5%9B%9E2-144500078.html"
+   },
+   {
     "date": "2026-12-18 09:51",
     "source": "TradingView",
     "title": "盤中速報 - 華邦電(2344)股價殺至跌停，跌停價101.5元，成交117,243張",
@@ -439,12 +433,6 @@
     "source": "富聯網",
     "title": "《證交所》今日單一證券鉅額成交股票：鴻海、台積電、華邦電(2-1)",
     "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=6396051001&PU=1002"
-   },
-   {
-    "date": "2026-12-18 07:22",
-    "source": "天天上新聞",
-    "title": "華邦電股價最新進展 連2日漲停後翻黑跌停 收101.5元跌9.78%",
-    "link": "https://mknews.com.tw/2026/12/1035507/"
    }
   ],
   "2890": [
@@ -567,7 +555,7 @@
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-0aa98c7a-fada-11f1-8334-72168b5042e2"
    },
    {
-    "date": "2026-12-18 08:52",
+    "date": "2026-12-18 09:00",
     "source": "LINE TODAY",
     "title": "台股暴漲1141點後消風、收盤小漲170.15點台塑尾盤外資大賣13萬張、投信硬接12萬張| 信傳媒",
     "link": "https://today.line.me/tw/v3/article/wJXgoGw"
@@ -657,16 +645,10 @@
   ],
   "2002": [
    {
-    "date": "2026-12-15 09:06",
-    "source": "聚財網",
-    "title": "中鋼利多 財政部對陸韓電磁鋼品課反傾銷稅定案 最高59.35%、為期五年",
-    "link": "https://news.wearn.com/c2168004.html"
-   },
-   {
-    "date": "2026-12-15 01:12",
-    "source": "LINE TODAY",
-    "title": "中鋼11月營收創2年7個月新高 股價一個月跌5%",
-    "link": "https://today.line.me/tw/v3/article/NvM9zNk"
+    "date": "2026-12-18 12:57",
+    "source": "CMoney投資網誌",
+    "title": "【即時新聞】中鋼受惠首季盤價調漲至多500元，股價爆量收紅上漲逾2%！",
+    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-97097f5f-fae2-11f1-a877-3d538197308b"
    }
   ],
   "2207": [
@@ -995,7 +977,7 @@
     "link": "https://www.ftnn.com.tw/news/606439"
    },
    {
-    "date": "2026-12-18 11:03",
+    "date": "2026-12-18 11:05",
     "source": "台視全球資訊網",
     "title": "FinTech Taipei登場 華南金攜4家子公司秀AI創新亮點",
     "link": "https://www.ttv.com.tw/finance/view/122026181717F8BC55FA7F6D4C6282DFF39BB3C0A05D4450/587"
@@ -1031,6 +1013,12 @@
   ],
   "2395": [
    {
+    "date": "2026-12-18 12:59",
+    "source": "CMoney投資網誌",
+    "title": "【即時新聞】研華受惠AI商機發酵，11月營收創新高帶動股價飆漲停776元！",
+    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-e1ebb3ef-fae2-11f1-b597-3bdf9553e9f8"
+   },
+   {
     "date": "2026-12-18 07:06",
     "source": "永豐金證券",
     "title": "今日漲停股｜機器人、工業電腦族群齊噴，盟立、研華、所羅門領軍亮燈1218｜豐雲學堂2026 年 12 月",
@@ -1041,12 +1029,6 @@
     "source": "富聯網",
     "title": "研華(2395)",
     "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=76257900&PU=0014"
-   },
-   {
-    "date": "2026-12-18 02:49",
-    "source": "CMoney投資網誌",
-    "title": "【10:48 即時新聞】研華(2395)大漲近一成，工業電腦與AI題材續成盤中焦點",
-    "link": "https://cmnews.com.tw/article/cmoneyairesearcher-94dc471d-fa8d-11f1-bca7-6b037aea6572"
    }
   ],
   "2603": [
@@ -1085,16 +1067,16 @@
     "link": "https://www.ftnn.com.tw/news/606410"
    },
    {
-    "date": "2026-12-18 09:10",
-    "source": "優分析 UAnalyze",
-    "title": "資金流向／PCB族群今重挫 外資賣超聯茂逾萬張、投信反手買超5357張",
-    "link": "https://uanalyze.com.tw/articles/6576464243"
+    "date": "2026-12-18 09:51",
+    "source": "TradingView",
+    "title": "盤中速報 - 聯茂(6213)股價殺至跌停，跌停價465.5元，成交28,979張",
+    "link": "https://tw.tradingview.com/news/cnyes:26189d176acdf:0/"
    },
    {
-    "date": "2026-12-18 07:47",
-    "source": "FTNN 新聞網",
-    "title": "載板、玻纖布、CCL全跌！「這檔」下挫3.51%噴306億元 南亞大跌8.58%、聯茂一度跌停",
-    "link": "https://www.ftnn.com.tw/news/606378"
+    "date": "2026-12-18 09:14",
+    "source": "LINE TODAY",
+    "title": "資金流向／PCB族群今重挫 外資賣超聯茂逾萬張、投信反手買超5357張",
+    "link": "https://today.line.me/tw/v3/article/5yOzDLM"
    }
   ],
   "2609": [
@@ -1201,7 +1183,7 @@
     "link": "https://www.ttv.com.tw/finance/view/1220261818146D4B77707F8249E8926EC53D2EBA556EBF21/587"
    },
    {
-    "date": "2026-12-18 12:17",
+    "date": "2026-12-18 12:20",
     "source": "台視全球資訊網",
     "title": "緯創：WisLab EMS擬進行建築物改良，計1.67億美元",
     "link": "https://www.ttv.com.tw/finance/view/12202618181425292BF638AC46FC969E3BD4FD2BC357DB9F/587"
