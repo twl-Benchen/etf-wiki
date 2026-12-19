@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-18",
- "updated": "2026-12-18T18:35:50+00:00",
+ "updated": "2026-12-19T05:39:25+00:00",
  "news": {
   "2330": [
    {
@@ -175,6 +175,12 @@
   ],
   "2408": [
    {
+    "date": "2026-12-18 19:20",
+    "source": "LINE TODAY",
+    "title": "南亞科大擴產 三優勢添底氣 | 經濟日報",
+    "link": "https://today.line.me/tw/v3/article/x26leo8"
+   },
+   {
     "date": "2026-12-18 12:52",
     "source": "FTNN 新聞網",
     "title": "記憶體最怕的事情來了！看南亞科3028億「3倍重金」擴產 葉育碩：會不會最後一起套",
@@ -185,12 +191,6 @@
     "source": "TVBS",
     "title": "再砸3028億！南亞科明年資本支出增3.34倍創新高",
     "link": "https://tech.tvbs.com.tw/money/4067334"
-   },
-   {
-    "date": "2026-12-18 09:32",
-    "source": "Yahoo股市",
-    "title": "美光營收連7季創高也救不了！「記憶體廠」摜跌停拖南亞科重跌9% 愛普、鈺創都殺5%",
-    "link": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E5%85%89%E7%87%9F%E6%94%B6%E9%80%A37%E5%AD%A3%E5%89%B5%E9%AB%98%E4%B9%9F%E6%95%91%E4%B8%8D%E4%BA%86-%E8%A8%98%E6%86%B6%E9%AB%94%E5%BB%A0-%E6%91%9C%E8%B7%8C%E5%81%9C%E6%8B%96%E5%8D%97%E4%BA%9E%E7%A7%91%E9%87%8D%E8%B7%8C9-%E6%84%9B%E6%99%AE-%E9%88%BA%E5%89%B5%E9%83%BD%E6%AE%BA5-093200517.html"
    }
   ],
   "2303": [
@@ -269,16 +269,16 @@
     "link": "https://news.cnyes.com/news/id/6698497"
    },
    {
+    "date": "2026-12-18 10:05",
+    "source": "鉅亨網",
+    "title": "台新新光金:本公司代子公司新光銀行公告向新光人壽取得使用權資產",
+    "link": "https://news.cnyes.com/news/id/6698496"
+   },
+   {
     "date": "2026-12-18 03:58",
     "source": "旺得富理財網",
     "title": "《金融》金融科技展 台新新光金秀創新實力AI全面滲透- 其他",
     "link": "https://wantrich.chinatimes.com/news/20261218900221-420501"
-   },
-   {
-    "date": "2026-12-18 02:13",
-    "source": "MoneyDJ",
-    "title": "台新新光金深化AI金融應用，秀創新成果- 新聞",
-    "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=ef0d9644-9ba3-4107-beaa-0bc8d462cda1"
    }
   ],
   "2327": [
@@ -346,6 +346,12 @@
    }
   ],
   "2345": [
+   {
+    "date": "2026-12-18 20:03",
+    "source": "鉅亨網",
+    "title": "美出口管制黑名單驚見智邦英文名！華運遭列管 智邦去年拍板4.54億元租倉案",
+    "link": "https://news.cnyes.com/news/id/6698917"
+   },
    {
     "date": "2026-12-18 14:53",
     "source": "經濟日報",
@@ -523,6 +529,12 @@
   ],
   "3189": [
    {
+    "date": "2026-12-18 23:30",
+    "source": "TEEPR 亮新聞",
+    "title": "「瑤池金母」砍景碩剩1張！載板股從1150元崩到411元",
+    "link": "https://www.teepr.com/1971218/teepr/%E3%80%8C%E7%91%A4%E6%B1%A0%E9%87%91%E6%AF%8D%E3%80%8D%E5%86%8D%E5%87%BA%E9%87%8D%E6%89%8B%EF%BC%81%E4%BB%8A%E5%A4%A9%E5%B9%BE%E4%B9%8E%E7%A0%8D%E5%85%89%E9%80%99%E6%AA%94%E8%BC%89%E6%9D%BF%E8%82%A1/"
+   },
+   {
     "date": "2026-12-18 10:15",
     "source": "FTNN 新聞網",
     "title": "PCB賣壓強勁！「這檔」崩跌停拖聯茂、台燿、景碩慘摔8% 南電、富喬也跌破6%",
@@ -533,12 +545,6 @@
     "source": "CMoney投資網誌",
     "title": "12/18台股交易回顧｜景碩(3189)跌勢驚人-林恩如",
     "link": "https://cmnews.com.tw/article/linenru-2420a2fb-fab8-11f1-a97b-0446afa3f7a7"
-   },
-   {
-    "date": "2026-12-18 03:50",
-    "source": "三立新聞",
-    "title": "PCB族群血流成河！南電、景碩殺逾6% 「這3檔小兵」扛大旗突圍",
-    "link": "https://inews.setn.com/news/1957801"
    }
   ],
   "1301": [
@@ -689,16 +695,10 @@
   ],
   "3044": [
    {
-    "date": "2026-12-15 15:16",
-    "source": "經濟日報",
-    "title": "健鼎 兩檔強強滾",
-    "link": "https://money.udn.com/money/story/5739/9942139"
-   },
-   {
-    "date": "2026-12-15 04:21",
-    "source": "MoneyDJ",
-    "title": "健鼎Q4營運續攀高明年三大產品、擴產助攻- 新聞",
-    "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=1ab736c6-16e4-428b-9911-645456f9c190"
+    "date": "2026-12-18 23:35",
+    "source": "鉅亨網",
+    "title": "〈熱門股〉健鼎營收登千億元大戶 股價周漲8.7%站上所有均線",
+    "link": "https://news.cnyes.com/news/id/6699000"
    }
   ],
   "5876": [
@@ -779,6 +779,12 @@
     "source": "富聯網",
     "title": "《證交所》今日單一證券鉅額成交股票：研華、漢唐、南亞科(2-2)",
     "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=6396052001&PU=1002"
+   },
+   {
+    "date": "2026-12-18 03:52",
+    "source": "聚財網",
+    "title": "漢唐11月營收90.96 億元",
+    "link": "https://news.wearn.com/c2165188.html"
    }
   ],
   "6415": [
@@ -1019,16 +1025,16 @@
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-e1ebb3ef-fae2-11f1-b597-3bdf9553e9f8"
    },
    {
-    "date": "2026-12-18 07:06",
+    "date": "2026-12-18 11:44",
     "source": "永豐金證券",
     "title": "今日漲停股｜機器人、工業電腦族群齊噴，盟立、研華、所羅門領軍亮燈1218｜豐雲學堂2026 年 12 月",
     "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%BB%8A%E6%97%A5%E6%BC%B2%E5%81%9C%E8%82%A1-%E6%A9%9F%E5%99%A8%E4%BA%BA-%E5%B7%A5%E6%A5%AD%E9%9B%BB%E8%85%A6%E6%97%8F%E7%BE%A4%E9%BD%8A%E5%99%B4-%E7%9B%9F%E7%AB%8B-%E7%A0%94%E8%8F%AF-%E6%89%80%E7%BE%85%E9%96%80%E9%A0%98%E8%BB%8D%E4%BA%AE%E7%87%88-1218-6b24d795f75eec226784f99f"
    },
    {
-    "date": "2026-12-18 04:10",
+    "date": "2026-12-18 09:12",
     "source": "富聯網",
-    "title": "研華(2395)",
-    "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=76257900&PU=0014"
+    "title": "《證交所》今日單一證券鉅額成交股票：研華、漢唐、南亞科(2-2)",
+    "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=6396052001&PU=1002"
    }
   ],
   "2603": [
@@ -1067,16 +1073,16 @@
     "link": "https://www.ftnn.com.tw/news/606410"
    },
    {
+    "date": "2026-12-18 09:58",
+    "source": "LINE TODAY",
+    "title": "資金流向／PCB族群今重挫 外資賣超聯茂逾萬張、投信反手買超5357張 | 優分析",
+    "link": "https://today.line.me/tw/v3/article/5yOzDLM"
+   },
+   {
     "date": "2026-12-18 09:51",
     "source": "TradingView",
     "title": "盤中速報 - 聯茂(6213)股價殺至跌停，跌停價465.5元，成交28,979張",
     "link": "https://tw.tradingview.com/news/cnyes:26189d176acdf:0/"
-   },
-   {
-    "date": "2026-12-18 09:38",
-    "source": "CMoney",
-    "title": "台光電聯茂今日低點不能再破",
-    "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE42c3ptdm1TZXNmdzUwbFN3TU9ta1l5eFhwc3dUanJldGxhckxxZm9YM0JnYmUwVEJhdnd3MVF1RC1rc2huM1FLRHY1MnhPbWkycHc3MUIyOWI?oc=5"
    }
   ],
   "2609": [
@@ -1171,22 +1177,22 @@
   ],
   "3231": [
    {
-    "date": "2026-12-18 12:21",
-    "source": "台視全球資訊網",
-    "title": "緯創董事會決議對墨西哥子公司WIMX增資，計1800萬美元",
-    "link": "https://www.ttv.com.tw/finance/view/122026181813AAC42F87A5294E3D878330940BDFC4E62290/587"
+    "date": "2026-12-18 20:10",
+    "source": "中時新聞網",
+    "title": "緯創砸逾2百億 國內外擴產",
+    "link": "https://www.chinatimes.com/newspapers/20261219000288-260206"
    },
    {
-    "date": "2026-12-18 12:20",
-    "source": "台視全球資訊網",
-    "title": "緯創擬取得位於台南市新市區南科一路3號不動產，計5.9億元",
-    "link": "https://www.ttv.com.tw/finance/view/1220261818146D4B77707F8249E8926EC53D2EBA556EBF21/587"
+    "date": "2026-12-18 19:00",
+    "source": "工商時報",
+    "title": "緯創砸逾2百億國內外擴產- 日報",
+    "link": "https://www.ctee.com.tw/news/20261219700134-439901"
    },
    {
-    "date": "2026-12-18 12:20",
-    "source": "台視全球資訊網",
-    "title": "緯創：WisLab EMS擬進行建築物改良，計1.67億美元",
-    "link": "https://www.ttv.com.tw/finance/view/12202618181425292BF638AC46FC969E3BD4FD2BC357DB9F/587"
+    "date": "2026-12-18 12:51",
+    "source": "LINE TODAY",
+    "title": "緯創全球擴產！新竹砸107億元因應次世代AI 美國德州再投資1.08億美元 | 太報",
+    "link": "https://today.line.me/tw/v3/article/Vx6na5R?view=topic&referral=AI"
    }
   ],
   "1326": [
@@ -1217,10 +1223,10 @@
     "link": "https://cmnews.com.tw/article/cmoneyairesearcher-89316164-fa94-11f1-bc49-380ea41d29db"
    },
    {
-    "date": "2026-12-18 03:26",
-    "source": "自由財經",
+    "date": "2026-12-18 03:27",
+    "source": "自由時報",
     "title": "焦點股》瑞昱：機器人題材帶動 飆漲9.5％衝破月線",
-    "link": "https://ec.ltn.com.tw/article/breakingnews/5676625"
+    "link": "http://stock.ltn.com.tw/article/w3hyzqt0gyzq"
    }
   ],
   "3702": [
