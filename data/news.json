@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-21",
- "updated": "2026-12-21T20:08:54+00:00",
+ "updated": "2026-12-21T21:56:09+00:00",
  "news": {
   "2330": [
    {
@@ -467,16 +467,10 @@
   ],
   "2301": [
    {
-    "date": "2026-12-18 02:50",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】光寶科(2301)營收創122個月新高，外資狂掃還能追？",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-d248a5a0-fa8d-11f1-95b3-125cbd4296b4"
-   },
-   {
-    "date": "2026-12-18 00:03",
-    "source": "富聯網",
-    "title": "《電週邊》緯創、光寶科 獲利有看頭",
-    "link": "https://ww2.money-link.com.tw/RealtimeNews/NewsContent.aspx?SN=6395222001&PU=0010"
+    "date": "2026-12-21 19:00",
+    "source": "工商時報",
+    "title": "光寶科拚獲利續創佳績- 日報",
+    "link": "https://www.ctee.com.tw/news/20261222700273-439901"
    }
   ],
   "4958": [
@@ -1047,16 +1041,16 @@
     "link": "https://udn.com/news/story/7252/9953912"
    },
    {
+    "date": "2026-12-21 14:18",
+    "source": "生技投資第一站-Genet觀點",
+    "title": "《12/21日法人買超》外資買超前三名：中裕(623張)、藥華藥(608張)、合一(397張) - 生技投資第一站-Genet觀點",
+    "link": "https://www.genetinfo.com/investment/featured/item/100099.html"
+   },
+   {
     "date": "2026-12-21 10:32",
     "source": "鉅亨網",
     "title": "藥華藥取得奈米抗體全球授權 有助拓展實體腫瘤領域",
     "link": "https://news.cnyes.com/news/id/6700596"
-   },
-   {
-    "date": "2026-12-21 09:57",
-    "source": "工商時報",
-    "title": "藥華藥引進奈米抗體搶攻實體腫瘤商機- 產業",
-    "link": "https://www.ctee.com.tw/news/20261221701599-430504"
    }
   ],
   "6213": [
@@ -1097,10 +1091,10 @@
   ],
   "1101": [
    {
-    "date": "2026-12-17 05:01",
-    "source": "FTNN 新聞網",
-    "title": "台泥拿下台中94億焚化廠BOT案涉圖利？評委兼任台泥旗下獨董 垃圾處理費價差估逾30億",
-    "link": "https://www.ftnn.com.tw/news/605976"
+    "date": "2026-12-21 19:00",
+    "source": "工商時報",
+    "title": "台泥打入台積電供應鏈- 日報",
+    "link": "https://www.ctee.com.tw/news/20261222700270-439901"
    }
   ],
   "3533": [
