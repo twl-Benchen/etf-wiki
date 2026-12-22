@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-22",
- "updated": "2026-12-22T17:55:17+00:00",
+ "updated": "2026-12-22T20:09:02+00:00",
  "news": {
   "2330": [
    {
@@ -57,10 +57,10 @@
     "link": "https://finance.biggo.com.tw/news/2f76d5e8-f6d3-4c8b-b994-f29a74b43210"
    },
    {
-    "date": "2026-12-22 13:18",
-    "source": "台視全球資訊網",
-    "title": "台達電入選台灣最佳國際品牌，品牌價值逾10億美元",
-    "link": "https://www.ttv.com.tw/finance/view/1220262216183F6EEF3E7613455E920B3F5F485ADD5786C4/587"
+    "date": "2026-12-22 13:52",
+    "source": "Yahoo股市",
+    "title": "品牌價值飆37％衝10.61億美元 台達電奪台灣前10大品牌成長王",
+    "link": "https://tw.stock.yahoo.com/news/%E5%93%81%E7%89%8C%E5%83%B9%E5%80%BC%E9%A3%8637-%E8%A1%9D10-61%E5%84%84%E7%BE%8E%E5%85%83-%E5%8F%B0%E9%81%94%E9%9B%BB%E5%A5%AA%E5%8F%B0%E7%81%A3%E5%89%8D10%E5%A4%A7%E5%93%81%E7%89%8C%E6%88%90%E9%95%B7%E7%8E%8B-135242184.html"
    }
   ],
   "3711": [
@@ -119,6 +119,12 @@
   ],
   "2882": [
    {
+    "date": "2026-12-22 17:43",
+    "source": "經濟日報",
+    "title": "國泰金品牌價值7.18億美元",
+    "link": "https://money.udn.com/money/story/5613/9956542"
+   },
+   {
     "date": "2026-12-22 12:27",
     "source": "UDN",
     "title": "國泰金控品牌價值再獲肯定 連續10年蟬聯「台灣最佳國際品牌」",
@@ -129,12 +135,6 @@
     "source": "Newtalk新聞",
     "title": "一年投資100萬元誰最賺？00878奪冠、國泰金擊敗00919",
     "link": "https://newtalk.tw/news/view/2026-12-22/1078259"
-   },
-   {
-    "date": "2026-12-22 04:55",
-    "source": "CMoney投資網誌",
-    "title": "國泰金(2882)調查顯示台股樂觀回升，資金為何還守在定存-Momentum 動能沈沈",
-    "link": "https://cmnews.com.tw/article/shenyichen-d83126fa-fdc3-11f1-bbf2-b7cb8fa33e80"
    }
   ],
   "2383": [
@@ -165,16 +165,16 @@
     "link": "https://www.juksy.com/article/160060"
    },
    {
+    "date": "2026-12-22 11:09",
+    "source": "JUKSY 街星",
+    "title": "欣興庫藏股3000張10天買完仍收跌停！信驊每張破千萬、威剛再買6000張！",
+    "link": "https://www.juksy.com/article/160060"
+   },
+   {
     "date": "2026-12-22 09:52",
     "source": "FTNN 新聞網",
     "title": "PCB承壓走弱！欣興慘摔跌停拖台光電一度亮綠燈、景碩崩8.70% 惟「這檔」連2天漲停",
     "link": "https://www.ftnn.com.tw/news/607435"
-   },
-   {
-    "date": "2026-12-22 09:42",
-    "source": "永豐金證券",
-    "title": "欣興（3037）做什麼？ABF載板龍頭祭庫藏股、11月營收創高，股價為何重挫？玻璃基板題材與最新動向一次看｜股市話題",
-    "link": "https://www.sinotrade.com.tw/richclub/StockWiki/%E6%AC%A3%E8%88%88-3037-%E5%81%9A%E4%BB%80%E9%BA%BC-ABF%E8%BC%89%E6%9D%BF%E9%BE%8D%E9%A0%AD%E7%A5%AD%E5%BA%AB%E8%97%8F%E8%82%A1-11%E6%9C%88%E7%87%9F%E6%94%B6%E5%89%B5%E9%AB%98-%E8%82%A1%E5%83%B9%E7%82%BA%E4%BD%95%E9%87%8D%E6%8C%AB-%E7%8E%BB%E7%92%83%E5%9F%BA%E6%9D%BF%E9%A1%8C%E6%9D%90%E8%88%87%E6%9C%80%E6%96%B0%E5%8B%95%E5%90%91%E4%B8%80%E6%AC%A1%E7%9C%8B-%E8%82%A1%E5%B8%82%E8%A9%B1%E9%A1%8C-6b20908002bdb400ad6d3417"
    }
   ],
   "2891": [
@@ -191,10 +191,10 @@
     "link": "https://www.ftnn.com.tw/news/607532"
    },
    {
-    "date": "2026-12-22 08:18",
-    "source": "富聯網",
-    "title": "《台北股市》投信22日賣超前十大 金融大海嘯 華南金、中信金6連刀",
-    "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=6399155001&PU=1002"
+    "date": "2026-12-22 08:25",
+    "source": "鉅亨網",
+    "title": "超車臺銀奪國銀第一！中信金吞安泰銀總存款市占飆8.7% 惠譽解析4大影響",
+    "link": "https://m.cnyes.com/news/print/6700379"
    }
   ],
   "2408": [
@@ -985,6 +985,12 @@
   ],
   "1102": [
    {
+    "date": "2026-12-22 17:24",
+    "source": "UDN",
+    "title": "礦業法修法後補辦首例亞泥花蓮礦場環評闖關| 綜合 | 要聞",
+    "link": "https://udn.com/news/story/7314/9956536?from=udn-relatednews_ch2"
+   },
+   {
     "date": "2026-12-22 10:11",
     "source": "UDN",
     "title": "亞泥新城山礦場環評初審 聚焦礦場安全及原民權益",
@@ -1019,19 +1025,25 @@
     "link": "https://cmnews.com.tw/article/forumnews-33f0af93-fde9-11f1-95a0-4a7d60d2d806"
    },
    {
+    "date": "2026-12-22 08:31",
+    "source": "MoneyDJ理財網",
+    "title": "鴻海集團攜手川崎重工 在台成立AI機器人合資公司 - 頭條新聞 - 新聞",
+    "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=15352db1-996b-414e-b19e-ac1f60ede93e"
+   },
+   {
     "date": "2026-12-22 07:59",
     "source": "TVBS新聞",
     "title": "鴻海再擴AI版圖！攜川崎重工打造機器人公司「鎖定智慧工廠」",
     "link": "https://news.tvbs.com.tw/money/4068944"
-   },
-   {
-    "date": "2026-12-22 07:38",
-    "source": "ETtoday財經雲",
-    "title": "鴻海、廣宇聯手日本重工巨頭！搶攻AI機器人 台方持股過半",
-    "link": "https://finance.ettoday.net/news/3292956"
    }
   ],
   "6669": [
+   {
+    "date": "2026-12-22 17:59",
+    "source": "UDN",
+    "title": "期貨商論壇／緯穎期 利多護體",
+    "link": "https://udn.com/news/story/7255/9956424"
+   },
    {
     "date": "2026-12-22 15:54",
     "source": "經濟日報",
@@ -1043,12 +1055,6 @@
     "source": "永豐金證券",
     "title": "三大法人買賣超 – 外資買超(2330)台積電、(2454)聯發科，投信買超(6669)緯穎、(2382)廣達，法人合計買超602.88億元",
     "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2330-%E5%8F%B0%E7%A9%8D%E9%9B%BB--2454-%E8%81%AF%E7%99%BC%E7%A7%91-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-6669-%E7%B7%AF%E7%A9%8E--2382-%E5%BB%A3%E9%81%94-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%85602-88%E5%84%84%E5%85%83--1221--6b28e5091c8f1c227c56249e"
-   },
-   {
-    "date": "2026-12-22 12:16",
-    "source": "永豐金證券",
-    "title": "三大法人買賣超 – 外資買超(2891)中信金、(2880)華南金，投信買超(6669)緯穎、(2382)廣達，法人合計賣超191.27億元",
-    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2891-%E4%B8%AD%E4%BF%A1%E9%87%91--2880-%E8%8F%AF%E5%8D%97%E9%87%91-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-6669-%E7%B7%AF%E7%A9%8E--2382-%E5%BB%A3%E9%81%94-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B3%A3%E8%B6%85191-27%E5%84%84%E5%85%83--1222--6b2a33c32a595e22353e9d98"
    }
   ],
   "6505": [
@@ -1081,10 +1087,10 @@
   ],
   "2883": [
    {
-    "date": "2026-12-21 13:33",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】凱基金前11月獲利年增40.7%，外資連買帶動股價反彈收28.9元！",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-1b9d9961-fd43-11f1-8087-26a34a711f05"
+    "date": "2026-12-22 17:42",
+    "source": "經濟日報",
+    "title": "凱基金「星光之夜」 傳遞祝福 | 金融脈動 | 金融",
+    "link": "https://money.udn.com/money/story/5613/9956580"
    }
   ],
   "2892": [
@@ -1283,6 +1289,12 @@
   ],
   "2379": [
    {
+    "date": "2026-12-22 18:03",
+    "source": "UDN",
+    "title": "最牛一輪／瑞昱有戲 元大65搶鏡",
+    "link": "https://udn.com/news/story/7255/9956245"
+   },
+   {
     "date": "2026-12-22 10:45",
     "source": "FTNN 新聞網",
     "title": "IC設計紅燈齊發！「這檔」連拔4根同瑞昱、新唐、達發漲停 力旺連3漲25%、群聯攻近5%",
@@ -1293,12 +1305,6 @@
     "source": "CMoney投資網誌",
     "title": "【台股盤後】加權大跌853點，瑞昱達發亮燈漲停-CMoney研究員發文",
     "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOVWotTHdNV2ZraXAyUndobGpBelR2a3FIR2w2WWF2aDZTT2FpWE9WT2ViNjVqZjVsMDMtQ1BqZFU3c0tvX2hpTDd3R183cHpIY2tGS0NQMElHWHFPb3UtOENkQzZKenlFdVFodGVtVG5hYnlNN2x1NUFod2ZQc0dxT21mS1NTS1NSd1E?oc=5"
-   },
-   {
-    "date": "2026-12-22 08:10",
-    "source": "自由時報",
-    "title": "瑞昱股價強勢噴漲！連2日亮燈漲停",
-    "link": "https://stock.ltn.com.tw/article/pf666rjw1nwe"
    }
   ],
   "3702": [
