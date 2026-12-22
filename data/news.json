@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-22",
- "updated": "2026-12-22T15:26:32+00:00",
+ "updated": "2026-12-22T17:55:17+00:00",
  "news": {
   "2330": [
    {
@@ -45,6 +45,12 @@
   ],
   "2308": [
    {
+    "date": "2026-12-22 16:27",
+    "source": "壹蘋新聞網",
+    "title": "台達電品牌價值飆增37%創新高！成長幅度居十大品牌之冠",
+    "link": "https://news.nextapple.com/finance/20261223/9C4776850F07BBFC819EDB10B95FCBEB"
+   },
+   {
     "date": "2026-12-22 14:05",
     "source": "BigGo 財經",
     "title": "台達電品牌價值首破10億美元 年增37%創新高",
@@ -55,12 +61,6 @@
     "source": "台視全球資訊網",
     "title": "台達電入選台灣最佳國際品牌，品牌價值逾10億美元",
     "link": "https://www.ttv.com.tw/finance/view/1220262216183F6EEF3E7613455E920B3F5F485ADD5786C4/587"
-   },
-   {
-    "date": "2026-12-22 11:50",
-    "source": "鉅亨網",
-    "title": "台達電品牌價值10.61億美元、成長幅度37% 雙創歷年最佳",
-    "link": "https://news.cnyes.com/news/id/6701741"
    }
   ],
   "3711": [
@@ -179,7 +179,7 @@
   ],
   "2891": [
    {
-    "date": "2026-12-22 12:11",
+    "date": "2026-12-22 12:16",
     "source": "永豐金證券",
     "title": "三大法人買賣超 – 外資買超(2891)中信金、(2880)華南金，投信買超(6669)緯穎、(2382)廣達，法人合計賣超191.27億元",
     "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2891-%E4%B8%AD%E4%BF%A1%E9%87%91--2880-%E8%8F%AF%E5%8D%97%E9%87%91-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-6669-%E7%B7%AF%E7%A9%8E--2382-%E5%BB%A3%E9%81%94-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B3%A3%E8%B6%85191-27%E5%84%84%E5%85%83--1222--6b2a33c32a595e22353e9d98"
@@ -205,16 +205,16 @@
     "link": "https://www.juksy.com/article/160041"
    },
    {
+    "date": "2026-12-22 10:20",
+    "source": "JUKSY 街星",
+    "title": "南亞科宣布砸3028億擴產！股價漲3.63%收299.5元，記憶體需求能撐多久？",
+    "link": "https://www.juksy.com/article/160041"
+   },
+   {
     "date": "2026-12-22 10:12",
     "source": "LINE TODAY",
     "title": "南亞科公告152億元設備採購ASML占134億元| 優分析",
     "link": "https://today.line.me/tw/v3/article/PGYy7m0"
-   },
-   {
-    "date": "2026-12-22 08:52",
-    "source": "Yahoo股市",
-    "title": "記憶體漲跌兩樣情！DRAM雙雄一紅一黑「南亞科跌3.67%」 群聯、宜鼎逆勢噴漲、南茂走低2%",
-    "link": "https://tw.stock.yahoo.com/news/%E8%A8%98%E6%86%B6%E9%AB%94%E6%BC%B2%E8%B7%8C%E5%85%A9%E6%A8%A3%E6%83%85-dram%E9%9B%99%E9%9B%84-%E7%B4%85-%E9%BB%91-%E5%8D%97%E4%BA%9E%E7%A7%91%E8%B7%8C3-085200782.html"
    }
   ],
   "2303": [
@@ -258,6 +258,12 @@
    }
   ],
   "2412": [
+   {
+    "date": "2026-12-22 16:03",
+    "source": "經濟日報",
+    "title": "中華電壯大資安戰隊 樂觀明年換機潮及強化安全需求",
+    "link": "https://money.udn.com/money/story/5710/9956222"
+   },
    {
     "date": "2026-12-22 05:47",
     "source": "旺得富理財網",
@@ -539,6 +545,12 @@
   ],
   "3045": [
    {
+    "date": "2026-12-22 09:12",
+    "source": "富聯網",
+    "title": "《通網股》台灣大影音事業開紅盤！MyVideo付費會員、營收雙位數成長",
+    "link": "https://ww2.money-link.com.tw/RealtimeNews/NewsContent.aspx?SN=6399279001&PU=0010"
+   },
+   {
     "date": "2026-12-22 06:16",
     "source": "CMoney投資網誌",
     "title": "【即時新聞】台灣大哥大最新營收暴增62%，外資狂掃逾8千張能追嗎？",
@@ -549,12 +561,6 @@
     "source": "CMoney投資網誌",
     "title": "【即時新聞】台灣大哥大最新營收創歷史高，外資狂掃逾8千張卡位！",
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-508591b1-fdc7-11f1-8eba-f3feab5dca55"
-   },
-   {
-    "date": "2026-12-22 03:54",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】台灣大(3045)搶攻虛擬資產商機！這「3 檔電信概念股」籌碼動向曝光",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-59afe2d9-fdbb-11f1-8d89-624fcd8fcc9d"
    }
   ],
   "3189": [
@@ -893,6 +899,12 @@
   ],
   "2492": [
    {
+    "date": "2026-12-22 15:43",
+    "source": "經濟日報",
+    "title": "華新科 兩檔帶勁",
+    "link": "https://money.udn.com/money/story/5739/9956207"
+   },
+   {
     "date": "2026-12-22 00:03",
     "source": "旺得富理財網",
     "title": "《台北股市》注意股：22日43檔華通、華新科、敬鵬、禾伸堂、普鴻等- 上市櫃",
@@ -1021,6 +1033,12 @@
   ],
   "6669": [
    {
+    "date": "2026-12-22 15:54",
+    "source": "經濟日報",
+    "title": "緯穎期 利多護體",
+    "link": "https://money.udn.com/money/story/11113/9956424"
+   },
+   {
     "date": "2026-12-22 13:50",
     "source": "永豐金證券",
     "title": "三大法人買賣超 – 外資買超(2330)台積電、(2454)聯發科，投信買超(6669)緯穎、(2382)廣達，法人合計買超602.88億元",
@@ -1043,7 +1061,7 @@
   ],
   "2880": [
    {
-    "date": "2026-12-22 12:11",
+    "date": "2026-12-22 12:16",
     "source": "永豐金證券",
     "title": "三大法人買賣超 – 外資買超(2891)中信金、(2880)華南金，投信買超(6669)緯穎、(2382)廣達，法人合計賣超191.27億元",
     "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2891-%E4%B8%AD%E4%BF%A1%E9%87%91--2880-%E8%8F%AF%E5%8D%97%E9%87%91-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-6669-%E7%B7%AF%E7%A9%8E--2382-%E5%BB%A3%E9%81%94-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B3%A3%E8%B6%85191-27%E5%84%84%E5%85%83--1222--6b2a33c32a595e22353e9d98"
@@ -1115,22 +1133,10 @@
   ],
   "6213": [
    {
-    "date": "2026-12-18 10:15",
-    "source": "FTNN 新聞網",
-    "title": "PCB賣壓強勁！「這檔」崩跌停拖聯茂、台燿、景碩慘摔8% 南電、富喬也跌破6%",
-    "link": "https://www.ftnn.com.tw/news/606410"
-   },
-   {
-    "date": "2026-12-18 09:58",
-    "source": "LINE TODAY",
-    "title": "資金流向／PCB族群今重挫 外資賣超聯茂逾萬張、投信反手買超5357張 | 優分析",
-    "link": "https://today.line.me/tw/v3/article/5yOzDLM"
-   },
-   {
-    "date": "2026-12-18 09:51",
-    "source": "TradingView",
-    "title": "盤中速報 - 聯茂(6213)股價殺至跌停，跌停價465.5元，成交28,979張",
-    "link": "https://tw.tradingview.com/news/cnyes:26189d176acdf:0/"
+    "date": "2026-12-22 16:15",
+    "source": "CMoney投資網誌",
+    "title": "【最新消息】台股大跌853點，CCL聯茂、騰輝、南亞止跌怎麼看-起漲K線",
+    "link": "https://cmnews.com.tw/article/supertrendk-db807f03-fe22-11f1-bf6e-022fb8edc938"
    }
   ],
   "2609": [
@@ -1324,6 +1330,12 @@
    }
   ],
   "3661": [
+   {
+    "date": "2026-12-22 14:27",
+    "source": "CMoney",
+    "title": "3661世芯KY｜量縮資減、券資比創高、主力仍買的良性洗盤",
+    "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE56a0NXU2x3eVF4eUFHQ21HSFlXM2sxa19YWnZkYnpyOENRR1VvZHNBUDRtSHBhTlFQRXByMWJKYmR1ZjE1azlVbXVmaGtFNHFRZDdtVFFiWXE?oc=5"
+   },
    {
     "date": "2026-12-22 07:36",
     "source": "富聯網",
