@@ -1,752 +1,745 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "demo": false,
  "index": {
   "name": "加權指數",
-  "close": 38667.49,
-  "pct": -2.16
+  "close": 37271.13,
+  "pct": -3.61
  },
  "stocks": {
   "2330": {
    "name": "台積電",
-   "close": 2145.0,
-   "change": -50.0,
-   "pct": -2.28,
+   "close": 2065.0,
+   "change": -80.0,
+   "pct": -3.73,
    "market": "twse"
   },
   "2454": {
    "name": "聯發科",
-   "close": 3730.0,
-   "change": -100.0,
-   "pct": -2.61,
+   "close": 3510.0,
+   "change": -220.0,
+   "pct": -5.9,
    "market": "twse"
   },
   "2308": {
    "name": "台達電",
-   "close": 1060.0,
-   "change": -50.0,
-   "pct": -4.5,
+   "close": 990.0,
+   "change": -70.0,
+   "pct": -6.6,
    "market": "twse"
   },
   "2317": {
    "name": "鴻海",
-   "close": 225.5,
-   "change": -2.5,
-   "pct": -1.1,
+   "close": 219.5,
+   "change": -6.0,
+   "pct": -2.66,
    "market": "twse"
   },
   "3711": {
    "name": "日月光投控",
-   "close": 530.0,
-   "change": -18.0,
-   "pct": -3.28,
+   "close": 496.5,
+   "change": -33.5,
+   "pct": -6.32,
    "market": "twse"
   },
   "1303": {
    "name": "南亞",
-   "close": 191.0,
-   "change": -10.0,
-   "pct": -4.98,
+   "close": 183.5,
+   "change": -7.5,
+   "pct": -3.93,
    "market": "twse"
   },
   "2881": {
    "name": "富邦金",
-   "close": 128.0,
-   "change": -1.5,
-   "pct": -1.16,
+   "close": 125.5,
+   "change": -2.5,
+   "pct": -1.95,
    "market": "twse"
   },
   "2882": {
    "name": "國泰金",
-   "close": 95.9,
-   "change": -0.6,
-   "pct": -0.62,
+   "close": 94.2,
+   "change": -1.7,
+   "pct": -1.77,
    "market": "twse"
   },
   "2383": {
    "name": "台光電",
-   "close": 3390.0,
-   "change": -335.0,
-   "pct": -8.99,
+   "close": 3090.0,
+   "change": -300.0,
+   "pct": -8.85,
    "market": "twse"
   },
   "3037": {
    "name": "欣興",
-   "close": 586.0,
-   "change": -65.0,
-   "pct": -9.98,
+   "close": 532.0,
+   "change": -54.0,
+   "pct": -9.22,
    "market": "twse"
   },
   "2891": {
    "name": "中信金",
-   "close": 55.1,
-   "change": -0.2,
-   "pct": -0.36,
+   "close": 55.2,
+   "change": 0.1,
+   "pct": 0.18,
    "market": "twse"
   },
   "2408": {
    "name": "南亞科",
-   "close": 288.5,
-   "change": -11.0,
-   "pct": -3.67,
+   "close": 276.5,
+   "change": -12.0,
+   "pct": -4.16,
    "market": "twse"
   },
   "2303": {
    "name": "聯電",
-   "close": 85.9,
-   "change": -2.7,
-   "pct": -3.05,
+   "close": 82.1,
+   "change": -3.8,
+   "pct": -4.42,
    "market": "twse"
   },
   "2382": {
    "name": "廣達",
-   "close": 286.5,
-   "change": 1.0,
-   "pct": 0.35,
+   "close": 289.5,
+   "change": 3.0,
+   "pct": 1.05,
    "market": "twse"
   },
   "2412": {
    "name": "中華電",
-   "close": 172.5,
-   "change": 0.0,
-   "pct": 0.0,
+   "close": 169.5,
+   "change": -3.0,
+   "pct": -1.74,
    "market": "twse"
   },
   "3017": {
    "name": "奇鋐",
-   "close": 2345.0,
-   "change": -140.0,
-   "pct": -5.63,
+   "close": 2115.0,
+   "change": -230.0,
+   "pct": -9.81,
    "market": "twse"
   },
   "2887": {
    "name": "台新新光金",
-   "close": 31.3,
-   "change": -0.4,
-   "pct": -1.26,
+   "close": 31.45,
+   "change": 0.15,
+   "pct": 0.48,
    "market": "twse"
   },
   "2327": {
    "name": "國巨",
-   "close": 339.5,
-   "change": -15.5,
-   "pct": -4.37,
+   "close": 319.0,
+   "change": -20.5,
+   "pct": -6.04,
    "market": "twse"
   },
   "3443": {
    "name": "創意",
-   "close": 6700.0,
-   "change": -100.0,
-   "pct": -1.47,
+   "close": 6030.0,
+   "change": -670.0,
+   "pct": -10.0,
    "market": "twse"
   },
   "6669": {
    "name": "緯穎",
-   "close": 1625.0,
-   "change": -50.0,
-   "pct": -2.99,
+   "close": 1545.0,
+   "change": -80.0,
+   "pct": -4.92,
    "market": "twse"
   },
   "2885": {
    "name": "元大金",
-   "close": 58.9,
-   "change": -1.2,
-   "pct": -2.0,
+   "close": 57.6,
+   "change": -1.3,
+   "pct": -2.21,
    "market": "twse"
   },
   "6505": {
    "name": "台塑化",
-   "close": 73.7,
-   "change": 0.7,
-   "pct": 0.96,
+   "close": 75.0,
+   "change": 1.3,
+   "pct": 1.76,
    "market": "twse"
   },
   "3653": {
    "name": "健策",
-   "close": 4945.0,
-   "change": -275.0,
-   "pct": -5.27,
+   "close": 4480.0,
+   "change": -465.0,
+   "pct": -9.4,
    "market": "twse"
   },
   "2059": {
    "name": "川湖",
-   "close": 5470.0,
-   "change": -380.0,
-   "pct": -6.5,
+   "close": 5220.0,
+   "change": -250.0,
+   "pct": -4.57,
    "market": "twse"
   },
   "2345": {
    "name": "智邦",
-   "close": 1660.0,
-   "change": -180.0,
-   "pct": -9.78,
+   "close": 1495.0,
+   "change": -165.0,
+   "pct": -9.94,
    "market": "twse"
   },
   "7769": {
    "name": "鴻勁",
-   "close": 2635.0,
-   "change": -185.0,
-   "pct": -6.56,
+   "close": 2445.0,
+   "change": -190.0,
+   "pct": -7.21,
    "market": "twse"
   },
   "2884": {
    "name": "玉山金",
-   "close": 38.05,
-   "change": -0.15,
-   "pct": -0.39,
+   "close": 37.0,
+   "change": -1.05,
+   "pct": -2.76,
    "market": "twse"
   },
   "2886": {
    "name": "兆豐金",
-   "close": 42.2,
-   "change": -2.15,
-   "pct": -4.85,
+   "close": 42.7,
+   "change": 0.5,
+   "pct": 1.18,
    "market": "twse"
   },
   "8046": {
    "name": "南電",
-   "close": 494.0,
-   "change": -25.0,
-   "pct": -4.82,
+   "close": 445.0,
+   "change": -49.0,
+   "pct": -9.92,
    "market": "twse"
   },
   "2360": {
    "name": "致茂",
-   "close": 952.0,
-   "change": -88.0,
-   "pct": -8.46,
+   "close": 870.0,
+   "change": -82.0,
+   "pct": -8.61,
    "market": "twse"
   },
   "2344": {
    "name": "華邦電",
-   "close": 104.0,
-   "change": 0.5,
-   "pct": 0.48,
+   "close": 100.0,
+   "change": -4.0,
+   "pct": -3.85,
    "market": "twse"
   },
   "2890": {
    "name": "永豐金",
-   "close": 32.5,
-   "change": -1.55,
-   "pct": -4.55,
+   "close": 31.95,
+   "change": -0.55,
+   "pct": -1.69,
    "market": "twse"
   },
   "3008": {
    "name": "大立光",
-   "close": 4155.0,
-   "change": -70.0,
-   "pct": -1.66,
+   "close": 3845.0,
+   "change": -310.0,
+   "pct": -7.46,
    "market": "twse"
   },
   "2880": {
    "name": "華南金",
-   "close": 34.8,
-   "change": -1.2,
-   "pct": -3.33,
+   "close": 35.45,
+   "change": 0.65,
+   "pct": 1.87,
    "market": "twse"
   },
   "2357": {
    "name": "華碩",
-   "close": 790.0,
-   "change": -2.0,
-   "pct": -0.25,
+   "close": 781.0,
+   "change": -9.0,
+   "pct": -1.14,
    "market": "twse"
   },
   "2883": {
    "name": "凱基金",
-   "close": 28.4,
-   "change": -0.5,
-   "pct": -1.73,
+   "close": 28.05,
+   "change": -0.35,
+   "pct": -1.23,
    "market": "twse"
   },
   "2892": {
    "name": "第一金",
-   "close": 33.0,
-   "change": -1.5,
-   "pct": -4.35,
+   "close": 32.65,
+   "change": -0.35,
+   "pct": -1.06,
    "market": "twse"
   },
   "3231": {
    "name": "緯創",
-   "close": 148.0,
+   "close": 143.5,
    "change": -4.5,
-   "pct": -2.95,
+   "pct": -3.04,
    "market": "twse"
   },
   "2395": {
    "name": "研華",
-   "close": 818.0,
-   "change": -35.0,
-   "pct": -4.1,
+   "close": 813.0,
+   "change": -5.0,
+   "pct": -0.61,
    "market": "twse"
   },
   "2603": {
    "name": "長榮",
-   "close": 259.5,
-   "change": -2.5,
-   "pct": -0.95,
+   "close": 256.5,
+   "change": -3.0,
+   "pct": -1.16,
    "market": "twse"
   },
   "2301": {
    "name": "光寶科",
-   "close": 211.0,
-   "change": -4.5,
-   "pct": -2.09,
+   "close": 201.0,
+   "change": -10.0,
+   "pct": -4.74,
    "market": "twse"
   },
   "4958": {
    "name": "臻鼎-KY",
-   "close": 278.5,
-   "change": -16.5,
-   "pct": -5.59,
+   "close": 260.5,
+   "change": -18.0,
+   "pct": -6.46,
    "market": "twse"
   },
   "2368": {
    "name": "金像電",
-   "close": 646.0,
-   "change": -18.0,
-   "pct": -2.71,
+   "close": 587.0,
+   "change": -59.0,
+   "pct": -9.13,
    "market": "twse"
   },
   "6446": {
    "name": "藥華藥",
-   "close": 1325.0,
-   "change": 35.0,
-   "pct": 2.71,
+   "close": 1445.0,
+   "change": 120.0,
+   "pct": 9.06,
    "market": "twse"
   },
   "3045": {
    "name": "台灣大",
-   "close": 126.5,
+   "close": 125.5,
    "change": -1.0,
-   "pct": -0.78,
+   "pct": -0.79,
    "market": "twse"
   },
   "3189": {
    "name": "景碩",
-   "close": 393.5,
-   "change": -37.5,
-   "pct": -8.7,
+   "close": 354.5,
+   "change": -39.0,
+   "pct": -9.91,
    "market": "twse"
   },
   "5880": {
    "name": "合庫金",
-   "close": 24.8,
+   "close": 24.5,
    "change": -0.3,
-   "pct": -1.2,
+   "pct": -1.21,
    "market": "twse"
   },
   "1301": {
    "name": "台塑",
-   "close": 58.6,
-   "change": -2.5,
-   "pct": -4.09,
+   "close": 58.2,
+   "change": -0.4,
+   "pct": -0.68,
    "market": "twse"
   },
   "1216": {
    "name": "統一",
-   "close": 77.2,
+   "close": 77.0,
    "change": -0.2,
    "pct": -0.26,
    "market": "twse"
   },
   "1326": {
    "name": "台化",
-   "close": 58.3,
-   "change": -1.4,
-   "pct": -2.35,
+   "close": 59.4,
+   "change": 1.1,
+   "pct": 1.89,
    "market": "twse"
   },
   "2379": {
    "name": "瑞昱",
-   "close": 850.0,
-   "change": 77.0,
-   "pct": 9.96,
+   "close": 856.0,
+   "change": 6.0,
+   "pct": 0.71,
    "market": "twse"
   },
   "4904": {
    "name": "遠傳",
-   "close": 102.5,
-   "change": -1.0,
-   "pct": -0.97,
+   "close": 102.0,
+   "change": -0.5,
+   "pct": -0.49,
    "market": "twse"
   },
   "2801": {
    "name": "彰銀",
-   "close": 23.05,
-   "change": -0.5,
-   "pct": -2.12,
+   "close": 23.0,
+   "change": -0.05,
+   "pct": -0.22,
    "market": "twse"
   },
   "3034": {
    "name": "聯詠",
-   "close": 445.0,
-   "change": -3.0,
-   "pct": -0.67,
+   "close": 438.5,
+   "change": -6.5,
+   "pct": -1.46,
    "market": "twse"
   },
   "3481": {
    "name": "群創",
-   "close": 32.1,
-   "change": -0.35,
-   "pct": -1.08,
+   "close": 30.7,
+   "change": -1.4,
+   "pct": -4.36,
    "market": "twse"
   },
   "2615": {
    "name": "萬海",
-   "close": 105.0,
-   "change": 1.0,
-   "pct": 0.96,
+   "close": 102.5,
+   "change": -2.5,
+   "pct": -2.38,
    "market": "twse"
   },
   "2449": {
    "name": "京元電子",
-   "close": 170.0,
-   "change": -6.0,
-   "pct": -3.41,
+   "close": 162.5,
+   "change": -7.5,
+   "pct": -4.41,
    "market": "twse"
   },
   "3665": {
    "name": "貿聯-KY",
-   "close": 1265.0,
-   "change": -45.0,
-   "pct": -3.44,
+   "close": 1145.0,
+   "change": -120.0,
+   "pct": -9.49,
    "market": "twse"
   },
   "6770": {
    "name": "力積電",
-   "close": 47.8,
-   "change": -1.35,
-   "pct": -2.75,
+   "close": 47.25,
+   "change": -0.55,
+   "pct": -1.15,
    "market": "twse"
   },
   "2002": {
    "name": "中鋼",
-   "close": 17.4,
-   "change": -0.15,
-   "pct": -0.85,
+   "close": 17.35,
+   "change": -0.05,
+   "pct": -0.29,
    "market": "twse"
   },
   "2207": {
    "name": "和泰車",
-   "close": 569.0,
-   "change": 6.0,
-   "pct": 1.07,
+   "close": 564.0,
+   "change": -5.0,
+   "pct": -0.88,
    "market": "twse"
   },
   "3661": {
    "name": "世芯-KY",
-   "close": 4665.0,
-   "change": -30.0,
-   "pct": -0.64,
+   "close": 4200.0,
+   "change": -465.0,
+   "pct": -9.97,
    "market": "twse"
   },
   "3036": {
    "name": "文曄",
-   "close": 191.5,
-   "change": 3.0,
-   "pct": 1.59,
+   "close": 198.0,
+   "change": 6.5,
+   "pct": 3.39,
    "market": "twse"
   },
   "4938": {
    "name": "和碩",
-   "close": 84.3,
-   "change": -0.6,
-   "pct": -0.71,
+   "close": 83.1,
+   "change": -1.2,
+   "pct": -1.42,
    "market": "twse"
   },
   "3044": {
    "name": "健鼎",
-   "close": 502.0,
-   "change": -22.0,
-   "pct": -4.2,
+   "close": 476.5,
+   "change": -25.5,
+   "pct": -5.08,
    "market": "twse"
   },
   "5876": {
    "name": "上海商銀",
-   "close": 50.1,
-   "change": -0.7,
-   "pct": -1.38,
+   "close": 49.95,
+   "change": -0.15,
+   "pct": -0.3,
    "market": "twse"
   },
   "6213": {
    "name": "聯茂",
-   "close": 435.5,
-   "change": -23.0,
-   "pct": -5.02,
+   "close": 392.0,
+   "change": -43.5,
+   "pct": -9.99,
    "market": "twse"
   },
   "2313": {
    "name": "華通",
-   "close": 181.0,
-   "change": 1.0,
-   "pct": 0.56,
+   "close": 171.0,
+   "change": -10.0,
+   "pct": -5.52,
    "market": "twse"
   },
   "2912": {
    "name": "統一超",
-   "close": 201.0,
+   "close": 200.0,
    "change": -1.0,
    "pct": -0.5,
    "market": "twse"
   },
   "2409": {
    "name": "友達",
-   "close": 22.5,
-   "change": -0.3,
-   "pct": -1.32,
+   "close": 21.5,
+   "change": -1.0,
+   "pct": -4.44,
    "market": "twse"
   },
   "2618": {
    "name": "長榮航",
-   "close": 46.75,
-   "change": -0.9,
-   "pct": -1.89,
+   "close": 45.7,
+   "change": -1.05,
+   "pct": -2.25,
    "market": "twse"
   },
   "2376": {
    "name": "技嘉",
-   "close": 246.0,
-   "change": 8.0,
-   "pct": 3.36,
+   "close": 236.5,
+   "change": -9.5,
+   "pct": -3.86,
    "market": "twse"
   },
   "2609": {
    "name": "陽明",
-   "close": 60.8,
-   "change": 0.5,
-   "pct": 0.83,
+   "close": 60.2,
+   "change": -0.6,
+   "pct": -0.99,
    "market": "twse"
   },
   "1590": {
    "name": "亞德客-KY",
-   "close": 1035.0,
-   "change": 15.0,
-   "pct": 1.47,
+   "close": 1005.0,
+   "change": -30.0,
+   "pct": -2.9,
    "market": "twse"
   },
   "2356": {
    "name": "英業達",
-   "close": 40.75,
-   "change": -0.9,
-   "pct": -2.16,
+   "close": 39.8,
+   "change": -0.95,
+   "pct": -2.33,
    "market": "twse"
   },
   "1101": {
    "name": "台泥",
-   "close": 23.65,
-   "change": -0.3,
-   "pct": -1.25,
+   "close": 23.45,
+   "change": -0.2,
+   "pct": -0.85,
    "market": "twse"
   },
   "3533": {
    "name": "嘉澤",
-   "close": 1815.0,
-   "change": 10.0,
-   "pct": 0.55,
+   "close": 1775.0,
+   "change": -40.0,
+   "pct": -2.2,
    "market": "twse"
   },
   "2404": {
    "name": "漢唐",
-   "close": 932.0,
-   "change": -16.0,
-   "pct": -1.69,
+   "close": 899.0,
+   "change": -33.0,
+   "pct": -3.54,
    "market": "twse"
   },
   "6415": {
    "name": "矽力-KY",
-   "close": 337.5,
-   "change": -7.0,
-   "pct": -2.03,
+   "close": 322.5,
+   "change": -15.0,
+   "pct": -4.44,
    "market": "twse"
   },
   "6239": {
    "name": "力成",
-   "close": 196.0,
-   "change": -4.5,
-   "pct": -2.24,
+   "close": 186.5,
+   "change": -9.5,
+   "pct": -4.85,
    "market": "twse"
   },
   "1519": {
    "name": "華城",
-   "close": 603.0,
-   "change": -16.0,
-   "pct": -2.58,
+   "close": 590.0,
+   "change": -13.0,
+   "pct": -2.16,
    "market": "twse"
   },
   "3702": {
    "name": "大聯大",
-   "close": 85.7,
-   "change": -0.4,
-   "pct": -0.46,
+   "close": 87.5,
+   "change": 1.8,
+   "pct": 2.1,
    "market": "twse"
   },
   "2337": {
    "name": "旺宏",
-   "close": 61.7,
-   "change": -0.7,
-   "pct": -1.12,
+   "close": 59.5,
+   "change": -2.2,
+   "pct": -3.57,
    "market": "twse"
   },
   "2834": {
    "name": "臺企銀",
-   "close": 15.7,
-   "change": -0.1,
-   "pct": -0.63,
+   "close": 15.55,
+   "change": -0.15,
+   "pct": -0.96,
    "market": "twse"
   },
   "2492": {
    "name": "華新科",
-   "close": 222.5,
-   "change": -9.5,
-   "pct": -4.09,
+   "close": 205.5,
+   "change": -17.0,
+   "pct": -7.64,
    "market": "twse"
   },
   "5871": {
    "name": "中租-KY",
-   "close": 95.0,
-   "change": -0.7,
-   "pct": -0.73,
+   "close": 93.4,
+   "change": -1.6,
+   "pct": -1.68,
    "market": "twse"
   },
   "1802": {
    "name": "台玻",
-   "close": 53.0,
-   "change": -1.0,
-   "pct": -1.85,
+   "close": 50.0,
+   "change": -3.0,
+   "pct": -5.66,
    "market": "twse"
   },
   "6515": {
    "name": "穎崴",
-   "close": 2955.0,
-   "change": -110.0,
-   "pct": -3.59,
+   "close": 2665.0,
+   "change": -290.0,
+   "pct": -9.81,
    "market": "twse"
   },
   "2347": {
    "name": "聯強",
-   "close": 73.9,
-   "change": -1.0,
-   "pct": -1.34,
+   "close": 73.2,
+   "change": -0.7,
+   "pct": -0.95,
    "market": "twse"
   },
   "1504": {
    "name": "東元",
-   "close": 60.3,
-   "change": 0.3,
-   "pct": 0.5,
+   "close": 59.3,
+   "change": -1.0,
+   "pct": -1.66,
    "market": "twse"
   },
   "6805": {
    "name": "富世達",
-   "close": 1230.0,
-   "change": -130.0,
-   "pct": -9.56,
+   "close": 1125.0,
+   "change": -105.0,
+   "pct": -8.54,
    "market": "twse"
   },
   "1605": {
    "name": "華新",
-   "close": 29.4,
-   "change": -0.2,
-   "pct": -0.68,
+   "close": 28.8,
+   "change": -0.6,
+   "pct": -2.04,
    "market": "twse"
   },
   "2324": {
    "name": "仁寶",
-   "close": 25.8,
-   "change": -0.1,
-   "pct": -0.39,
+   "close": 25.95,
+   "change": 0.15,
+   "pct": 0.58,
    "market": "twse"
   },
   "1402": {
    "name": "遠東新",
-   "close": 26.4,
-   "change": 0.0,
-   "pct": 0.0,
+   "close": 26.55,
+   "change": 0.15,
+   "pct": 0.57,
    "market": "twse"
   },
   "6139": {
    "name": "亞翔",
-   "close": 598.0,
-   "change": 2.0,
-   "pct": 0.34,
-   "market": "twse"
-  },
-  "7750": {
-   "name": "新代",
-   "close": 1790.0,
-   "change": 160.0,
-   "pct": 9.82,
+   "close": 578.0,
+   "change": -20.0,
+   "pct": -3.34,
    "market": "twse"
   },
   "6531": {
    "name": "愛普",
-   "close": 465.0,
-   "change": 0.0,
-   "pct": 0.0,
+   "close": 422.0,
+   "change": -43.0,
+   "pct": -9.25,
    "market": "twse"
   },
   "3532": {
    "name": "台勝科",
-   "close": 194.0,
-   "change": -8.0,
-   "pct": -3.96,
+   "close": 181.0,
+   "change": -13.0,
+   "pct": -6.7,
    "market": "twse"
   },
   "1102": {
    "name": "亞泥",
-   "close": 32.1,
-   "change": -0.05,
-   "pct": -0.16,
+   "close": 31.85,
+   "change": -0.25,
+   "pct": -0.78,
    "market": "twse"
   },
   "8996": {
    "name": "高力",
-   "close": 1260.0,
-   "change": -135.0,
-   "pct": -9.68,
+   "close": 1135.0,
+   "change": -125.0,
+   "pct": -9.92,
    "market": "twse"
   },
   "2610": {
    "name": "華航",
-   "close": 21.55,
-   "change": -0.35,
-   "pct": -1.6,
+   "close": 21.05,
+   "change": -0.5,
+   "pct": -2.32,
    "market": "twse"
   },
   "0050": {
    "name": "元大台灣50",
-   "close": 90.45,
-   "change": -2.7,
-   "pct": -2.9,
+   "close": 87.05,
+   "change": -3.4,
+   "pct": -3.76,
    "market": "twse"
   },
   "006208": {
    "name": "富邦台50",
-   "close": 203.55,
-   "change": -6.25,
-   "pct": -2.98,
+   "close": 196.15,
+   "change": -7.4,
+   "pct": -3.64,
    "market": "twse"
   },
   "0056": {
    "name": "元大高股息",
-   "close": 45.23,
-   "change": -0.69,
-   "pct": -1.5,
+   "close": 44.32,
+   "change": -0.91,
+   "pct": -2.01,
    "market": "twse"
   },
   "00878": {
    "name": "國泰永續高股息",
-   "close": 27.97,
-   "change": -0.3,
-   "pct": -1.06,
+   "close": 27.45,
+   "change": -0.52,
+   "pct": -1.86,
    "market": "twse"
   },
   "00919": {
    "name": "群益台灣精選高息",
-   "close": 26.15,
-   "change": -0.14,
-   "pct": -0.53,
+   "close": 25.87,
+   "change": -0.28,
+   "pct": -1.07,
    "market": "twse"
   }
  },
