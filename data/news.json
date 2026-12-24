@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-24",
- "updated": "2026-12-24T17:37:59+00:00",
+ "updated": "2026-12-24T19:46:11+00:00",
  "news": {
   "2330": [
    {
@@ -167,10 +167,10 @@
     "link": "https://www.ttv.com.tw/finance/view/1220262420285128CDB723FE4508BE3C35AAECF31D75FD37/587"
    },
    {
-    "date": "2026-12-24 11:56",
-    "source": "udn",
-    "title": "中信金增派莊中慶出任董事 明年元旦生效",
-    "link": "https://udn.com/news/story/7239/9961100"
+    "date": "2026-12-24 14:17",
+    "source": "台視全球資訊網",
+    "title": "中信金董事會決議發行無擔保普通公司債，上限400億元",
+    "link": "https://www.ttv.com.tw/finance/view/122026242028ED4E31C967A04766B626F7A2C3589FD69F72/587"
    }
   ],
   "2408": [
@@ -223,10 +223,10 @@
   ],
   "2412": [
    {
-    "date": "2026-12-24 15:15",
-    "source": "經濟日報",
+    "date": "2026-12-24 17:23",
+    "source": "UDN",
     "title": "中華電運動轉播成果豐",
-    "link": "https://money.udn.com/money/story/5710/9961190"
+    "link": "https://udn.com/news/story/7240/9961190"
    },
    {
     "date": "2026-12-24 14:31",
@@ -236,6 +236,12 @@
    }
   ],
   "3017": [
+   {
+    "date": "2026-12-24 16:34",
+    "source": "聚財網",
+    "title": "低軌衛星再度點火！奇鋐強攻漲停、華通 燿華搶搭太空商機",
+    "link": "https://news.wearn.com/c2174751.html"
+   },
    {
     "date": "2026-12-24 14:00",
     "source": "FTNN 新聞網",
@@ -247,12 +253,6 @@
     "source": "工商時報",
     "title": "12／24台股雷達｜資金歸隊所羅門、奇鋐強勢表態原因一次看- 證券",
     "link": "https://www.ctee.com.tw/news/20261224702050-430204"
-   },
-   {
-    "date": "2026-12-24 09:55",
-    "source": "永豐金證券",
-    "title": "今日漲停股｜AI散熱與機器人強勢反彈，奇鋐、所羅門、浩鼎強攻漲停，台股量縮勁揚768點 1224｜豐雲學堂2026 年 12 月",
-    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%BB%8A%E6%97%A5%E6%BC%B2%E5%81%9C%E8%82%A1-AI%E6%95%A3%E7%86%B1%E8%88%87%E6%A9%9F%E5%99%A8%E4%BA%BA%E5%BC%B7%E5%8B%A2%E5%8F%8D%E5%BD%88-%E5%A5%87%E9%8B%90-%E6%89%80%E7%BE%85%E9%96%80-%E6%B5%A9%E9%BC%8E%E5%BC%B7%E6%94%BB%E6%BC%B2%E5%81%9C-%E5%8F%B0%E8%82%A1%E9%87%8F%E7%B8%AE%E5%8B%81%E6%8F%9A768%E9%BB%9E-1224-6b2cc07596c20a220cfed270"
    }
   ],
   "2887": [
@@ -335,6 +335,12 @@
   ],
   "2345": [
    {
+    "date": "2026-12-24 15:27",
+    "source": "經濟日報",
+    "title": "美BIS清單誤植 智邦申請更正",
+    "link": "https://money.udn.com/money/story/5710/9961129"
+   },
+   {
     "date": "2026-12-24 10:13",
     "source": "聚財網",
     "title": "烏龍捲美黑名單！ 智邦已向BIS遞件除名 獲美方收悉審查",
@@ -345,15 +351,15 @@
     "source": "udn",
     "title": "智邦正式向BIS提交書面申請 請求更正實體清單別名誤植",
     "link": "https://udn.com/news/story/121591/9960916?from=udn-relatednews_ch2"
-   },
-   {
-    "date": "2026-12-24 05:01",
-    "source": "Yahoo新聞",
-    "title": "網通走勢分歧！智邦2根跌停終回穩 卻換「它」跌停板",
-    "link": "https://tw.news.yahoo.com/%E7%B6%B2%E9%80%9A%E8%B5%B0%E5%8B%A2%E5%88%86%E6%AD%A7-%E6%99%BA%E9%82%A62%E6%A0%B9%E8%B7%8C%E5%81%9C%E7%B5%82%E5%9B%9E%E7%A9%A9-%E5%8D%BB%E6%8F%9B-%E5%AE%83-%E8%B7%8C%E5%81%9C%E6%9D%BF-045100671.html"
    }
   ],
   "2884": [
+   {
+    "date": "2026-12-24 17:57",
+    "source": "UDN",
+    "title": "玉山金挺體育 獲運動推手獎七大獎項",
+    "link": "https://udn.com/news/story/7239/9961273"
+   },
    {
     "date": "2026-12-24 10:35",
     "source": "中央社 CNA",
@@ -1339,6 +1345,12 @@
   ],
   "2376": [
    {
+    "date": "2026-12-24 14:22",
+    "source": "TradingView",
+    "title": "營收速報 - 技嘉(2376)9月營收630.99億元年增率高達125.45％",
+    "link": "https://it.tradingview.com/news/cnyes:955082429acdf:0/"
+   },
+   {
     "date": "2026-12-24 11:11",
     "source": "Yahoo股市",
     "title": "技嘉尾牙》捲輝達風波！葉培城霸氣喊「沒在怕、不碰灰色地帶」...明年不算東南亞業績仍高度成長",
@@ -1349,12 +1361,6 @@
     "source": "鉅亨網",
     "title": "〈技嘉尾牙〉歐美與地端AI雙引擎撐腰 董座葉培城喊不計東南亞明年照樣高成長",
     "link": "https://news.cnyes.com/news/print/6704118"
-   },
-   {
-    "date": "2026-12-24 10:21",
-    "source": "MoneyDJ理財網",
-    "title": "技嘉董座：不計東南亞業績，明年仍有高度成長把握 - 台股 - 新聞",
-    "link": "https://m.moneydj.com/news/twStock/fff14682-0c5b-4847-b8a9-d49f0648853e"
    }
   ],
   "1504": [
