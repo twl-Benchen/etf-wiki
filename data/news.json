@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-24",
- "updated": "2026-12-25T17:33:56+00:00",
+ "updated": "2026-12-25T19:32:28+00:00",
  "news": {
   "2330": [
    {
@@ -245,9 +245,21 @@
     "source": "蕃新聞",
     "title": "網通買氣夯 中華電每人發3萬 前11月EPS 5.11元超越財測",
     "link": "https://n.yam.com/Article/20261224191956"
+   },
+   {
+    "date": "2026-12-24 05:37",
+    "source": "LINE TODAY",
+    "title": "中華電發激勵獎金每人3萬元創歷年最高| 經濟日報",
+    "link": "https://today.line.me/tw/v3/article/NvMYpnk"
    }
   ],
   "3017": [
+   {
+    "date": "2026-12-24 22:25",
+    "source": "永豐金證券",
+    "title": "今日漲停股｜AI散熱與機器人強勢反彈，奇鋐、所羅門、浩鼎強攻漲停，台股量縮勁揚768點 1224｜豐雲學堂2026 年 12 月",
+    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%BB%8A%E6%97%A5%E6%BC%B2%E5%81%9C%E8%82%A1-AI%E6%95%A3%E7%86%B1%E8%88%87%E6%A9%9F%E5%99%A8%E4%BA%BA%E5%BC%B7%E5%8B%A2%E5%8F%8D%E5%BD%88-%E5%A5%87%E9%8B%90-%E6%89%80%E7%BE%85%E9%96%80-%E6%B5%A9%E9%BC%8E%E5%BC%B7%E6%94%BB%E6%BC%B2%E5%81%9C-%E5%8F%B0%E8%82%A1%E9%87%8F%E7%B8%AE%E5%8B%81%E6%8F%9A768%E9%BB%9E-1224-6b2cc07596c20a220cfed270"
+   },
    {
     "date": "2026-12-24 16:34",
     "source": "聚財網",
@@ -259,12 +271,6 @@
     "source": "FTNN 新聞網",
     "title": "低軌衛星股行情點燃？指標股走勢分歧「華通漲逾4%」 奇鋐亮燈止跌、兆赫卻摔7%",
     "link": "https://www.ftnn.com.tw/news/608167"
-   },
-   {
-    "date": "2026-12-24 10:39",
-    "source": "工商時報",
-    "title": "12／24台股雷達｜資金歸隊所羅門、奇鋐強勢表態原因一次看- 證券",
-    "link": "https://www.ctee.com.tw/news/20261224702050-430204"
    }
   ],
   "2887": [
