@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-24",
- "updated": "2026-12-25T06:50:37+00:00",
+ "updated": "2026-12-25T15:22:07+00:00",
  "news": {
   "2330": [
    {
@@ -37,10 +37,10 @@
     "link": "https://news.wearn.com/c2174653.html"
    },
    {
-    "date": "2026-12-24 10:41",
-    "source": "udn",
-    "title": "蔡力行躋身全球最佳CEO第四強 《經濟學人》肯定聯發科AI轉型有成",
-    "link": "https://udn.com/news/story/7240/9960995"
+    "date": "2026-12-24 10:48",
+    "source": "聚財網",
+    "title": "蔡力行躋身全球最佳 CEO 第四強 《經濟學人》肯定聯發科 AI 轉型有成",
+    "link": "https://news.wearn.com/c2174617.html"
    }
   ],
   "2308": [
@@ -297,16 +297,16 @@
     "link": "https://www.chinatimes.com/newspapers/20261225000385-260206"
    },
    {
+    "date": "2026-12-24 19:00",
+    "source": "工商時報",
+    "title": "創意跌深反彈站回月線- 日報",
+    "link": "https://www.ctee.com.tw/news/20261225700217-439901"
+   },
+   {
     "date": "2026-12-24 10:45",
     "source": "FTNN 新聞網",
     "title": "創意才剛吞跌停！今強彈逾8％收復半年線 外資連3買透露關鍵訊號",
     "link": "https://www.ftnn.com.tw/news/608110"
-   },
-   {
-    "date": "2026-12-24 09:13",
-    "source": "JUKSY 街星",
-    "title": "創意股價跌停隔天強彈逾6%！11月營收86億元年增118%創新高！",
-    "link": "https://www.juksy.com/article/160714"
    }
   ],
   "2885": [
@@ -353,10 +353,10 @@
   ],
   "2345": [
    {
-    "date": "2026-12-24 15:27",
-    "source": "經濟日報",
+    "date": "2026-12-24 17:29",
+    "source": "UDN",
     "title": "美BIS清單誤植 智邦申請更正",
-    "link": "https://money.udn.com/money/story/5710/9961129"
+    "link": "https://udn.com/news/story/7240/9961129?from=udn-relatednews_ch2"
    },
    {
     "date": "2026-12-24 10:13",
@@ -365,10 +365,10 @@
     "link": "https://news.wearn.com/c2174594.html"
    },
    {
-    "date": "2026-12-24 10:05",
-    "source": "udn",
-    "title": "智邦正式向BIS提交書面申請 請求更正實體清單別名誤植",
-    "link": "https://udn.com/news/story/121591/9960916?from=udn-relatednews_ch2"
+    "date": "2026-12-24 10:06",
+    "source": "經濟日報",
+    "title": "智邦正式向 BIS 提交書面申請 請求更正實體清單別名誤植",
+    "link": "https://money.udn.com/money/story/5612/9960916"
    }
   ],
   "2884": [
@@ -479,6 +479,12 @@
   ],
   "2301": [
    {
+    "date": "2026-12-24 19:42",
+    "source": "聚財網",
+    "title": "AI缺電成新戰場！台達電、光寶科、高力、宏致齊亮燈",
+    "link": "https://news.wearn.com/c2159811.html"
+   },
+   {
     "date": "2026-12-24 07:01",
     "source": "台灣好新聞",
     "title": "聖誕庫藏股大禮包！可成擬砸52.5億買回4.93%股本、光寶科飆6.97%",
@@ -489,12 +495,6 @@
     "source": "旺得富理財網",
     "title": "庫藏股護盤誰玩真的？欣興砸17億100％火速買足、光寶科首日飆7％ 專家最推「這1檔」買回就註銷- 上市櫃",
     "link": "https://wantrich.chinatimes.com/news/20261224900280-420101"
-   },
-   {
-    "date": "2026-12-24 04:40",
-    "source": "Yahoo股市",
-    "title": "從高點一路摔近4成！光寶科出手砸最高25.5億「買回1萬張庫藏股」 今勁揚逾6%",
-    "link": "https://tw.stock.yahoo.com/news/%E5%BE%9E%E9%AB%98%E9%BB%9E-%E8%B7%AF%E6%91%94%E8%BF%914%E6%88%90-%E5%85%89%E5%AF%B6%E7%A7%91%E5%87%BA%E6%89%8B%E7%A0%B8%E6%9C%80%E9%AB%9825-5%E5%84%84-%E8%B2%B7%E5%9B%9E1%E8%90%AC%E5%BC%B5%E5%BA%AB%E8%97%8F%E8%82%A1-043300553.html"
    }
   ],
   "4958": [
@@ -951,22 +951,10 @@
   ],
   "8996": [
    {
-    "date": "2026-12-21 02:17",
-    "source": "聚財網",
-    "title": "AI缺電商機升溫！高力傳獲大追單，燃料電池股盤中走勢分歧",
-    "link": "https://news.wearn.com/c2171761.html"
-   },
-   {
-    "date": "2026-12-21 00:20",
-    "source": "旺得富理財網",
-    "title": "《台北股市》注意股：21日37檔高力、世芯-KY、智邦、聯亞、普鴻等- 上市櫃",
-    "link": "https://wantrich.chinatimes.com/news/20261221900073-420101"
-   },
-   {
-    "date": "2026-12-21 00:00",
-    "source": "富聯網",
-    "title": "經濟證券頭條：高力燃料電池獲大追單",
-    "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=2460610002&PU=0009"
+    "date": "2026-12-24 04:45",
+    "source": "CMoney投資網誌",
+    "title": "【12:45 即時新聞】高力(8996)盤中走強，市場聚焦AI液冷與燃料電池題材",
+    "link": "https://cmnews.com.tw/article/cmoneyairesearcher-e15f01c8-ff54-11f1-9106-f34daf639d7f"
    }
   ],
   "2317": [
@@ -1213,10 +1201,10 @@
   ],
   "2324": [
    {
-    "date": "2026-12-17 01:00",
+    "date": "2026-12-24 08:00",
     "source": "經濟日報",
-    "title": "IBM 衝量子運算 喊相關營收十年內站上300億美元 仁寶、金寶可望率先受惠",
-    "link": "https://money.udn.com/money/story/5612/9940063"
+    "title": "輝達 AI 伺服器暫停出貨？華碩與仁寶回應了",
+    "link": "https://money.udn.com/money/story/5612/9923251"
    }
   ],
   "7750": [
@@ -1303,10 +1291,10 @@
     "link": "https://news.wearn.com/c2174493.html"
    },
    {
-    "date": "2026-12-24 02:57",
-    "source": "CMoney投資網誌",
-    "title": "【10:57 即時新聞】大聯大(3702)勁揚8%守強勢區，投信與主動式買盤成焦點",
-    "link": "https://cmnews.com.tw/article/cmoneyairesearcher-cc73ee6a-ff45-11f1-974c-3dcc974fde9c"
+    "date": "2026-12-24 08:00",
+    "source": "經濟日報",
+    "title": "00919兩檔新成分股走強 文曄、大聯大兩日累計漲逾一成",
+    "link": "https://money.udn.com/money/story/5607/9960299"
    }
   ],
   "1605": [
@@ -1367,10 +1355,10 @@
     "link": "https://money.udn.com/money/story/5710/9961124"
    },
    {
-    "date": "2026-12-24 11:44",
-    "source": "udn",
+    "date": "2026-12-24 11:53",
+    "source": "聚財網",
     "title": "亞翔法說會／首鬆口明年赴美設公司！總座蔣曉麟：客戶還不讓我們休息",
-    "link": "https://udn.com/news/story/7252/9961080"
+    "link": "https://news.wearn.com/c2174659.html"
    }
   ],
   "2610": [
