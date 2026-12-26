@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-24",
- "updated": "2026-12-25T19:32:28+00:00",
+ "updated": "2026-12-26T06:31:40+00:00",
  "news": {
   "2330": [
    {
@@ -1101,16 +1101,16 @@
     "link": "https://vocus.cc/article/6b2cd09ffd89780001ff3fe4"
    },
    {
+    "date": "2026-12-24 08:00",
+    "source": "經濟日報",
+    "title": "藥華藥營收／8月26.17億元、年增105.43% 美日 ET 藥證將挹注新動能",
+    "link": "https://money.udn.com/money/story/5612/9736088"
+   },
+   {
     "date": "2026-12-24 03:42",
     "source": "CMoney投資網誌",
     "title": "【即時新聞】藥華藥(6446)新藥利多點火，這「4檔生技概念股」買氣爆棚接棒攻！",
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-11278bb2-ff4c-11f1-8935-de6ac2e29fa1"
-   },
-   {
-    "date": "2026-12-24 02:48",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】藥華藥營收暴增101%創新高，法人連3買狂掃還能追？",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-88edc72b-ff44-11f1-9000-a4fcf87e62bd"
    }
   ],
   "6213": [
