@@ -1,9 +1,15 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-28",
- "updated": "2026-12-28T18:20:57+00:00",
+ "updated": "2026-12-28T21:27:33+00:00",
  "news": {
   "2330": [
+   {
+    "date": "2026-12-28 16:00",
+    "source": "TradingView",
+    "title": "台積電美國廠買設備也要北京點頭？美中晶片戰4大極端情境曝光",
+    "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9nTkJvb3Nsb3ZNbk4ydkxMRWlxcTJQNXhLcXhjeDBlWjNnT202cUIyUGYtbnc4WXhCUkNjWl9HeTRNb2lfWEFKZUlac2E0SkhZY3RiUzg5WWlMU19BRTNTSHNxbE8?oc=5"
+   },
    {
     "date": "2026-12-28 11:07",
     "source": "CMoney投資網誌",
@@ -15,12 +21,6 @@
     "source": "Yahoo股市",
     "title": "逾50萬人注意！00929換股16進16出 增台積電刪鴻海、聯電",
     "link": "https://tw.stock.yahoo.com/news/%E9%80%BE50%E8%90%AC%E4%BA%BA%E6%B3%A8%E6%84%8F%EF%BC%8100929%E6%8F%9B%E8%82%A116%E9%80%B216%E5%87%BA-%E5%A2%9E%E5%8F%B0%E7%A9%8D%E9%9B%BB%E5%88%AA%E9%B4%BB%E6%B5%B7%E3%80%81%E8%81%AF%E9%9B%BB-105709203.html"
-   },
-   {
-    "date": "2026-12-28 10:13",
-    "source": "鉅亨網",
-    "title": "〈ETF成分股調整〉00929換股聚焦半導體！台積電、群聯入列 鴻海、廣達遭剔除",
-    "link": "https://news.cnyes.com/news/id/6706734"
    }
   ],
   "2454": [
@@ -155,6 +155,12 @@
   ],
   "2891": [
    {
+    "date": "2026-12-28 14:05",
+    "source": "BigGo 財經",
+    "title": "投信倒貨中信金9.71萬張 金融股成三大法人提款機",
+    "link": "https://finance.biggo.com.tw/news/9c21de39-1985-4e6b-8e18-6ebc571bda73"
+   },
+   {
     "date": "2026-12-28 13:30",
     "source": "FTNN 新聞網",
     "title": "三大法人大砍金融股！中信金、永豐金、華南金全淪提款機 出貨名單一次看",
@@ -165,17 +171,11 @@
     "source": "ETtoday財經雲",
     "title": "封關前買盤縮手！ 外資小買14億元、敲進中信金4檔金控股",
     "link": "https://finance.ettoday.net/news/3296085"
-   },
-   {
-    "date": "2026-12-28 08:50",
-    "source": "永豐金證券",
-    "title": "三大法人買賣超 – 外資買超(2891)中信金、(2383)台光電，投信買超(3036)文曄、(8299)群聯，法人合計買超26.31億元",
-    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2891-%E4%B8%AD%E4%BF%A1%E9%87%91--2383-%E5%8F%B0%E5%85%89%E9%9B%BB-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-3036-%E6%96%87%E6%9B%84--8299-%E7%BE%A4%E8%81%AF-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%8526-31%E5%84%84%E5%85%83--1228--6b321f3431469d21f8884611"
    }
   ],
   "2408": [
    {
-    "date": "2026-12-28 07:20",
+    "date": "2026-12-28 07:27",
     "source": "Yahoo股市",
     "title": "記憶體臉色泛綠！DRAM雙雄走勢分歧「南亞科守平盤」 群聯逆勢漲逾2%、宜鼎卻摔4%",
     "link": "https://tw.stock.yahoo.com/news/%E8%A8%98%E6%86%B6%E9%AB%94%E8%87%89%E8%89%B2%E6%B3%9B%E7%B6%A0-dram%E9%9B%99%E9%9B%84%E8%B5%B0%E5%8B%A2%E5%88%86%E6%AD%A7-%E5%8D%97%E4%BA%9E%E7%A7%91%E5%AE%88%E5%B9%B3%E7%9B%A4-%E7%BE%A4%E8%81%AF%E9%80%86%E5%8B%A2%E6%BC%B2%E9%80%BE2-%E5%AE%9C%E9%BC%8E%E5%8D%BB%E6%91%944-072000985.html"
@@ -203,6 +203,12 @@
   ],
   "2382": [
    {
+    "date": "2026-12-28 12:59",
+    "source": "壹蘋新聞網",
+    "title": "52萬股民注意！00929年終大換股 納台積電、剔鴻海廣達",
+    "link": "https://news.nextapple.com/finance/20261228/3A80C4553B64E3DBFCF978B1DCCB170D"
+   },
+   {
     "date": "2026-12-28 10:13",
     "source": "鉅亨網",
     "title": "〈ETF成分股調整〉00929換股聚焦半導體！台積電、群聯入列 鴻海、廣達遭剔除",
@@ -213,15 +219,15 @@
     "source": "TVBS新聞",
     "title": "00929大換血！重新擁抱台積電 剔鴻海、廣達等16檔",
     "link": "https://news.tvbs.com.tw/money/4071777"
-   },
-   {
-    "date": "2026-12-28 02:30",
-    "source": "FTNN 新聞網",
-    "title": "Vera Rubin「只租不賣」！鴻海、廣達、緯創何去何從…法人超詳解曝光：1類ODM逆勢利多",
-    "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE8xRHN5aS1XZ3lMU0NLd2xydmoyUE10Z01fSjg4QktBb0xLLURqd2NqbGR3ZDlWMmxPN2J5a19saVJFZHM4azlPM2M0UQ?oc=5"
    }
   ],
   "2412": [
+   {
+    "date": "2026-12-28 19:00",
+    "source": "工商時報",
+    "title": "長榮航太、中華電法人青睞- 日報",
+    "link": "https://www.ctee.com.tw/news/20261229700266-439901"
+   },
    {
     "date": "2026-12-28 07:06",
     "source": "富聯網",
@@ -231,7 +237,7 @@
   ],
   "3017": [
    {
-    "date": "2026-12-28 11:26",
+    "date": "2026-12-28 11:28",
     "source": "聚財網",
     "title": "AI散熱從地球燒到太空！健策、奇鋐搶攻下一波商機",
     "link": "https://news.wearn.com/c2176260.html"
@@ -295,7 +301,7 @@
   ],
   "3653": [
    {
-    "date": "2026-12-28 11:26",
+    "date": "2026-12-28 11:28",
     "source": "聚財網",
     "title": "AI散熱從地球燒到太空！健策、奇鋐搶攻下一波商機",
     "link": "https://news.wearn.com/c2176260.html"
@@ -309,22 +315,22 @@
   ],
   "2059": [
    {
+    "date": "2026-12-28 18:53",
+    "source": "經濟日報",
+    "title": "股市動盪 川湖百億公司債 展延發行三個月",
+    "link": "https://money.udn.com/money/amp/story/5607/9967300"
+   },
+   {
+    "date": "2026-12-28 17:48",
+    "source": "UDN",
+    "title": "川湖 兩檔有看頭",
+    "link": "https://udn.com/vote2026/story/7255/9967018"
+   },
+   {
     "date": "2026-12-28 09:57",
     "source": "優分析 UAnalyze",
     "title": "伺服器滑軌大廠川湖(2059)百億募資案確定延期，擴產進度有變？",
     "link": "https://uanalyze.com.tw/articles/1659865376"
-   },
-   {
-    "date": "2026-12-28 07:48",
-    "source": "聯合新聞網",
-    "title": "股市震盪 川湖百億元公司債展延三個月",
-    "link": "https://udn.com/news/story/121591/9966531?from=udn-ch1_breaknews-1-0-news"
-   },
-   {
-    "date": "2026-12-28 06:38",
-    "source": "鉅亨網",
-    "title": "川湖:公告本公司審計委員會、薪資報酬委員會及提名委員會之委員逝世解任",
-    "link": "https://news.cnyes.com/news/id/6706614"
    }
   ],
   "2345": [
@@ -336,6 +342,12 @@
    }
   ],
   "2884": [
+   {
+    "date": "2026-12-28 18:09",
+    "source": "經濟日報",
+    "title": "玉山金榮獲 CDP 3A 最高評等",
+    "link": "https://money.udn.com/money/story/5613/9967329"
+   },
    {
     "date": "2026-12-28 10:40",
     "source": "中央社 CNA",
@@ -421,6 +433,12 @@
   ],
   "3008": [
    {
+    "date": "2026-12-28 17:54",
+    "source": "UDN",
+    "title": "兩款iPhone 18明年3月開賣 挹注台積電、鴻海、大立光等下季出貨",
+    "link": "https://udn.com/news/story/7240/9967218"
+   },
+   {
     "date": "2026-12-28 09:35",
     "source": "Yahoo股市",
     "title": "光電股整片綠油油！面板三雄全吞連4跌、大立光反漲半根 惠特逆勢飆漲停、冠西電漲逾6%",
@@ -431,20 +449,14 @@
     "source": "中時新聞網",
     "title": "大立光扮多頭重返4000元 7檔光學股同步上攻",
     "link": "https://www.chinatimes.com/realtimenews/20261228002344-260410"
-   },
-   {
-    "date": "2026-12-28 03:20",
-    "source": "CMoney投資網誌",
-    "title": "【11:20 即時新聞】大立光(3008)股價走強，焦點回到高價股與光學族群",
-    "link": "https://cmnews.com.tw/article/cmoneyairesearcher-b2ede773-026d-11f2-9232-87c214ab5321"
    }
   ],
   "2357": [
    {
-    "date": "2026-12-24 07:32",
-    "source": "遠見雜誌",
-    "title": "技嘉、華碩被美國點名追查！兩個關鍵內幕大公開",
-    "link": "https://www.gvm.com.tw/article/135601"
+    "date": "2026-12-28 02:31",
+    "source": "工商時報",
+    "title": "PC三巨頭庫存爆炸！華碩、宏碁、微星囤貨衝6,454億、年增近140％ 跌價風險攀升- 證券",
+    "link": "https://www.ctee.com.tw/news/20261228700761-430201"
    }
   ],
   "2301": [
@@ -463,10 +475,10 @@
   ],
   "4958": [
    {
-    "date": "2026-12-24 21:44",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】AI加持PCB產值預估達1.2兆，臻鼎-KY擴展佈局迎強勁成長動能！",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-2faff3a4-ffe3-11f1-b45b-723e2e526e76"
+    "date": "2026-12-28 10:38",
+    "source": "鉅亨網",
+    "title": "臻鼎-KY:代子公司禮鼎半導體科技(深圳)股份有限公司公告取得機器設備",
+    "link": "https://news.cnyes.com/news/id/6706979"
    }
   ],
   "2368": [
@@ -479,10 +491,10 @@
   ],
   "3045": [
    {
-    "date": "2026-12-28 11:34",
-    "source": "聯合新聞網",
-    "title": "賣股換現金！台灣大續賣庫藏股 可望拿回百億現金",
-    "link": "https://udn.com/news/story/7252/9966972"
+    "date": "2026-12-28 16:41",
+    "source": "聚財網",
+    "title": "賣股換現金！ 台灣大續賣庫藏股 可望拿回百億現金",
+    "link": "https://news.wearn.com/c2176272.html"
    },
    {
     "date": "2026-12-28 10:58",
@@ -595,16 +607,10 @@
   ],
   "6770": [
    {
-    "date": "2026-12-24 12:30",
-    "source": "FTNN 新聞網",
-    "title": "資本支出暴增至1389億元！外資不買單狂甩「二哥」1.4萬張 南亞科、力積電也難逃大砍刀",
-    "link": "https://www.ftnn.com.tw/news/608203"
-   },
-   {
-    "date": "2026-12-24 03:41",
-    "source": "口袋證券",
-    "title": "晶圓代工漲價何時反映在毛利率？力積電先升至 48%，聯電預估均價 2027 年轉升",
-    "link": "https://www.pocket.tw/school/articles/article-my0zxs6n/"
+    "date": "2026-12-28 19:02",
+    "source": "經濟日報",
+    "title": "成熟製程代工下季漲兩成 力積電、聯電坐擁雙重利多",
+    "link": "https://money.udn.com/money/story/5612/9967289"
    }
   ],
   "2002": [
@@ -625,6 +631,12 @@
   ],
   "3036": [
    {
+    "date": "2026-12-28 16:32",
+    "source": "經濟日報",
+    "title": "12檔挾量表態股短多亮點 文曄、瑞昱等擁題材 股價逆勢走揚 | 市場焦點 | 證券",
+    "link": "https://money.udn.com/money/story/5607/9967046"
+   },
+   {
     "date": "2026-12-28 13:11",
     "source": "CMoney投資網誌",
     "title": "【最新消息】文曄站上220元關卡，「半導體通路商」連4天上漲！-起漲K線",
@@ -635,15 +647,15 @@
     "source": "LINE TODAY",
     "title": "資金流向／投信連8天買超IC通路雙雄23萬張 文曄量價齊揚，大聯大爆量漲不動| 優分析",
     "link": "https://today.line.me/tw/v3/article/peMQPRe"
-   },
-   {
-    "date": "2026-12-28 08:50",
-    "source": "永豐金證券",
-    "title": "三大法人買賣超 – 外資買超(2891)中信金、(2383)台光電，投信買超(3036)文曄、(8299)群聯，法人合計買超26.31億元",
-    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2891-%E4%B8%AD%E4%BF%A1%E9%87%91--2383-%E5%8F%B0%E5%85%89%E9%9B%BB-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-3036-%E6%96%87%E6%9B%84--8299-%E7%BE%A4%E8%81%AF-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%8526-31%E5%84%84%E5%85%83--1228--6b321f3431469d21f8884611"
    }
   ],
   "4938": [
+   {
+    "date": "2026-12-28 20:10",
+    "source": "中時新聞網",
+    "title": "熱門股－和碩 利多激勵股價揚",
+    "link": "https://www.chinatimes.com/newspapers/20261229000365-260206"
+   },
    {
     "date": "2026-12-28 05:45",
     "source": "聚財網",
@@ -655,12 +667,6 @@
     "source": "Yahoo股市",
     "title": "〈焦點股〉和碩AI、車用業務效益浮現 大漲逾半根停板拚站回90元關卡",
     "link": "https://tw.stock.yahoo.com/news/%E7%84%A6%E9%BB%9E%E8%82%A1-%E5%92%8C%E7%A2%A9ai-%E8%BB%8A%E7%94%A8%E6%A5%AD%E5%8B%99%E6%95%88%E7%9B%8A%E6%B5%AE%E7%8F%BE-%E5%A4%A7%E6%BC%B2%E9%80%BE%E5%8D%8A%E6%A0%B9%E5%81%9C%E6%9D%BF%E6%8B%9A%E7%AB%99%E5%9B%9E90%E5%85%83%E9%97%9C%E5%8D%A1-031122283.html"
-   },
-   {
-    "date": "2026-12-28 03:48",
-    "source": "Yahoo股市",
-    "title": "無懼大盤亂流！和碩逆勢大漲7%重返90元 寫一個半月新高",
-    "link": "https://tw.stock.yahoo.com/news/%E7%84%A1%E6%87%BC%E5%A4%A7%E7%9B%A4%E4%BA%82%E6%B5%81%EF%BC%81%E5%92%8C%E7%A2%A9%E9%80%86%E5%8B%A2%E5%A4%A7%E6%BC%B27%E9%87%8D%E8%BF%9490%E5%85%83-%E5%AF%AB%E4%B8%80%E5%80%8B%E5%8D%8A%E6%9C%88%E6%96%B0%E9%AB%98-034634840.html"
    }
   ],
   "3044": [
@@ -708,6 +714,18 @@
    }
   ],
   "2409": [
+   {
+    "date": "2026-12-28 19:15",
+    "source": "三立新聞",
+    "title": "友達股價連3跌！本益比飆破265倍 力守淨值20元保衛戰",
+    "link": "https://inews.setn.com/news/1962910"
+   },
+   {
+    "date": "2026-12-28 19:12",
+    "source": "鏡週刊Mirror Media",
+    "title": "友達連3跌！力守20元淨值保衛戰 - 鏡週刊Mirror Media",
+    "link": "https://www.mirrormedia.mg/external/setn_1962910"
+   },
    {
     "date": "2026-12-28 01:57",
     "source": "Yahoo股市",
@@ -797,6 +815,12 @@
   ],
   "2492": [
    {
+    "date": "2026-12-28 19:03",
+    "source": "經濟日報",
+    "title": "華新科擴產 兩年砸120億",
+    "link": "https://money.udn.com/money/story/5612/9967285"
+   },
+   {
     "date": "2026-12-28 13:23",
     "source": "聚財網",
     "title": "華新科大擴產 今明年資本支出120億元",
@@ -807,12 +831,6 @@
     "source": "鉅亨網",
     "title": "〈華新科法說〉明年電阻、MLCC擴產1成 資本支出衝百億元",
     "link": "https://news.cnyes.com/news/id/6706871"
-   },
-   {
-    "date": "2026-12-28 11:46",
-    "source": "BigGo 財經",
-    "title": "華新科 2026-12-28 法說會",
-    "link": "https://finance.biggo.com.tw/quote/2492.TW/earnings-call/TW_2492.TW_2026-12-28"
    }
   ],
   "1802": [
@@ -1011,7 +1029,7 @@
   ],
   "6446": [
    {
-    "date": "2026-12-28 14:22",
+    "date": "2026-12-28 14:37",
     "source": "生技投資第一站-Genet觀點",
     "title": "藥華藥(6446)Ropeg疾病修飾潛力再添科學實證 獲國際期刊肯定(12/28股價1445元) - 生技投資第一站-Genet觀點",
     "link": "https://www.genetinfo.com/investment/featured/item/100243.html"
@@ -1099,10 +1117,10 @@
   ],
   "2324": [
    {
-    "date": "2026-12-28 16:26",
-    "source": "經濟日報",
+    "date": "2026-12-28 17:53",
+    "source": "UDN",
     "title": "仁寶攜台大 衝前瞻科研",
-    "link": "https://money.udn.com/money/story/5710/9967034"
+    "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9vbXNXOWNLdi11VENfaDM1UUZzSUdyd1lYZERuVDR1QUt1VDZ3MWVjckYteDFoU0ZseUtHYWZfRHZUTFJubUlBTEo1S3pPbmNH0gFWQVVfeXFMUFFDaWdXLUloZVBjeHVRZEE4X3E4Y1BQUGtZd1U2UkV6NVpFZl96VjBFbS12WmV3TFBFX0FWbXg0X28tUm9WdGN4TmRrZVlIWFU0N0t4WlE?oc=5"
    },
    {
     "date": "2026-12-28 14:15",
@@ -1181,6 +1199,12 @@
   ],
   "2379": [
    {
+    "date": "2026-12-28 20:10",
+    "source": "中時新聞網",
+    "title": "熱門股－瑞昱 均線呈多頭排列",
+    "link": "https://www.chinatimes.com/newspapers/20261229000363-260206"
+   },
+   {
     "date": "2026-12-28 14:42",
     "source": "CMoney投資網誌",
     "title": "【即時新聞】瑞昱受惠PQC題材與網通升級，28日股價大漲7.23%收890元！",
@@ -1191,15 +1215,15 @@
     "source": "CMoney投資網誌",
     "title": "【即時新聞】瑞昱(2379)卡位後量子密碼資安商機，11月營收年增逾55%創下新高！",
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-b13d2aa9-028a-11f2-bcd5-31a033914d11"
-   },
-   {
-    "date": "2026-12-28 02:31",
-    "source": "CMoney投資網誌",
-    "title": "【10:30 即時新聞】瑞昱(2379)股價走強，AI網通題材成盤中焦點",
-    "link": "https://cmnews.com.tw/article/cmoneyairesearcher-bbdf4904-0266-11f2-85d7-74ce6b3554b0"
    }
   ],
   "3702": [
+   {
+    "date": "2026-12-28 15:21",
+    "source": "自由時報",
+    "title": "熱門股》納00919新歡 投信連12買大聯大",
+    "link": "https://stock.ltn.com.tw/article/lhvvch2y1nt2"
+   },
    {
     "date": "2026-12-28 11:09",
     "source": "LINE TODAY",
@@ -1211,12 +1235,6 @@
     "source": "鉅亨網",
     "title": "大聯大:代子公司世平興業(股)公司公告新增資金貸與金額達處理準則第二十二條第一項第二款及第三款標準",
     "link": "https://news.cnyes.com/news/id/6706890"
-   },
-   {
-    "date": "2026-12-28 03:54",
-    "source": "CMoney投資網誌",
-    "title": "【11:53 即時新聞】大聯大(3702)股價走強，AI通路動能成盤中焦點",
-    "link": "https://cmnews.com.tw/article/cmoneyairesearcher-523a604a-0272-11f2-a22d-3273c036ec0c"
    }
   ],
   "1605": [
@@ -1259,22 +1277,22 @@
   ],
   "6139": [
    {
+    "date": "2026-12-28 20:10",
+    "source": "中時新聞網",
+    "title": "亞翔雙引擎 明年營運喊衝",
+    "link": "https://www.chinatimes.com/newspapers/20261229000338-260206"
+   },
+   {
+    "date": "2026-12-28 19:00",
+    "source": "工商時報",
+    "title": "亞翔雙引擎明年營運喊衝- 日報",
+    "link": "https://www.ctee.com.tw/news/20261229700199-439901"
+   },
+   {
     "date": "2026-12-28 12:58",
     "source": "CMoney投資網誌",
     "title": "【最新消息】12/28僅2檔站回5日線，超跌績優成長股先看日電貿、亞翔-起漲K線",
     "link": "https://cmnews.com.tw/article/supertrendk-6e05290b-02be-11f2-8db8-51a4acb7c675"
-   },
-   {
-    "date": "2026-12-28 06:25",
-    "source": "Yahoo股市",
-    "title": "亞翔新簽約衝上3,604億元 在手工程達4,492億元！新加坡成主要成長市場",
-    "link": "https://tw.stock.yahoo.com/news/%E4%BA%9E%E7%BF%94%E6%96%B0%E7%B0%BD%E7%B4%84%E8%A1%9D%E4%B8%8A3-604%E5%84%84%E5%85%83-%E5%9C%A8%E6%89%8B%E5%B7%A5%E7%A8%8B%E9%81%944-492%E5%84%84%E5%85%83-%E6%96%B0%E5%8A%A0%E5%9D%A1%E6%88%90%E4%B8%BB%E8%A6%81%E6%88%90%E9%95%B7%E5%B8%82%E5%A0%B4-060317794.html"
-   },
-   {
-    "date": "2026-12-28 03:35",
-    "source": "FTNN 新聞網",
-    "title": "半導體買氣熱絡！「這檔」營運看俏漲38元鎖漲停 亞翔領漲2%、盟立狂飆近7%助攻",
-    "link": "https://www.ftnn.com.tw/news/608880"
    }
   ],
   "2610": [
@@ -1291,6 +1309,12 @@
     "source": "鉅亨網",
     "title": "合庫金:代子公司合作金庫資產管理股份有限公司公告董事異動(董事異動達三分之一以上)",
     "link": "https://news.cnyes.com/news/id/6706989"
+   },
+   {
+    "date": "2026-12-28 11:23",
+    "source": "鉅亨網",
+    "title": "合庫金:代子公司合作金庫商業銀行公告董事會決議通過增加「寶通大樓都市更新案」營造工程預算",
+    "link": "https://news.cnyes.com/news/id/6706987"
    }
   ],
   "3034": [
