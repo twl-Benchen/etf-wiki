@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-30",
- "updated": "2026-12-30T18:21:54+00:00",
+ "updated": "2026-12-30T20:31:39+00:00",
  "news": {
   "2330": [
    {
@@ -167,13 +167,19 @@
     "link": "https://news.cnyes.com/news/id/6709407"
    },
    {
-    "date": "2026-12-30 07:32",
-    "source": "永豐金證券",
-    "title": "三大法人買賣超 – 外資買超(2891)中信金、(2383)台光電，投信買超(3036)文曄、(8299)群聯，法人合計買超26.31億元",
-    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2891-%E4%B8%AD%E4%BF%A1%E9%87%91--2383-%E5%8F%B0%E5%85%89%E9%9B%BB-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-3036-%E6%96%87%E6%9B%84--8299-%E7%BE%A4%E8%81%AF-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%8526-31%E5%84%84%E5%85%83--1228--6b321f3431469d21f8884611"
+    "date": "2026-12-30 09:57",
+    "source": "鉅亨網",
+    "title": "中信金:代子公司台灣人壽公告董事會決議發行累積次順位公司債。",
+    "link": "https://news.cnyes.com/news/id/6709403"
    }
   ],
   "2408": [
+   {
+    "date": "2026-12-30 18:04",
+    "source": "三立新聞",
+    "title": "記憶體股還要熬多久？4投顧曝：最快「這時間」迎轉機 南亞科逆勢喊買",
+    "link": "https://inews.setn.com/news/1964169"
+   },
    {
     "date": "2026-12-30 07:31",
     "source": "鉅亨網",
@@ -185,12 +191,6 @@
     "source": "CMoney投資網誌",
     "title": "【即時新聞】南亞科(2408)法說前遭調節，這「2 檔概念股」獲大戶逆勢卡位！",
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-bee12ae4-0401-11f2-aa1b-897e98a32327"
-   },
-   {
-    "date": "2026-12-30 02:44",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】南亞科(2408)宣布法說，記憶體這3檔爆量拉回還能追？",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-e4fdfdce-03fa-11f2-a780-1682ae8dd6dd"
    }
   ],
   "2303": [
@@ -351,10 +351,10 @@
   ],
   "2886": [
    {
-    "date": "2026-12-29 08:42",
-    "source": "玩股網",
-    "title": "同樣一個月跌15%，中信金、第一金、兆豐金竟是三種跌法？",
-    "link": "https://www.wantgoo.com/blog/343059/post/332"
+    "date": "2026-12-30 10:24",
+    "source": "鉅亨網",
+    "title": "兆豐金:代本公司之子公司兆豐證券公告董事會決議投資益創四創業投資股份有限公司",
+    "link": "https://news.cnyes.com/news/id/6709401"
    }
   ],
   "8046": [
@@ -379,22 +379,10 @@
   ],
   "2360": [
    {
-    "date": "2026-12-17 05:58",
-    "source": "旺得富理財網",
-    "title": "多頭回歸！股王信驊衝漲停台達電、致茂重返千金股- 上市櫃",
-    "link": "https://wantrich.chinatimes.com/news/20261217900172-420101"
-   },
-   {
-    "date": "2026-12-17 02:53",
-    "source": "ETtoday財經雲",
-    "title": "1張賺116.5萬！股王信驊率9檔高價股亮燈 台達電、致茂歸隊",
-    "link": "https://finance.ettoday.net/news/3290239"
-   },
-   {
-    "date": "2026-12-17 01:50",
-    "source": "CMoney投資網誌",
-    "title": "【12/17 產業即時新聞】機器視覺/AOI 族群強勢大漲 結合智慧製造與 AI 視覺題材點火，牧德、致茂亮燈漲停",
-    "link": "https://cmnews.com.tw/article/cmoneyairesearcher-45feaecd-f9bc-11f1-a597-4c6e5112073c"
+    "date": "2026-12-30 10:01",
+    "source": "鉅亨網",
+    "title": "致茂:代子公司-中茂電子（深圳）有限公司公告取得不動產使用權資產",
+    "link": "https://news.cnyes.com/news/id/6709397"
    }
   ],
   "2344": [
@@ -427,6 +415,12 @@
   ],
   "3008": [
    {
+    "date": "2026-12-30 18:06",
+    "source": "udn",
+    "title": "大立光2027年1月7日法說 三點聚焦",
+    "link": "https://udn.com/news/story/7252/9971938"
+   },
+   {
     "date": "2026-12-30 09:12",
     "source": "富聯網",
     "title": "《光電股》大立光1月7日法說會登場 FAU訂單與產線進度成焦點",
@@ -437,12 +431,6 @@
     "source": "工商時報",
     "title": "大立光明年1／7法說登場FAU訂單與產線進度成焦點- 證券",
     "link": "https://www.ctee.com.tw/news/20261230701970-430201"
-   },
-   {
-    "date": "2026-12-30 08:14",
-    "source": "富聯網",
-    "title": "個股：大立光(3008)下週四法說會，CPO進展、手機及購地為焦點",
-    "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=2463915002&PU=1002"
    }
   ],
   "2357": [
@@ -503,22 +491,22 @@
   ],
   "3045": [
    {
-    "date": "2026-12-30 15:41",
-    "source": "經濟日報",
+    "date": "2026-12-30 17:42",
+    "source": "udn",
+    "title": "台灣大備戰跨年 網路量能增至八倍",
+    "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBVd2RCbVhkRUQ3MEtmMEpIV3hZX3JQd3VMYktuN1JDOWdsWUlaLUswczdROTFlWlZ5UTA2ZXpUZzBHcE5rTGNfSFJtRGdkQ21N0gFWQVVfeXFMTXZvU1h2TWszTHBYWnR1ek1IWkZGV3RoN3NRYmphYzNOeVpHNkNnYUV1ZjVqOFhXaF9mcFZqeUNFNm9FMTJSbnBFcTBORU1FTWMzNVVuUWc?oc=5"
+   },
+   {
+    "date": "2026-12-30 17:42",
+    "source": "udn",
     "title": "台灣大結盟伊藤忠 拓版圖",
-    "link": "https://money.udn.com/money/story/5710/9971655"
+    "link": "https://udn.com/news/story/7252/9971655"
    },
    {
     "date": "2026-12-30 09:19",
     "source": "鉅亨網",
     "title": "台灣大策略結盟伊藤忠商事 拓展日本、東南亞及美國市場跨境ICT服務",
     "link": "https://news.cnyes.com/news/id/6709255"
-   },
-   {
-    "date": "2026-12-30 09:05",
-    "source": "MoneyDJ理財網",
-    "title": "台灣大攜精誠結盟日本伊藤忠 拓展跨境ICT服務 - 頭條新聞 - 新聞",
-    "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=310edd09-e82c-4a98-bcc9-bb13888d2fac"
    }
   ],
   "3189": [
@@ -617,10 +605,10 @@
   ],
   "3665": [
    {
-    "date": "2026-12-30 11:45",
-    "source": "自由時報",
+    "date": "2026-12-30 12:05",
+    "source": "聚財網",
     "title": "貿聯-KY拓展歐洲機器人市場 新增葡萄牙合作夥伴",
-    "link": "https://stock.ltn.com.tw/article/jgsyhcwxhws1"
+    "link": "https://news.wearn.com/c2177700.html"
    },
    {
     "date": "2026-12-30 02:50",
@@ -1215,6 +1203,12 @@
     "source": "vocus.cc",
     "title": "【首席分析師追蹤報告】瑞昱(2379)：車用乙太網路與網通晶片撐盤，2027Q1調價轉嫁與存貨去化成關鍵變數",
     "link": "https://vocus.cc/article/6b3500cefd8978000164b50b"
+   },
+   {
+    "date": "2026-12-30 10:31",
+    "source": "YouTube",
+    "title": "【精華】瑞昱(2379) 拼天價晉升千金股！旱地拔蔥衝上952元！從12/18的703元起算暴賺超過三成，直球對決神驗證！小力旺、達發第二我準備好了",
+    "link": "https://youtu.be/JcUwT9SSWh8?si=0qzNuX6WyUNiG51T"
    }
   ],
   "3702": [
