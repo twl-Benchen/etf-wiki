@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-31",
- "updated": "2026-12-31T15:53:57+00:00",
+ "updated": "2026-12-31T18:33:26+00:00",
  "news": {
   "2330": [
    {
@@ -85,6 +85,12 @@
   ],
   "1303": [
    {
+    "date": "2026-12-31 14:59",
+    "source": "經濟日報",
+    "title": "台塑、台化賣南亞科股",
+    "link": "https://money.udn.com/money/story/5710/9973869"
+   },
+   {
     "date": "2026-12-31 11:43",
     "source": "CMoney投資網誌",
     "title": "【即時新聞】南亞受惠台股封關行情，全年股價大漲逾200%表現亮眼！",
@@ -95,12 +101,6 @@
     "source": "CMoney投資網誌",
     "title": "【即時新聞】南亞1303封關日爆量收跌，台股2026年狂漲9871點完美收官",
     "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-40483fad-050f-11f2-b6fc-10d75a0fefec"
-   },
-   {
-    "date": "2026-12-31 11:31",
-    "source": "鉅亨網",
-    "title": "〈2026封關〉南亞受惠AI電子材料需求強勁 年漲2倍為傳產表現最佳",
-    "link": "https://news.cnyes.com/news/id/6710629"
    }
   ],
   "2881": [
@@ -187,6 +187,12 @@
   ],
   "2408": [
    {
+    "date": "2026-12-31 15:25",
+    "source": "經濟日報",
+    "title": "南亞科砸10億 屏東獵地",
+    "link": "https://money.udn.com/money/story/5710/9973871"
+   },
+   {
     "date": "2026-12-31 12:50",
     "source": "Yahoo股市",
     "title": "南亞科擴產再砸30.69億元！封關日公告向美國設備大廠採購 10天連3筆金額逼近183億",
@@ -197,12 +203,6 @@
     "source": "Yahoo股市",
     "title": "封關日拋重訊！台塑大賣南亞科近8000張 30.3億元入袋背後2目的曝光",
     "link": "https://tw.stock.yahoo.com/news/%E5%B0%81%E9%97%9C%E6%97%A5%E6%8B%8B%E9%87%8D%E8%A8%8A-%E5%8F%B0%E5%A1%91%E5%A4%A7%E8%B3%A3%E5%8D%97%E4%BA%9E%E7%A7%91%E8%BF%918000%E5%BC%B5-30-3%E5%84%84%E5%85%83%E5%85%A5%E8%A2%8B%E8%83%8C%E5%BE%8C2%E7%9B%AE%E7%9A%84%E6%9B%9D%E5%85%89-110700049.html"
-   },
-   {
-    "date": "2026-12-31 10:20",
-    "source": "台視全球資訊網",
-    "title": "南亞科取得機器設備一批，計約30.69億元",
-    "link": "https://www.ttv.com.tw/finance/view/12202631160747693F4F6AE24C85AABA07B031E310233D65/587"
    }
   ],
   "2303": [
@@ -235,6 +235,12 @@
   ],
   "2412": [
    {
+    "date": "2026-12-31 15:33",
+    "source": "經濟日報",
+    "title": "中華電董座簡志誠送新年大禮 全員加薪3,200元創新高",
+    "link": "https://money.udn.com/money/story/5710/9973859"
+   },
+   {
     "date": "2026-12-31 10:20",
     "source": "台視全球資訊網",
     "title": "中華電市值破兆 祭加薪/激勵金肯定員工貢獻",
@@ -245,12 +251,6 @@
     "source": "壹蘋新聞網",
     "title": "中華電信全員加薪3,200元！再發3萬元獎金 雙創歷史新高",
     "link": "https://news.nextapple.com/finance/20261231/03A7A192F09C77F36CA5E843AF4411B5"
-   },
-   {
-    "date": "2026-12-31 07:14",
-    "source": "PChome Online 新聞",
-    "title": "中華電市值破兆元 員工加薪3200元創歷年新高 - PChome Online 新聞",
-    "link": "https://news.pchome.com.tw/science/cna_business/20261231/index-17987012407577022005.html"
    }
   ],
   "3017": [
@@ -297,6 +297,12 @@
   ],
   "3443": [
    {
+    "date": "2026-12-31 16:18",
+    "source": "經濟日報",
+    "title": "創意超狂 股價飆升2.2倍",
+    "link": "https://money.udn.com/money/story/5710/9974025"
+   },
+   {
     "date": "2026-12-31 10:50",
     "source": "鉅亨網",
     "title": "〈2026封關〉AI ASIC需求爆發 創意飆逾220%登股后 聯發科大漲逾1.6倍",
@@ -341,6 +347,12 @@
   ],
   "2345": [
    {
+    "date": "2026-12-31 15:44",
+    "source": "CMoney投資網誌",
+    "title": "【即時新聞】智邦自美國出口管制名單正式除名，股價強攻漲停1875元並爆大量",
+    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-172f7eb1-0531-11f2-aba3-850f80501c87"
+   },
+   {
     "date": "2026-12-31 11:50",
     "source": "太報 TaiSounds",
     "title": "美方確認智邦非華運國際物流別名智邦：感謝台美政府協助釐清| 財經焦點",
@@ -351,12 +363,6 @@
     "source": "鏈新聞 ABMedia",
     "title": "美國商務部認定智邦並非受限企業別名，實體清單限制不適用於智邦",
     "link": "https://abmedia.io/accton-bis-entity-list-alias-removed"
-   },
-   {
-    "date": "2026-12-31 09:18",
-    "source": "永豐金證券",
-    "title": "智邦（2345）做什麼？出口管制警報解除，股價盤中急拉漲停？AI 交換器龍頭業務、財報與評價全解析",
-    "link": "https://www.sinotrade.com.tw/richclub/StockWiki/%E6%99%BA%E9%82%A6-2345-%E5%81%9A%E4%BB%80%E9%BA%BC-%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E8%AD%A6%E5%A0%B1%E8%A7%A3%E9%99%A4-%E8%82%A1%E5%83%B9%E7%9B%A4%E4%B8%AD%E6%80%A5%E6%8B%89%E6%BC%B2%E5%81%9C-AI-%E4%BA%A4%E6%8F%9B%E5%99%A8%E9%BE%8D%E9%A0%AD%E6%A5%AD%E5%8B%99-%E8%B2%A1%E5%A0%B1%E8%88%87%E8%A9%95%E5%83%B9%E5%85%A8%E8%A7%A3%E6%9E%90-6b2b87839e200a229828d7a7"
    }
   ],
   "2884": [
@@ -1115,6 +1121,12 @@
   ],
   "1101": [
    {
+    "date": "2026-12-31 15:11",
+    "source": "經濟日報",
+    "title": "張安平傳獲主要大股東支持 將續任台泥董座",
+    "link": "https://money.udn.com/money/amp/story/5710/9973862"
+   },
+   {
     "date": "2026-12-31 12:42",
     "source": "CMoney投資網誌",
     "title": "【即時新聞】台泥名列2026外資賣超前十大，籌碼動向受矚目！",
@@ -1125,12 +1137,6 @@
     "source": "鉅亨網",
     "title": "台泥:代重要子公司TCC International Limited公告董事會決議盈餘分派案",
     "link": "https://news.cnyes.com/news/id/6710593"
-   },
-   {
-    "date": "2026-12-31 09:30",
-    "source": "Yahoo股市",
-    "title": "台泥否認辜仲諒接掌經營權！張安平續任董事長 明年進軍AI算力中心",
-    "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E6%B3%A5%E5%90%A6%E8%AA%8D%E8%BE%9C%E4%BB%B2%E8%AB%92%E6%8E%A5%E6%8E%8C%E7%B6%93%E7%87%9F%E6%AC%8A-%E5%BC%B5%E5%AE%89%E5%B9%B3%E7%BA%8C%E4%BB%BB%E8%91%A3%E4%BA%8B%E9%95%B7-%E6%98%8E%E5%B9%B4%E9%80%B2%E8%BB%8Dai%E7%AE%97%E5%8A%9B%E4%B8%AD%E5%BF%83-093000402.html"
    }
   ],
   "3533": [
@@ -1207,6 +1213,12 @@
   ],
   "3231": [
    {
+    "date": "2026-12-31 16:03",
+    "source": "vocus",
+    "title": "緯創（3231）一季營收超過兩年前全年，每 100 元為何只留下 1.6 元？｜財報圖解室",
+    "link": "https://vocus.cc/article/6b2f9b44fd89780001b3546f"
+   },
+   {
     "date": "2026-12-31 07:47",
     "source": "CMoney投資網誌",
     "title": "【即時新聞】緯創受惠VR200伺服器商機，2026年出貨預估達2000櫃！",
@@ -1228,6 +1240,12 @@
    }
   ],
   "2379": [
+   {
+    "date": "2026-12-31 15:26",
+    "source": "經濟日報",
+    "title": "瑞昱前進CES 展示AI應用新技術",
+    "link": "https://money.udn.com/money/amp/story/5710/9973876"
+   },
    {
     "date": "2026-12-31 09:03",
     "source": "永豐金證券",
