@@ -1,7 +1,7 @@
 {
  "source": "FinMind 台股新聞 (各家媒體的標題與連結，版權屬原媒體)",
  "date": "2026-12-31",
- "updated": "2027-01-01T18:47:58+00:00",
+ "updated": "2027-01-01T21:08:16+00:00",
  "news": {
   "2330": [
    {
@@ -137,6 +137,12 @@
     "source": "永豐金證券",
     "title": "台光電（2383）、聯茂（6213）、台燿（6274）-8月營收同創高的三種理由｜豐雲學堂 2026 年 12 月",
     "link": "https://www.sinotrade.com.tw/richclub/hotstock/%E5%8F%B0%E5%85%89%E9%9B%BB-2383--%E8%81%AF%E8%8C%82-6213--%E5%8F%B0%E7%87%BF-6274--8%E6%9C%88%E7%87%9F%E6%94%B6%E5%90%8C%E5%89%B5%E9%AB%98%E7%9A%84%E4%B8%89%E7%A8%AE%E7%90%86%E7%94%B1-6a9e089e9533d535cbb774e9"
+   },
+   {
+    "date": "2026-12-31 08:00",
+    "source": "永豐金證券",
+    "title": "三大法人買賣超– 外資買超(3661)世芯-KY、(2454)聯發科，投信買超(3711)日月光投控、(2383)台光電，法人合計買超257.31億元(1201)｜豐雲學堂2026 年 12 月",
+    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-3661-%E4%B8%96%E8%8A%AF-KY--2454-%E8%81%AF%E7%99%BC%E7%A7%91-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-3711-%E6%97%A5%E6%9C%88%E5%85%89%E6%8A%95%E6%8E%A7--2383-%E5%8F%B0%E5%85%89%E9%9B%BB-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%85257-31%E5%84%84%E5%85%83--1201--6b0e85fe73fa3e00ef11303d"
    }
   ],
   "3037": [
@@ -297,10 +303,10 @@
     "link": "https://www.sinotrade.com.tw/richclub/hotstock/%E5%89%B5%E6%84%8F-3443--%E4%B8%96%E8%8A%AF-3661--10%E6%9C%88%E7%8D%B2%E5%88%A9%E5%81%8F%E4%BD%8E%E6%98%AF%E5%81%87%E8%B1%A1-%E8%A8%AD%E8%A8%88%E6%9C%8D%E5%8B%99%E7%9C%8B%E5%AD%A3%E4%B8%8D%E7%9C%8B%E6%9C%88-6afba42bf4bac426440f1093"
    },
    {
-    "date": "2026-12-31 17:59",
+    "date": "2026-12-31 18:19",
     "source": "聚財網",
-    "title": "川湖、創意漲停爭股后！8檔千金股掀反攻行情",
-    "link": "https://news.wearn.com/c2177057.html"
+    "title": "ASIC三雄再遭空襲！聯發科、創意承壓 Google TPU兆元商機迎大考",
+    "link": "https://news.wearn.com/c2154037.html"
    }
   ],
   "2885": [
@@ -366,6 +372,12 @@
    }
   ],
   "2884": [
+   {
+    "date": "2026-12-31 08:00",
+    "source": "經濟日報",
+    "title": "金控資產百兆時代倒數！玉山金獨撐近六成增量 五強全是民營",
+    "link": "https://money.udn.com/money/story/5613/9925815"
+   },
    {
     "date": "2026-12-31 07:33",
     "source": "經濟日報",
@@ -447,6 +459,12 @@
     "source": "TradingView",
     "title": "營收速報 - 永豐金(2890)5月營收99.77億元年增率高達82.69％",
     "link": "https://it.tradingview.com/news/cnyes:429ac9c06acdf:0/"
+   },
+   {
+    "date": "2026-12-31 08:00",
+    "source": "經濟日報",
+    "title": "法說會未能提振股價？永豐金、兆豐金逆勢走跌 明三大金控接棒",
+    "link": "https://money.udn.com/money/story/5607/9903296?from=edn_related_storybottom"
    }
   ],
   "3008": [
@@ -472,6 +490,12 @@
    }
   ],
   "2301": [
+   {
+    "date": "2026-12-31 11:10",
+    "source": "永豐金證券",
+    "title": "台達電、光寶科搶攻 AI 電源商機，HVDC 放量時程、獲利彈性與存貨風險，對照財報一次看懂｜產業熱話",
+    "link": "https://www.sinotrade.com.tw/richclub/hotstock/%E5%8F%B0%E9%81%94%E9%9B%BB-%E5%85%89%E5%AF%B6%E7%A7%91%E6%90%B6%E6%94%BB-AI-%E9%9B%BB%E6%BA%90%E5%95%86%E6%A9%9F-HVDC-%E6%94%BE%E9%87%8F%E6%99%82%E7%A8%8B-%E7%8D%B2%E5%88%A9%E5%BD%88%E6%80%A7%E8%88%87%E5%AD%98%E8%B2%A8%E9%A2%A8%E9%9A%AA-%E5%B0%8D%E7%85%A7%E8%B2%A1%E5%A0%B1%E4%B8%80%E6%AC%A1%E7%9C%8B%E6%87%82-%E7%94%A2%E6%A5%AD%E7%86%B1%E8%A9%B1-6b34756c35b03322437a5125"
+   },
    {
     "date": "2026-12-31 07:22",
     "source": "UDN",
@@ -717,6 +741,12 @@
   ],
   "2313": [
    {
+    "date": "2026-12-31 20:00",
+    "source": "永豐金證券",
+    "title": "SpaceX 首份財報｜昇達科（3491）、華通（2313）、啟碁（6285）的重訂價｜豐雲學堂2026 年 12 月",
+    "link": "https://www.sinotrade.com.tw/richclub/hotstock/SpaceX-%E9%A6%96%E4%BB%BD%E8%B2%A1%E5%A0%B1-%E6%98%87%E9%81%94%E7%A7%91-3491--%E8%8F%AF%E9%80%9A-2313--%E5%95%9F%E7%A2%81-6285-%E7%9A%84%E9%87%8D%E8%A8%82%E5%83%B9-6a728937a60f980b50204773"
+   },
+   {
     "date": "2026-12-31 00:04",
     "source": "富聯網",
     "title": "《台北股市》臻鼎、華通 法人力挺",
@@ -943,22 +973,10 @@
   ],
   "6669": [
    {
-    "date": "2026-12-29 08:07",
-    "source": "CMoney投資網誌",
-    "title": "AI訂單愈多，債務風險愈高？緯穎、啟碁的下一個考驗不是營收",
-    "link": "https://cmnews.com.tw/article/cmoney-f31ca340-035e-11f2-8766-24985c19d95a"
-   },
-   {
-    "date": "2026-12-29 03:25",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】緯穎(6669)獲法人砸近40億力挺，這「4檔概念股」買氣全面引爆！",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-75ee9776-0337-11f2-b128-b954a5892f7b"
-   },
-   {
-    "date": "2026-12-29 02:32",
-    "source": "CMoney投資網誌",
-    "title": "【即時新聞】緯穎(6669)獲法人連6買卡位，營收飆77%反彈能追？",
-    "link": "https://cmnews.com.tw/article/newsyoudeservetoknow-1394d57b-0330-11f2-ba52-69949acad679"
+    "date": "2026-12-31 08:00",
+    "source": "永豐金證券",
+    "title": "三大法人買賣超 – 外資買超(2317)鴻海、(2379)瑞昱，投信買超(6669)緯穎、(3702)大聯大，法人合計買超43.55億元",
+    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2317-%E9%B4%BB%E6%B5%B7--2379-%E7%91%9E%E6%98%B1-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-6669-%E7%B7%AF%E7%A9%8E--3702-%E5%A4%A7%E8%81%AF%E5%A4%A7-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%8543-55%E5%84%84%E5%85%83--1216--6b22526cbc36f322607b30d1"
    }
   ],
   "6505": [
@@ -1085,10 +1103,10 @@
     "link": "https://news.cnyes.com/news/id/6710486"
    },
    {
-    "date": "2026-12-31 00:30",
-    "source": "Yahoo股市",
-    "title": "聯茂、禾伸堂都被警告！這「資安概念股」90日狂飆250%二度列注意股 18檔名單一次看",
-    "link": "https://tw.stock.yahoo.com/news/%E8%81%AF%E8%8C%82-%E7%A6%BE%E4%BC%B8%E5%A0%82%E9%83%BD%E8%A2%AB%E8%AD%A6%E5%91%8A-%E9%80%99-%E8%B3%87%E5%AE%89%E6%A6%82%E5%BF%B5%E8%82%A1-90%E6%97%A5%E7%8B%82%E9%A3%86250-002000131.html"
+    "date": "2026-12-31 08:00",
+    "source": "永豐金證券",
+    "title": "聯茂（6213）做什麼？營收再創歷史高，股價反彈後又摔跌停？CCL大廠動能與成長全解析｜豐雲學堂2026 年 12 月",
+    "link": "https://www.sinotrade.com.tw/richclub/StockWiki/%E8%81%AF%E8%8C%82-6213-%E5%81%9A%E4%BB%80%E9%BA%BC-%E7%87%9F%E6%94%B6%E5%86%8D%E5%89%B5%E6%AD%B7%E5%8F%B2%E9%AB%98-%E8%82%A1%E5%83%B9%E5%8F%8D%E5%BD%88%E5%BE%8C%E5%8F%88%E6%91%94%E8%B7%8C%E5%81%9C-CCL%E5%A4%A7%E5%BB%A0%E5%8B%95%E8%83%BD%E8%88%87%E6%88%90%E9%95%B7%E5%85%A8%E8%A7%A3%E6%9E%90-6b179477727f870101d03903"
    }
   ],
   "2609": [
@@ -1113,30 +1131,24 @@
   ],
   "2356": [
    {
-    "date": "2026-12-30 11:00",
-    "source": "Yahoo股市",
-    "title": "GPU、ASIC伺服器新專案陸續發酵！英業達通過約93億元北美投資案 投信買超逾1.18億元",
-    "link": "https://tw.stock.yahoo.com/news/gpu-asic%E4%BC%BA%E6%9C%8D%E5%99%A8%E6%96%B0%E5%B0%88%E6%A1%88%E9%99%B8%E7%BA%8C%E7%99%BC%E9%85%B5-%E8%8B%B1%E6%A5%AD%E9%81%94%E9%80%9A%E9%81%8E%E7%B4%8493%E5%84%84%E5%85%83%E5%8C%97%E7%BE%8E%E6%8A%95%E8%B3%87%E6%A1%88-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85%E9%80%BE1-18%E5%84%84%E5%85%83-110000246.html"
-   },
-   {
-    "date": "2026-12-30 00:02",
-    "source": "富聯網",
-    "title": "《個股重大訊息》個股動態：英業達、南茂、豐祥-KY",
-    "link": "https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=6405505001&PU=1002"
+    "date": "2026-12-31 17:08",
+    "source": "聚財網",
+    "title": "AI代工戰火未熄！電子五哥全面收紅 英業達營收年增63%領軍反攻",
+    "link": "https://news.wearn.com/c2163099.html"
    }
   ],
   "1101": [
+   {
+    "date": "2026-12-31 18:02",
+    "source": "BigGo Finance",
+    "title": "TCC Group Holdings CO., LTD. | 1101.TW Stock Price &amp; Real-time Quotes",
+    "link": "https://finance.biggo.com/quote/1101.TW"
+   },
    {
     "date": "2026-12-31 17:24",
     "source": "UDN",
     "title": "張安平傳獲主要大股東支持 將續任台泥董座",
     "link": "https://udn.com/news/story/7241/9973862"
-   },
-   {
-    "date": "2026-12-31 16:05",
-    "source": "BigGo Finance",
-    "title": "TCC Group Holdings CO., LTD. | 1101.TW Stock Price &amp; Real-time Quotes",
-    "link": "https://finance.biggo.com/quote/1101.TW"
    },
    {
     "date": "2026-12-31 12:42",
@@ -1227,16 +1239,16 @@
     "link": "https://www.sinotrade.com.tw/richclub/hotstock/%E5%AF%92%E5%86%AC%E7%AA%81%E5%9C%8D-%E8%81%9A%E7%84%A6%E5%8F%B0%E5%8C%96-%E5%8F%B0%E5%A1%91%E5%8C%96-%E6%8E%8C%E6%8F%A1%E7%9F%B3%E5%8C%96%E6%A5%AD%E7%B5%90%E6%A7%8B%E6%80%A7%E5%BE%A9%E7%94%A6%E7%9A%84%E7%AC%AC%E4%B8%80%E6%B3%A2%E8%A1%8C%E6%83%85-698931e44baa394b0e9f9540"
    },
    {
+    "date": "2026-12-31 13:49",
+    "source": "聚財網",
+    "title": "布蘭特油價重回100美元！台塑亮燈 台塑化、台化、台聚同步衝",
+    "link": "https://news.wearn.com/c2120727.html"
+   },
+   {
     "date": "2026-12-31 08:49",
     "source": "富聯網",
     "title": "《塑膠股》台化今年累計處分南亞科200萬股 每股均價420.99元",
     "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPXzNLSzAxOURBbGxYUXVlcTJzMVdGQW5QUElVNWNhc3p5elBmZjdFcWxYUDhJaktwQXV0TDNsTm8wV2kya0pWU2M3OW4wLVB2Tnh3QTZUMURCQjJTelFLYVdrcjRxSG1lTi1UTUYzMERrRjVTZjRvNEVIYk5hT0wyZVl0ZlQ5cEVs?oc=5"
-   },
-   {
-    "date": "2026-12-31 08:26",
-    "source": "鉅亨網",
-    "title": "台化:補充說明本公司實際處分南亞科技股份有限公司普通股",
-    "link": "https://news.cnyes.com/news/id/6710428"
    }
   ],
   "2379": [
@@ -1253,10 +1265,10 @@
     "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2603-%E9%95%B7%E6%A6%AE--2379-%E7%91%9E%E6%98%B1-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-8299-%E7%BE%A4%E8%81%AF--2881-%E5%AF%8C%E9%82%A6%E9%87%91-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B3%A3%E8%B6%85214-15%E5%84%84%E5%85%83--1231--6b3614fd593a8922281296bd"
    },
    {
-    "date": "2026-12-31 07:51",
-    "source": "聚財網",
-    "title": "瑞昱 CES 將大秀肌肉 結合後量子密碼技術搶攻 AI 應用",
-    "link": "https://news.wearn.com/c2178131.html"
+    "date": "2026-12-31 08:00",
+    "source": "永豐金證券",
+    "title": "三大法人買賣超 – 外資買超(2317)鴻海、(2379)瑞昱，投信買超(6669)緯穎、(3702)大聯大，法人合計買超43.55億元",
+    "link": "https://www.sinotrade.com.tw/richclub/MarketTrends/%E4%B8%89%E5%A4%A7%E6%B3%95%E4%BA%BA%E8%B2%B7%E8%B3%A3%E8%B6%85-%E2%80%93-%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85-2317-%E9%B4%BB%E6%B5%B7--2379-%E7%91%9E%E6%98%B1-%E6%8A%95%E4%BF%A1%E8%B2%B7%E8%B6%85-6669-%E7%B7%AF%E7%A9%8E--3702-%E5%A4%A7%E8%81%AF%E5%A4%A7-%E6%B3%95%E4%BA%BA%E5%90%88%E8%A8%88%E8%B2%B7%E8%B6%8543-55%E5%84%84%E5%85%83--1216--6b22526cbc36f322607b30d1"
    }
   ],
   "3702": [
